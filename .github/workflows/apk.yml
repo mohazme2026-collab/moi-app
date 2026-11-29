@@ -53,11 +53,28 @@ jobs:
       - name: Install
         run: npm install --no-audit --no-fund
 
+      - name: Voice SDK (LiveKit)
+        run: |
+          mkdir -p moi_real/vendor
+          SRC="$(node -p "require.resolve('livekit-client')" 2>/dev/null || true)"
+          [ -f "$SRC" ] || SRC=node_modules/livekit-client/dist/livekit-client.umd.js
+          ls node_modules/livekit-client/dist | head -20
+          echo "SDK source: $SRC"
+          cp "$SRC" moi_real/vendor/livekit-client.umd.js
+          grep -q LivekitClient moi_real/vendor/livekit-client.umd.js && echo "SDK global name OK" || echo "::warning::LivekitClient name not found in SDK file"
+          ls -la moi_real/vendor
+
       - name: Android project
         run: |
           npx cap add android
           printf '\next { rgcfaIncludeGoogle = true }\n' >> android/variables.gradle
           npx cap sync android
+
+      - name: Android permissions (microphone)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q RECORD_AUDIO "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' "$M"
+          grep -n "uses-permission" "$M"
 
       - name: App icon
         run: |

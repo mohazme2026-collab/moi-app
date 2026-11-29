@@ -39,6 +39,17 @@ jobs:
           GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json npx --yes firebase-tools@13 deploy --only firestore:rules,database --project moi-app-810b0 --non-interactive
           rm -f /tmp/sa.json
 
+      - name: Deploy Worker (server)
+        continue-on-error: true
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          LK_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+        run: |
+          npx --yes wrangler@3 deploy
+          printf '%s' "$LK_SECRET" | npx --yes wrangler@3 secret put LIVEKIT_API_SECRET
+
       - name: Install
         run: npm install --no-audit --no-fund
 

@@ -103,6 +103,7 @@ console.log('[MOI] economy.js loaded (client mode)');
     }
     async function notify(uid, n){
         try { await FB.rtdb.ref(LIVE + '/notifications/' + uid).push(Object.assign({ read: false, ts: Date.now() }, n)); } catch(e){}
+        try { var _P = (window.top && window.top.MOIPush) || window.MOIPush; if (_P) _P.send(uid, { kind: 'notice', title: n.title || 'MOI', body: n.text || n.body || '' }); } catch(e){}
     }
     async function findUser(idOrUid){
         const k = String(idOrUid || '').trim(); if (!k) fail('INVALID');

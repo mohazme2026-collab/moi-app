@@ -515,6 +515,7 @@ function notify_other(uid, n){
     try {
         if (!window.MOIFB || !uid) return;
         MOIFB.rtdb.ref(MOIFB.LIVE + '/notifications/' + uid).push(Object.assign({ read: false, ts: Date.now() }, n)).catch(() => {});
+        try { var _P = (window.top && window.top.MOIPush) || window.MOIPush; if (_P) _P.send(uid, { kind: 'notice', title: n.title || 'MOI', body: n.text || n.body || '' }); } catch(e){}
     } catch(e){}
 }
 

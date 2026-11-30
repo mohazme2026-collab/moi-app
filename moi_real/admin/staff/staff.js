@@ -215,7 +215,7 @@ const OFFICIAL = {
     notice(el){
         el.innerHTML = inf('এখানে লিখলে সবার ইনবক্সের "সিস্টেম নোটিফিকেশন" পেজে খবরটা দেখা যাবে। নতুন ফিচার, ইভেন্ট বা সতর্কতা জানাতে ব্যবহার করুন।') +
             '<label>শিরোনাম</label><input id="nt">' + hint('ছোট ও পরিষ্কার শিরোনাম।') + '<label>বার্তা</label><textarea id="nb" rows="4"></textarea>' + hint('বিস্তারিত লিখুন।') + '<button class="btn w" id="ns">📢 পোস্ট করুন</button>';
-        $('ns').onclick = () => { const t = $('nt').value.trim(), b = $('nb').value.trim(); if (!t) return toast('শিরোনাম দিন'); const L = ls.g('moi_staff_notices', []); L.unshift({ id: 'sn' + Date.now(), title: t, body: b, ts: Date.now() }); ls.s('moi_staff_notices', L.slice(0, 50)); audit('notice', t); toast('✅ পোস্ট হয়েছে'); $('nt').value = $('nb').value = ''; };
+        $('ns').onclick = () => { const t = $('nt').value.trim(), b = $('nb').value.trim(); if (!t) return toast('শিরোনাম দিন'); const L = ls.g('moi_staff_notices', []); L.unshift({ id: 'sn' + Date.now(), title: t, body: b, ts: Date.now() }); ls.s('moi_staff_notices', L.slice(0, 50)); audit('notice', t); try { var _P = (window.top && window.top.MOIPush) || window.MOIPush; if (_P) _P.broadcast(t, b); } catch(e){} toast('✅ পোস্ট হয়েছে'); $('nt').value = $('nb').value = ''; };
     },
     uinfo(el){
         el.innerHTML = inf('ইউজারের ID দিয়ে তার সব তথ্য দেখুন: নাম, ডায়মন্ড, লেভেল, রোল, ব্যাজ। এখান থেকে VIP দিতে বা সরাতেও পারবেন।') + '<div id="sb"></div><div id="ux"></div>';

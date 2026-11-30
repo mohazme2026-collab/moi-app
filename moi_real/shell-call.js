@@ -51,11 +51,12 @@
             a.innerHTML = btn('red', '✕', 'বাতিল', 'cuNo') + btn('green', '✓', 'ধরুন', 'cuYes');
             $('cuNo').onclick = function(){ decline(); }; $('cuYes').onclick = function(){ accept(); };
         } else if (cur.status === 'ringing'){
-            $('cuSt').textContent = 'রিং হচ্ছে…';
+            $('cuSt').textContent = 'কল করা হচ্ছে…';
             a.innerHTML = btn('red', '✕', 'কাটুন', 'cuEnd'); $('cuEnd').onclick = function(){ hangup(); };
         } else if (cur.status === 'active'){
-            a.innerHTML = btn(cur.muted ? 'on' : '', cur.muted ? '🔇' : '🎙️', cur.muted ? 'আনমিউট' : 'মিউট', 'cuMute') + btn('red', '✕', 'কাটুন', 'cuEnd');
-            $('cuMute').onclick = function(){ toggleMute(); }; $('cuEnd').onclick = function(){ hangup(); };
+            a.innerHTML = btn(cur.muted ? 'on' : '', cur.muted ? '🔇' : '🎙️', cur.muted ? 'আনমিউট' : 'মিউট', 'cuMute') +
+                btn(cur.speaker ? 'on' : '', cur.speaker ? '🔊' : (cur.bt ? '🎧' : '📞'), cur.speaker ? 'স্পিকার' : (cur.bt ? 'ব্লুটুথ' : 'এয়ারফোন'), 'cuSpk') + btn('red', '✕', 'কাটুন', 'cuEnd');
+            $('cuMute').onclick = function(){ toggleMute(); }; $('cuSpk').onclick = function(){ toggleSpeaker(); }; $('cuEnd').onclick = function(){ hangup(); };
             tick();
         } else { $('cuSt').textContent = cur.note || 'কল শেষ'; a.innerHTML = ''; }
     }
@@ -137,6 +138,7 @@
             await ref('incomingCall/' + peerUid).set({ id: id, from: myUid, fromName: myName || '', fromPhoto: myPhoto || '', ts: now });
             ref('calls/' + id + '/status').onDisconnect().set('ended');
         } catch(e){ cur = null; return { ok: false, why: 'কল শুরু করা যায়নি' }; }
+        try { if (window.MOIPush) window.MOIPush.send(peerUid, { kind: 'call', title: (myName || 'MOI') + ' কল করছেন', body: '📞 ইনকামিং কল — ধরতে ট্যাপ করুন', data: { callId: id } }); } catch(e){}
         startRing(false); paint(); watchCall(id);
         ringTimer = setTimeout(function(){ if (cur && cur.id === id && cur.status === 'ringing'){ ref('calls/' + id + '/status').set('missed'); ref('incomingCall/' + peerUid).remove(); } }, RING_MS);
         return { ok: true, id: id };
@@ -191,12 +193,26 @@
             lkRoom = rm;
             try { await rm.startAudio(); } catch(e){}
             await rm.localParticipant.setMicrophoneEnabled(true);
+            /* কল শুরুতে কানে লাগিয়ে কথা বলার মোড (ব্লুটুথ/হেডসেট থাকলে সেখানে); স্পিকার বাটনে লাউড */
+            cur.speaker = false; routeAudio('start');
         } catch(e){
             console.warn('[MOI call] ভয়েস যুক্ত হয়নি', e);
             if (cur && cur.id === id){ cur.note = 'ভয়েস যুক্ত হয়নি — মাইকের অনুমতি/নেটওয়ার্ক দেখুন'; ref('calls/' + id + '/status').set('ended'); finish(cur.note); }
         }
     }
+    /* ── অডিও আউটপুট: কান / লাউড / ব্লুটুথ (নেটিভ প্লাগইন AudioRoute; না থাকলে কিছু বদলায় না) ── */
+    function AR(){ try { var C = window.Capacitor || (window.top && window.top.Capacitor) || {}; return (C.Plugins || {}).AudioRoute || null; } catch(e){ return null; } }
+    function routeAudio(how){
+        var p = AR(); if (!p || !cur) return;
+        var call = how === 'start' ? p.start({ speaker: !!cur.speaker }) : p.setSpeaker({ speaker: !!cur.speaker });
+        Promise.resolve(call).then(function(r){ if (cur){ cur.bt = !!(r && r.bluetooth); paint(); } }).catch(function(e){ console.warn('[MOI call] audio route', e); });
+    }
+    function toggleSpeaker(){
+        if (!cur) return; cur.speaker = !cur.speaker;
+        if (AR()) routeAudio('set'); else paint();
+    }
     function disconnectVoice(){
+        try { var p = AR(); if (p) p.stop(); } catch(e){}
         try { if (lkRoom) lkRoom.disconnect(); } catch(e){} lkRoom = null;
         [].forEach.call(document.querySelectorAll('audio[data-call]'), function(e){ e.remove(); });
     }

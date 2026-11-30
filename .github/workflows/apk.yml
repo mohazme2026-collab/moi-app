@@ -76,7 +76,18 @@ jobs:
         run: |
           M=android/app/src/main/AndroidManifest.xml
           grep -q RECORD_AUDIO "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' "$M"
+          grep -q POST_NOTIFICATIONS "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <application#' "$M"
           grep -n "uses-permission" "$M"
+
+      - name: Audio route plugin (earpiece / speaker / bluetooth)
+        run: |
+          D=android/app/src/main/java/com/moi/app
+          mkdir -p "$D"
+          cp native/AudioRoutePlugin.java "$D/AudioRoutePlugin.java"
+          cp native/MainActivity.java "$D/MainActivity.java"
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q BLUETOOTH_CONNECT "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <application#' "$M"
+          ls -la "$D"
 
       - name: App icon
         run: |

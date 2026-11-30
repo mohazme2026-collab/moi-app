@@ -117,6 +117,70 @@ async function cleanup(env){
     return out;
 }
 
+/* ── পুশ নোটিফিকেশন (FCM) — ফোন বন্ধ থাকলেও উপরে দেখায় ── */
+let saCache = null;
+async function saToken(env){
+    if (saCache && saCache.exp > Date.now() + 60000) return saCache.tok;
+    const sa = JSON.parse(env.FIREBASE_SA);
+    const tok = await googleToken(sa, 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/datastore');
+    saCache = { tok, exp: Date.now() + 3000 * 1000 };
+    return tok;
+}
+const rtdbBase = env => (env.RTDB_URL || 'https://moi-app-810b0-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/$/, '') + '/moi-live/';
+async function userRole(env, uid, tok){
+    const r = await fetch('https://firestore.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents/users/' + encodeURIComponent(uid) + '?mask.fieldPaths=role', { headers: { authorization: 'Bearer ' + tok } });
+    if (!r.ok) return '';
+    const j = await r.json(); return (j.fields && j.fields.role && j.fields.role.stringValue) || '';
+}
+async function sendOne(env, tok, token, m){
+    const msg = { token, notification: { title: m.title, body: m.body }, data: m.data,
+        android: { priority: 'HIGH', ttl: m.kind === 'call' ? '40s' : '86400s', notification: { channel_id: m.kind === 'call' ? 'moi_calls' : 'moi_default', sound: 'default', tag: m.tag || undefined } } };
+    const r = await fetch('https://fcm.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/messages:send', { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ message: msg }) });
+    if (r.ok) return 'ok';
+    let t = ''; try { t = await r.text(); } catch (e) {}
+    return (r.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(t)) ? 'dead' : 'err';
+}
+async function handlePush(req, env){
+    if (req.method !== 'POST') return json({ error: 'METHOD' }, 405);
+    if (!env.FIREBASE_SA) return json({ error: 'SERVER_NOT_READY' }, 500);
+    const auth = req.headers.get('authorization') || '', idToken = auth.replace(/^Bearer\s+/i, '');
+    let user; try { user = await verifyFirebase(idToken, env); } catch (e){ return json({ error: 'UNAUTHORIZED' }, 401); }
+    if (limited(user.sub)) return json({ error: 'RATE_LIMIT' }, 429);
+    let b = {}; try { b = await req.json(); } catch (e) {}
+    const kind = ['chat', 'call', 'notice', 'admin'].indexOf(b.kind) >= 0 ? b.kind : 'notice';
+    const toUid = String(b.toUid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || (b.toUid === '*' ? '*' : '');
+    const title = String(b.title || 'MOI').slice(0, 60), body = String(b.body || '').slice(0, 160);
+    const data = { kind, from: user.sub }; const d = b.data || {};
+    ['callId', 'chatUid', 'chatName'].forEach(k => { if (d[k] != null) data[k] = String(d[k]).slice(0, 80); });
+    const tok = await saToken(env), base = rtdbBase(env), A = 'access_token=' + encodeURIComponent(tok);
+    let targets = [];   /* [{uid, token}] */
+    if (b.toUid === '*' || kind === 'admin'){
+        const role = await userRole(env, user.sub, tok);
+        if (role !== 'developer' && role !== 'superadmin') return json({ error: 'NOT_STAFF' }, 403);
+        const all = await (await fetch(base + 'pushTokens.json?' + A)).json() || {};
+        Object.keys(all).forEach(u => Object.keys(all[u] || {}).forEach(k => targets.push({ uid: u, key: k })));
+        targets = targets.slice(0, 400);
+    } else {
+        if (!toUid || toUid === user.sub) return json({ ok: true, sent: 0 });
+        if (kind === 'call'){
+            const callId = String(d.callId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+            const r = await fetch(base + 'calls/' + callId + '.json?auth=' + encodeURIComponent(idToken));
+            const c = r.ok ? await r.json() : null;
+            if (!c || c.from !== user.sub || c.to !== toUid || c.status !== 'ringing') return json({ error: 'NOT_YOUR_CALL' }, 403);
+        }
+        const mine = await (await fetch(base + 'pushTokens/' + toUid + '.json?' + A)).json() || {};
+        Object.keys(mine).forEach(k => targets.push({ uid: toUid, key: k }));
+    }
+    let sent = 0, dead = 0;
+    for (const t of targets){
+        const token = t.key.replace(/~/g, ':');   /* RTDB কী-তে ':' এর বদলে '~' রাখা হয় */
+        const res = await sendOne(env, tok, token, { title, body, data, kind, tag: kind === 'chat' ? 'chat_' + user.sub : undefined });
+        if (res === 'ok') sent++;
+        else if (res === 'dead'){ dead++; await fetch(base + 'pushTokens/' + t.uid + '/' + encodeURIComponent(t.key) + '.json?' + A, { method: 'DELETE' }); }
+    }
+    return json({ ok: true, sent, dead });
+}
+
 export default {
     async fetch(req, env){
         const url = new URL(req.url);
@@ -125,6 +189,7 @@ export default {
         if (url.pathname === '/api/cleanup-now' && req.headers.get('x-cron-key') && env.CRON_KEY && req.headers.get('x-cron-key') === env.CRON_KEY) return json(await cleanup(env));
         if (url.pathname === '/health') return json({ ok: true, service: 'moi-api', time: Date.now() });
         if (url.pathname === '/api/time') return json({ now: Date.now() });
+        if (url.pathname === '/api/push'){ try { return await handlePush(req, env); } catch (e){ return json({ error: 'PUSH_FAILED', why: String(e && e.message).slice(0, 80) }, 500); } }
 
         /* LiveKit-এর চাবি ঠিক আছে কিনা: রুমের তালিকা চেয়ে দেখা */
         if (url.pathname === '/api/voice-selftest'){

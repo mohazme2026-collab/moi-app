@@ -9,6 +9,19 @@
     var curRoom = null, roomVisible = false, stack = [];
     try { MOIMin.clear(); } catch(e){}            /* নতুন সেশনে আগের ভাসমান লোগো থাকবে না */
 
+    /* ── অ্যাপ খোলা থাকলে স্ক্রিন বন্ধ হবে না (ফোনের নেটিভ প্লাগইন, না থাকলে ব্রাউজারের Wake Lock) ── */
+    (function keepAwake(){
+        var lock = null;
+        function native(){ try { var P = (window.Capacitor || {}).Plugins || {}; return P.KeepAwake || null; } catch(e){ return null; } }
+        async function on(){
+            try { var k = native(); if (k && k.keepAwake){ await k.keepAwake(); return; } } catch(e){}
+            try { if (navigator.wakeLock && !lock){ lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', function(){ lock = null; }); } } catch(e){}
+        }
+        on(); setTimeout(on, 1500); setTimeout(on, 5000);
+        document.addEventListener('visibilitychange', function(){ if (!document.hidden) on(); });
+        document.addEventListener('pointerdown', function(){ if (!lock && !native()) on(); }, true);
+    })();
+
     function win(f){ try { return f.contentWindow; } catch(e){ return null; } }
     function path(w){ try { return w.location.pathname; } catch(e){ return ''; } }
     function backnavSrc(){ return new URL('shared/ui/backnav.js', location.href).href; }

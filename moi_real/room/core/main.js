@@ -5,8 +5,8 @@ console.log('[ROOM] main.js loaded');
 /* ═══ User bootstrap — আসল লগইন ছাড়া রুমে ঢোকা যায় না ═══ */
 (window.MOIReady || Promise.resolve()).then(function bootstrapUser(){
     const u = (window.MOIAuth && MOIAuth.profile) || getCurrentUser();
-    if (!u || !u.uid){ location.href = '../login/index.html'; return; }
-    if (!ROOM_ID){ location.href = '../home/index.html'; return; }
+    if (!u || !u.uid){ (window.top!==window?window.top:window).location.href = new URL('../login/index.html', location.href).href; return; }
+    if (!ROOM_ID){ (window.top!==window&&window.top.MOIShell?window.top.MOIShell.closeRoom():(location.href='../home/index.html')); return; }
 
     myProfile = {
         uid: u.uid,
@@ -29,7 +29,7 @@ console.log('[ROOM] main.js loaded');
     (function waitRoom(){
         const info = (ls_get('moi_demo_rooms', {}) || {})[ROOM_ID];
         if (info || Date.now() - t0 > 6000){
-            if (!info){ toastMsg('রুমটি পাওয়া যায়নি'); setTimeout(() => location.href = '../home/index.html', 1200); return; }
+            if (!info){ toastMsg('রুমটি পাওয়া যায়নি'); setTimeout(() => (window.top!==window&&window.top.MOIShell?window.top.MOIShell.closeRoom():(location.href='../home/index.html')), 1200); return; }
             finishInit();
         } else setTimeout(waitRoom, 150);
     })();
@@ -111,6 +111,7 @@ function finishInit(){
         if (e.key === KEY.joined){
             state.joinedUsers = new Set(ls_get(KEY.joined, []) || []);
             updateJoinButton();
+            try { renderMembers(); } catch(x){}
         }
     };
     window.addEventListener('moi:sync', (ev) => handleSync({ key: ev.detail && ev.detail.key }));
@@ -120,7 +121,7 @@ function finishInit(){
             const prevRole = state.myRole; loadRoomInfo(); state.myRole = computeMyRole();
             renderBranding(); if (prevRole !== state.myRole){ updateRoleFlag(); updateSettingsVisibility(); renderSeats(); renderMembers(); }
         }
-        if (k === 'moi_demo_rooms' && typeof isBannedHere === 'function' && isBannedHere()){ toastMsg('⛔ আপনাকে রুম থেকে সরানো হয়েছে'); setTimeout(() => location.href = '../home/index.html', 900); }
+        if (k === 'moi_demo_rooms' && typeof isBannedHere === 'function' && isBannedHere()){ toastMsg('⛔ আপনাকে রুম থেকে সরানো হয়েছে'); setTimeout(() => (window.top!==window&&window.top.MOIShell?window.top.MOIShell.closeRoom():(location.href='../home/index.html')), 900); }
         if (k === 'moi_demo_users' && myProfile){ const me = getUser(myProfile.uid); if (me && typeof me.diamonds === 'number'){ myProfile.diamonds = me.diamonds; if (typeof giftUpdateBalance === 'function') giftUpdateBalance(); } }
         if (k === 'moi_demo_users'){ refreshAllRings && refreshAllRings(); }
     });

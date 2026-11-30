@@ -21,11 +21,6 @@
         const p = me(); if (!p || typeof allRooms !== 'function') return null;
         const rooms = allRooms(), where = {};
         rooms.forEach(r => (r.uids || []).forEach(u => { if (u !== p.uid && !where[u]) where[u] = r; }));
-        /* ডেমো: আসল উপস্থিতি কম থাকলে কয়েকজনকে এলোমেলো রুমে সক্রিয় দেখাই */
-        let pool = []; try { pool = Object.keys((typeof getAllUsers === 'function' ? getAllUsers() : {}) || {}); } catch(e){}
-        if (Object.keys(where).length < 6 && rooms.length){
-            pool.filter(u => u !== p.uid).slice(0, 14).forEach(u => { if (!where[u]) where[u] = rooms[hash(u) % rooms.length]; });
-        }
         const fol = followingOf(p.uid), act = [], sug = [];
         Object.keys(where).forEach(u => { const i = userInfo(u); if (!i) return; i.room = where[u]; (fol.indexOf(u) > -1 ? act : sug).push(i); });
         return { act, sug: sug.slice(0, 12), fol };

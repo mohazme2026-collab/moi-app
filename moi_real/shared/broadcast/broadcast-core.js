@@ -67,7 +67,7 @@
         });
     }
 
-    function goRoom(id){ location.href = new URL('../room/index.html?room=' + encodeURIComponent(id), location.href).href; }
+    function goRoom(id){ if (window.top !== window && window.top.MOIShell){ window.top.MOIShell.openRoom(id); return; } location.href = new URL('../room/index.html?room=' + encodeURIComponent(id), location.href).href; }
 
     /* ─ সহজ ফাংশন: যেখানে ঘটনা ঘটে সেখান থেকে ডাকা হয় ─ */
     function gift(g, targets, qty, total){

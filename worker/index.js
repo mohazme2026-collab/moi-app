@@ -69,11 +69,60 @@ function limited(uid){
     return n > 30;
 }
 
+
+/* ── ডাটা অটো-ডিলিট (Cron — প্রতি ৩ ঘণ্টায়) ──
+   সার্ভিস অ্যাকাউন্ট (FIREBASE_SA সিক্রেট) দিয়ে Realtime DB-র পুরোনো অস্থায়ী তথ্য মোছে।
+   (Firestore-এর মেসেজ/লেনদেন/রিপোর্ট মোছে Firestore TTL — expireAt ফিল্ড দেখে, কনসোলে পলিসি চালু থাকলে) */
+function pemToBuf(pem){ const b = pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, ''); return b64uToBytes(b.replace(/\+/g, '-').replace(/\//g, '_')); }
+async function googleToken(sa, scope){
+    const now = Math.floor(Date.now() / 1000);
+    const head = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+    const body = b64u(JSON.stringify({ iss: sa.client_email, scope, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3300 }));
+    const key = await crypto.subtle.importKey('pkcs8', pemToBuf(sa.private_key), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+    const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(head + '.' + body));
+    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + head + '.' + body + '.' + b64u(sig) });
+    if (!r.ok) throw new Error('GTOKEN_' + r.status);
+    return (await r.json()).access_token;
+}
+async function cleanup(env){
+    if (!env.FIREBASE_SA) return { skipped: 'NO_SA' };
+    const sa = JSON.parse(env.FIREBASE_SA);
+    const tok = await googleToken(sa, 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email');
+    const base = (env.RTDB_URL || 'https://moi-app-810b0-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/$/, '') + '/moi-live/';
+    const A = 'access_token=' + encodeURIComponent(tok);
+    const get = async (path, q) => { const r = await fetch(base + path + '.json?' + (q ? q + '&' : '') + A); if (!r.ok) throw new Error('GET_' + path + '_' + r.status); return r.json(); };
+    const nullOut = async (path, keys) => { for (let i = 0; i < keys.length; i += 200){ const o = {}; keys.slice(i, i + 200).forEach(k => { o[k] = null; }); await fetch(base + path + '.json?' + A, { method: 'PATCH', body: JSON.stringify(o) }); } };
+    const out = {}, now = Date.now();
+    const old = async (path, ms) => { const v = await get(path, 'orderBy=' + encodeURIComponent('"ts"') + '&endAt=' + (now - ms)); const ks = v ? Object.keys(v) : []; if (ks.length) await nullOut(path, ks); return ks.length; };
+    try { out.calls = await old('calls', 3600e3); } catch (e){ out.calls = String(e.message); }                 /* শেষ হওয়া কল: ১ ঘণ্টা পর */
+    try { out.incoming = await old('incomingCall', 300e3); } catch (e){ out.incoming = String(e.message); }       /* অমীমাংসিত রিং: ৫ মিনিট পর */
+    /* গেমের রাউন্ড (বাজির তথ্য): শুধু সর্বশেষ ৩০০টা রাখে */
+    for (const g of ['game', 'fruit', 'gedi', 'rocket', 'ludo', 'jackpot', 'horse']){
+        try {
+            const v = await get(g + '/rounds', 'shallow=true'); const ks = v ? Object.keys(v) : [];
+            const num = k => parseInt(String(k).replace(/\D/g, ''), 10) || 0;
+            ks.sort((a, b) => num(a) - num(b));
+            const del = ks.slice(0, Math.max(0, ks.length - 300));
+            if (del.length) await nullOut(g + '/rounds', del);
+            out[g] = del.length;
+        } catch (e){ out[g] = String(e.message); }
+    }
+    /* সিস্টেম নোটিফিকেশন: ৩০ দিন পর */
+    try {
+        const users = await get('notifications', 'shallow=true'); let n = 0;
+        for (const u of Object.keys(users || {}).slice(0, 300)){ n += await old('notifications/' + u, 30 * 864e5); }
+        out.notifications = n;
+    } catch (e){ out.notifications = String(e.message); }
+    return out;
+}
+
 export default {
     async fetch(req, env){
         const url = new URL(req.url);
         if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors() });
 
+        if (url.pathname === '/api/cleanup-now' && req.headers.get('x-cron-key') && env.CRON_KEY && req.headers.get('x-cron-key') === env.CRON_KEY) return json(await cleanup(env));
         if (url.pathname === '/health') return json({ ok: true, service: 'moi-api', time: Date.now() });
         if (url.pathname === '/api/time') return json({ now: Date.now() });
 
@@ -99,15 +148,40 @@ export default {
             catch (e){ return json({ error: 'UNAUTHORIZED' }, 401); }
             if (limited(user.sub)) return json({ error: 'RATE_LIMIT' }, 429);
             let body = {}; try { body = await req.json(); } catch (e) {}
+            const idToken = auth.replace(/^Bearer\s+/i, '');
+            const rtdb = (env.RTDB_URL || 'https://moi-app-810b0-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/$/, '');
+            const read = async (path) => {
+                const r = await fetch(rtdb + '/moi-live/' + path + '.json?auth=' + encodeURIComponent(idToken));
+                if (!r.ok) throw new Error('RTDB_' + r.status);
+                return r.json();
+            };
+            const name = String(body.name || user.name || '').slice(0, 40);
+            /* ── ১-টু-১ কল: শুধু কলের দুজন; কল চালু/রিং অবস্থায় থাকতে হবে ── */
+            if (body.callId){
+                const callId = String(body.callId).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+                let c; try { c = await read('calls/' + callId); } catch (e){ return json({ error: 'CALL_CHECK_FAILED' }, 502); }
+                if (!c || (c.from !== user.sub && c.to !== user.sub)) return json({ error: 'NOT_YOUR_CALL' }, 403);
+                if (c.status !== 'active' && c.status !== 'ringing') return json({ error: 'CALL_ENDED' }, 410);
+                const token = await livekitToken(env, user.sub, name, { room: 'moi-call-' + callId, roomJoin: true, canSubscribe: true, canPublish: true, canPublishData: false }, 3600);
+                return json({ token, url: env.LIVEKIT_URL, room: 'moi-call-' + callId, identity: user.sub, speaker: true });
+            }
             const roomId = String(body.roomId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
             if (!roomId) return json({ error: 'ROOM_REQUIRED' }, 400);
-            const speaker = body.role === 'speaker';
-            const name = String(body.name || user.name || '').slice(0, 40);
+            /* ── রুম: কথা বলার অনুমতি পাবে শুধু যার সিট আছে — ক্লায়েন্ট "speaker" চাইলেও সার্ভার সিট যাচাই করে ── */
+            let speaker = false;
+            if (body.role === 'speaker'){
+                try {
+                    const seats = await read('rooms/' + roomId + '/seats');
+                    const arr = Array.isArray(seats) ? seats : Object.values(seats || {});
+                    speaker = arr.some(s => s && s.uid === user.sub);
+                } catch (e){ speaker = false; }
+            }
             const token = await livekitToken(env, user.sub, name, {
                 room: 'moi-' + roomId, roomJoin: true, canSubscribe: true, canPublish: speaker, canPublishData: true
             }, 21600);
             return json({ token, url: env.LIVEKIT_URL, room: 'moi-' + roomId, identity: user.sub, speaker });
         }
         return json({ error: 'NOT_FOUND' }, 404);
-    }
+    },
+    async scheduled(event, env, ctx){ ctx.waitUntil(cleanup(env).then(r => console.log('cleanup', JSON.stringify(r))).catch(e => console.log('cleanup failed', String(e && e.message)))); }
 };

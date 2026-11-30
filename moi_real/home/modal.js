@@ -49,7 +49,7 @@ function initModal(){
     async function openCreateRoom(){
         if (!window.userReady){ alert('ইউজার লোড হচ্ছে...'); return; }
         if (window.user.myRoomUid){
-            location.href = window.LINKS.room + '?room=' + encodeURIComponent(window.user.myRoomUid);
+            (window.top !== window && window.top.MOIShell) ? window.top.MOIShell.openRoom(window.user.myRoomUid) : (location.href = window.LINKS.room + '?room=' + encodeURIComponent(window.user.myRoomUid));
             return;
         }
         if (window.user.isGuest){ alert('গেস্ট রুম বানাতে পারে না। Google বা ফোন দিয়ে লগইন করুন।'); return; }
@@ -90,7 +90,7 @@ function initModal(){
                 saveRoom(id, { logo: url });
             }
             document.getElementById('roomModal').classList.remove('show');
-            setTimeout(() => { location.href = window.LINKS.room + '?room=' + encodeURIComponent(id); }, 300);
+            setTimeout(() => { (window.top !== window && window.top.MOIShell) ? window.top.MOIShell.openRoom(id) : (location.href = window.LINKS.room + '?room=' + encodeURIComponent(id)); }, 300);
         } catch(err){
             alert('রুম বানানো যায়নি: ' + (err.userMsg || err.message));
             btn.innerHTML = oldTxt;

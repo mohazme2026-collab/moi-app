@@ -62,6 +62,21 @@ console.log('[MOI] sync-routes.js loaded');
         }
     });
 
+    /* ───────── স্টাফ রেজিস্ট্রি (সেলার/নোটিশ/রেট) — সবার জন্য একই, Firestore settings/staff_* ───────── */
+    const STAFF_KEY = /^moi_staff_(sellers|notices|reg|rate|app)$/;
+    S.addRoute({
+        match(k){ const m = STAFF_KEY.exec(k); return m ? { name: m[1] } : null; },
+        sub(key, ctx, push){
+            return db.collection('settings').doc('staff_' + ctx.name).onSnapshot(d => {
+                if (d.exists){ const v = d.data(); push(v && v.v !== undefined ? J(v.v) : null); }
+            }, warn('staff ' + ctx.name));
+        },
+        write(key, ctx, next){ db.collection('settings').doc('staff_' + ctx.name).set({ v: J(next), ts: Date.now() }).catch(warn('staff set')); }
+    });
+
+    /* ডাটা অটো-ডিলিটের জন্য: Firestore TTL এই expireAt ফিল্ড দেখে ডকুমেন্ট নিজে মুছে ফেলে (Firebase কনসোলে TTL পলিসি চালু করতে হয়) */
+    window.MOIExp = (days) => { try { return firebase.firestore.Timestamp.fromMillis(Date.now() + days * 864e5); } catch(e){ return null; } };
+
     /* ───────── ২) rooms ───────── */
     const ROOM_WRITABLE = ['id','name','logo','wallpaper','country','language','owner','ownerUid','ownerName','ownerAvatar',
         'topic','tags','category','micSeatCount','rules','isLive','mutedUsers','bannedUsers','xp','frameUse','perms'];
@@ -169,7 +184,7 @@ console.log('[MOI] sync-routes.js loaded');
     /* ───────── ৪) মেসেজ (রুম + ১-টু-১ চ্যাট) — Firestore সাবকালেকশন ───────── */
     const ROOM_MSG = /^moi_room_([A-Za-z0-9]+)_messages$/;
     const CHAT_MSG = /^moi_chat_([A-Za-z0-9]+__[A-Za-z0-9]+)$/;
-    function msgRoute(re, colPath, onFirstWrite, limit){
+    function msgRoute(re, colPath, onFirstWrite, limit, ttlDays){
         S.addRoute({
             match(k){ const m = re.exec(k); return m ? { id: m[1] } : null; },
             sub(key, ctx, push){
@@ -191,6 +206,7 @@ console.log('[MOI] sync-routes.js loaded');
                         if (first && onFirstWrite){ onFirstWrite(ctx.id); first = false; }
                         if (data.senderUid && data.senderUid !== me()) return;     /* অন্যের মেসেজ নতুন করে লেখা যাবে না */
                         data.createdAt = TS();
+                        if (ttlDays) data.expireAt = window.MOIExp(ttlDays);
                         col.doc(m.id).set(data).catch(warn('msg add'));
                     } else {
                         /* শুধু পরিবর্তিত ফিল্ড (seen, reactions…) মার্জ */
@@ -201,7 +217,7 @@ console.log('[MOI] sync-routes.js loaded');
             }
         });
     }
-    msgRoute(ROOM_MSG, id => 'rooms/' + id + '/messages', null, 80);
+    msgRoute(ROOM_MSG, id => 'rooms/' + id + '/messages', null, 80, 1);       /* রুম চ্যাট: ২৪ ঘণ্টা */
     msgRoute(CHAT_MSG, id => 'chats/' + id + '/messages', id => {
         db.collection('chats').doc(id).set({ participants: id.split('__'), updatedAt: TS() }, { merge: true }).catch(warn('chat doc'));
     }, 150);

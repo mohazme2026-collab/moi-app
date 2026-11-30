@@ -4,7 +4,7 @@
 (function(){
     'use strict';
     var MIN = 3000, MAXWAIT = 9000;
-    var LOGIN = '../login/index.html', HOME = '../home/index.html';
+    var LOGIN = '../login/index.html', HOME = '../shell.html';
     var AD_SECONDS = 3;   /* বিজ্ঞাপন কত সেকেন্ড থাকবে */
 
     var $ = function(id){ return document.getElementById(id); };

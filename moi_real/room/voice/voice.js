@@ -9,7 +9,7 @@
     var LK = window.LivekitClient;
     if (!LK){ console.warn('[MOI voice] LiveKit লাইব্রেরি পাওয়া যায়নি — ভয়েস বন্ধ'); return; }
 
-    var room = null, connecting = false, micBusy = false, deniedAt = 0, speaking = {};
+    var room = null, canSpeak = false, connecting = false, micBusy = false, deniedAt = 0, speaking = {};
 
     function me(){ return (typeof myProfile !== 'undefined' && myProfile) ? myProfile : null; }
     function rid(){ return (typeof ROOM_ID !== 'undefined' && ROOM_ID) ? String(ROOM_ID) : ''; }
@@ -27,7 +27,7 @@
             var idt = await MOIFB.auth.currentUser.getIdToken();
             var r = await fetch(WORKER + '/api/livekit-token', {
                 method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + idt },
-                body: JSON.stringify({ roomId: id, role: 'speaker', name: m.name || '' })
+                body: JSON.stringify({ roomId: id, role: mySeat() ? 'speaker' : 'listener', name: m.name || '' })
             });
             if (!r.ok) throw new Error('token ' + r.status);
             var d = await r.json();
@@ -41,7 +41,7 @@
             });
             rm.on(LK.RoomEvent.Disconnected, function(){ room = null; speaking = {}; paint(); });
             await rm.connect(d.url, d.token);
-            room = rm;
+            room = rm; canSpeak = !!d.speaker;
             try { await rm.startAudio(); } catch(e){}
             applyMic();
         } catch(e){ console.warn('[MOI voice] যুক্ত হওয়া যায়নি', e); }
@@ -52,6 +52,7 @@
     async function applyMic(){
         if (!room || micBusy) return;
         var s = mySeat(), want = !!(s && s.mic), lp = room.localParticipant;
+        if (s && !canSpeak){ try { room.disconnect(); } catch(e){} return; }   /* সিটে বসেছি কিন্তু টোকেনে কথা বলার অনুমতি ছিল না → সার্ভার যাচাই করে নতুন টোকেন নেবে */
         if (lp.isMicrophoneEnabled === want) return;
         if (want && Date.now() - deniedAt < 8000) return;   /* অনুমতি না পেলে বারবার চেষ্টা নয় */
         micBusy = true;
@@ -96,5 +97,6 @@
     function bye(){ try { if (room) room.disconnect(); } catch(e){} }
     window.addEventListener('pagehide', bye);
     window.addEventListener('beforeunload', bye);
+    window.MOIVoiceLeave = bye;
     window.MOIVoice = { sync: sync, leave: bye, isConnected: function(){ return !!room; } };
 })();

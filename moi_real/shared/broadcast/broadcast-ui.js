@@ -4,7 +4,7 @@
     const SRC = (document.currentScript && document.currentScript.src) || location.href;
     function gIco(ev){ return ev.giftId ? '<img src="' + GIFTIMG + encodeURIComponent(ev.giftId) + '.webp" alt="" style="width:100%;height:100%;object-fit:contain" onerror="this.replaceWith(document.createTextNode(\'🎁\'))">' : esc(ev.icon || '🎁'); }
     const PANELS = new URL('panels/', SRC).href, ICONS = new URL('../gameicons/', SRC).href, GIFTIMG = new URL('../../room/gifts/img/', SRC).href, GEMIMG = new URL('../../room/gifts/lb/gem_badge.png', SRC).href;
-    if (window.top !== window || !window.MOIBroadcast || window.__bcUi) return;
+    if ((window.top !== window && !(window.parent === window.top && window.top.MOIShell)) || !window.MOIBroadcast || window.__bcUi) return;
     window.__bcUi = true;
     const BC = window.MOIBroadcast;
     const SHOW_MS = 3200;                     /* স্ক্রিনে থাকার সময় */

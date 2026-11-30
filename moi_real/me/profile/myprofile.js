@@ -97,7 +97,7 @@
         $('bMsg').onclick = () => { location.href = '../../home/index.html?chat=1'; };
         $('bRoom').onclick = () => {
             const p = prof(), rid = p && (p.myRoomId || p.myRoomUid);
-            if (rid) location.href = '../../room/index.html?room=' + encodeURIComponent(rid); else toast('আপনার এখনও কোনো রুম নেই — হোম থেকে "নতুন রুম" বানান');
+            if (rid) { if (window.top !== window && window.top.MOIShell) window.top.MOIShell.openRoom(rid); else location.href = '../../room/index.html?room=' + encodeURIComponent(rid); } else toast('আপনার এখনও কোনো রুম নেই — হোম থেকে "নতুন রুম" বানান');
         };
         /* Following / Follower-এ টিপলে ফলো তালিকার পেজ (me/follow.js) */
         document.querySelectorAll('.fst').forEach(b => b.onclick = () => { if (window.MOIFollow) MOIFollow.open(b.dataset.k === 'follower' ? 'followers' : 'following'); });

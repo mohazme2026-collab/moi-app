@@ -87,7 +87,7 @@ window.isBannedHere = isBannedHere;
 
 function joinRoom(){
     if (!myProfile || joined) return;
-    if (isBannedHere()){ toastMsg('⛔ আপনাকে এই রুম থেকে নিষিদ্ধ করা হয়েছে'); setTimeout(() => location.href = '../home/index.html', 1200); return; }
+    if (isBannedHere()){ toastMsg('⛔ আপনাকে এই রুম থেকে নিষিদ্ধ করা হয়েছে'); setTimeout(() => (window.top!==window&&window.top.MOIShell?window.top.MOIShell.closeRoom():(location.href='../home/index.html')), 1200); return; }
     joined = true;
     const myRole = state.myRole || 'member';
     presenceEnter();

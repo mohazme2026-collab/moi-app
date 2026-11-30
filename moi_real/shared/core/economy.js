@@ -82,7 +82,7 @@ console.log('[MOI] economy.js loaded (client mode)');
         const ref = db().collection('transactions').doc();
         t.set(ref, Object.assign({
             type: 'spend', title: '', fromUid: '', toUid: '', amount: 0, priceBDT: 0, commission: 0,
-            paymentMethod: '', paymentRef: '', status: 'completed', note: null, createdAt: FV.serverTimestamp()
+            paymentMethod: '', paymentRef: '', status: 'completed', note: null, createdAt: FV.serverTimestamp(), expireAt: window.MOIExp ? MOIExp(90) : null
         }, o, { participants: [o.fromUid, o.toUid].filter(x => x && x !== 'system') }));
     }
     /* ডায়মন্ড/XP বদল একসাথে (লেভেল-আপ বোনাস সহ) */
@@ -216,7 +216,7 @@ console.log('[MOI] economy.js loaded (client mode)');
             });
             targetUids.forEach((tu, i) => t.set(db().collection('gifts').doc(), {
                 senderUid: uid, senderName: s.name, targetUid: tu, targetName: tSnaps[i].data().name || '', roomId,
-                giftId, giftName: giftId, qty, unitPrice: unit, totalAmount: unit * qty, isCrown: false, crownId: null, type: 'gift', createdAt: FV.serverTimestamp()
+                giftId, giftName: giftId, qty, unitPrice: unit, totalAmount: unit * qty, isCrown: false, crownId: null, type: 'gift', createdAt: FV.serverTimestamp(), expireAt: window.MOIExp ? MOIExp(30) : null
             }));
             return { sender: s, targets: tSnaps.map(x => x.data()), balance: r.diamonds };
         });
@@ -263,7 +263,7 @@ console.log('[MOI] economy.js loaded (client mode)');
             if ((s.diamonds || 0) < amount) fail('INSUFFICIENT_DIAMONDS');
             const rr = applyDelta(t, uid, s, { dia: -amount, xp: Math.floor(amount / 5), extra: { giftsSent: FV.increment(amount) }, title: 'Chat gift to ' + (tSnap.data().name || ''), txType: 'gift' });
             t.update(tSnap.ref, { giftsReceived: FV.increment(amount) });
-            t.set(db().collection('gifts').doc(), { senderUid: uid, senderName: s.name, targetUid: to, targetName: tSnap.data().name || '', roomId: '', giftId: 'chat_' + amount, giftName: 'Chat gift', qty: 1, unitPrice: amount, totalAmount: amount, isCrown: false, crownId: null, type: 'gift', createdAt: FV.serverTimestamp() });
+            t.set(db().collection('gifts').doc(), { senderUid: uid, senderName: s.name, targetUid: to, targetName: tSnap.data().name || '', roomId: '', giftId: 'chat_' + amount, giftName: 'Chat gift', qty: 1, unitPrice: amount, totalAmount: amount, isCrown: false, crownId: null, type: 'gift', createdAt: FV.serverTimestamp(), expireAt: window.MOIExp ? MOIExp(30) : null });
             return { ok: true, balance: rr.diamonds, toName: tSnap.data().name || '' };
         });
         await hostCredit(to, amount);
@@ -556,7 +556,7 @@ console.log('[MOI] economy.js loaded (client mode)');
         }
         await userRef(target).update({ diamonds: FV.increment(amount) });
         const us2 = await uref.get(); await uref.set({ total: (us2.exists ? (us2.data().total || 0) : 0) + amount, uid, day });
-        await db().collection('transactions').add({ type: 'official_give', title: 'Official gift', fromUid: uid, toUid: target, amount, participants: [uid, target], status: 'completed', note: String(data.note || '').slice(0, 80), createdAt: FV.serverTimestamp() });
+        await db().collection('transactions').add({ type: 'official_give', title: 'Official gift', fromUid: uid, toUid: target, amount, participants: [uid, target], expireAt: window.MOIExp ? MOIExp(90) : null, status: 'completed', note: String(data.note || '').slice(0, 80), createdAt: FV.serverTimestamp() });
         await notify(target, { icon: '🎁', title: 'অফিশিয়াল থেকে ডায়মন্ড', text: amount + ' 💎 পেয়েছেন' });
         return { ok: true, toName: tu.name, toRole: tu.role };
     };

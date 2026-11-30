@@ -7,7 +7,7 @@
     'use strict';
 
     /* ═══ ⚙️ সেটিংস ═══ */
-    const DEMO_SEED = true;     /* true = চেক করার জন্য ডেমো ফলো/ফলোয়ার বসবে (একবারই)। আসল ডেটা ফেরালে false দিন */
+    const DEMO_SEED = false;     /* true = চেক করার জন্য ডেমো ফলো/ফলোয়ার বসবে (একবারই)। আসল ডেটা ফেরালে false দিন */
     const DEMO_FOLLOWING = 14;  /* ডেমোতে আমি কতজনকে ফলো করব */
     const DEMO_FOLLOWERS = 22;  /* ডেমোতে কতজন আমাকে ফলো করবে */
     const DEMO_MUTUAL = 8;      /* এর মধ্যে কতজন দুই দিকেই (Friends) */

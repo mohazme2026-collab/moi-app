@@ -4,12 +4,7 @@
 (function(){
     'use strict';
     const COUNTRY_NAME = 'Bangladesh', COUNTRY_CODE = 'BD';
-    const SELLERS = [                    /* ডেমো সেলার — আসল ID/নাম/নাম্বার পরে বসবে */
-        { id: '10021', name: 'Official Seller 1', phone: '+880 1700 000001', country: 'BD' },
-        { id: '10022', name: 'Official Seller 2', phone: '+880 1700 000002', country: 'BD' },
-        { id: '10023', name: 'Official Seller 3', phone: '+880 1700 000003', country: 'BD' },
-        { id: '10024', name: 'Official Seller 4', phone: '+880 1700 000004', country: 'BD' }
-    ];
+    const SELLERS = [];                   /* আসল সেলার — স্টাফ প্যানেল থেকে যোগ হয় */
     const ART = (function(){ const sc = document.currentScript; return sc ? sc.src.replace(/[^\/]*$/, '') : 'wallet/'; })() + 'wallet_page.webp';
     const PAYS = [['Google Pay', 570, 0], ['Visa / Master Card', 712, .5], ['bKash', 852, 1], ['Nagad', 985, 1.5], ['Razer Gold', 1120, 2]];
     const SPARKS = (function(){ let h = ''; for (let i = 0; i < 16; i++){ h += '<i class="wl-sp2" style="left:' + (6 + (i * 53) % 88) + '%;top:' + (10 + (i * 37) % 80) + '%;animation-delay:' + ((i * 0.37) % 4).toFixed(2) + 's;animation-duration:' + (2.6 + (i % 4) * .7).toFixed(1) + 's"></i>'; } return h; })();
@@ -94,7 +89,7 @@
         if (sellers) return;
         sellers = document.createElement('section'); sellers.className = 'wl-pg';
         sellers.innerHTML = '<header class="wl-top"><button class="wl-back" data-act="sback" aria-label="Back">' + BACK + '</button><div class="wl-title">Diamonds Service</div><span class="wl-sp"></span></header><div class="wl-sc">' +
-            SELLERS.map((s, i) => '<div class="wl-sl"><div class="wl-sh"><img src="' + esc(avatar(s, i)) + '" onerror="this.onerror=null;this.src=\'' + PH(s.name) + '\'" alt=""><div class="in"><b>' + GEM + '<span>' + esc(s.name) + '</span></b><small>ID:' + esc(s.id) + '</small></div><span class="cc">' + esc(s.country || COUNTRY_CODE) + FLAG + '</span></div>' +
+            (SELLERS.length ? '' : '<div style="padding:40px 20px;text-align:center;opacity:.7">এখনো কোনো সেলার যোগ হয়নি</div>') + SELLERS.map((s, i) => '<div class="wl-sl"><div class="wl-sh"><img src="' + esc(avatar(s, i)) + '" onerror="this.onerror=null;this.src=\'' + PH(s.name) + '\'" alt=""><div class="in"><b>' + GEM + '<span>' + esc(s.name) + '</span></b><small>ID:' + esc(s.id) + '</small></div><span class="cc">' + esc(s.country || COUNTRY_CODE) + FLAG + '</span></div>' +
                 '<div class="wl-ph"><span>WhatsApp: ' + esc(s.phone) + '</span><button data-act="copy" data-v="' + esc(s.phone) + '" aria-label="Copy">' + COPY + '</button></div>' +
                 '<button class="wl-wa" data-act="wa" data-i="' + i + '">' + WA + 'WhatsApp</button></div>').join('') + '</div>';
         root.appendChild(sellers);
@@ -119,8 +114,8 @@
     function closeSheet(){ if (!sheet) return; const el = sheet; sheet = null; el.classList.remove('in'); setTimeout(() => el.remove(), 220); }
 
     function loadReg(){
-        try { const L = JSON.parse(localStorage.getItem('moi_staff_sellers') || '[]').filter(x => x.status !== 'off');
-              if (L.length) SELLERS.splice(0, SELLERS.length, ...L.map(x => ({ id: x.id, name: x.name, phone: x.phone, link: x.link, photo: x.photo, country: 'BD', reg: 1 }))); } catch(e){}
+        try { const L = (window.MOISync ? (MOISync.get('moi_staff_sellers', []) || []) : JSON.parse(localStorage.getItem('moi_staff_sellers') || '[]')).filter(x => x.status !== 'off');
+              SELLERS.splice(0, SELLERS.length, ...L.map(x => ({ id: x.id, name: x.name, phone: x.phone, link: x.link, photo: x.photo, country: 'BD', reg: 1 }))); } catch(e){}
     }
     function open(){
         if (!me()) return;

@@ -138,7 +138,7 @@ console.log('[MOI] auth.js loaded');
         },
         async google(){
             /* APK (Android অ্যাপ): নেটিভ Google লগইন — ব্রাউজার রিডাইরেক্ট চলে না */
-            const C = window.Capacitor, NP = C && C.Plugins && C.Plugins.FirebaseAuthentication;
+            const C = window.Capacitor || (function(){ try { return window.top.Capacitor; } catch(e){ return null; } })(), NP = C && C.Plugins && C.Plugins.FirebaseAuthentication;
             if (C && C.isNativePlatform && C.isNativePlatform() && NP){
                 const r = await NP.signInWithGoogle({ skipNativeAuth: true });
                 const tok = r && r.credential && r.credential.idToken;

@@ -290,7 +290,7 @@ function renderDisc(rooms){
 function enterRoom(id){
     if (!id) return;
     markRoomJoined(id);
-    location.href = window.LINKS.room + '?room=' + encodeURIComponent(id);
+    (window.top !== window && window.top.MOIShell) ? window.top.MOIShell.openRoom(id) : (location.href = window.LINKS.room + '?room=' + encodeURIComponent(id));
 }
 window.enterRoom = enterRoom;
 
@@ -344,7 +344,7 @@ function initRoomsUI(){
 
     document.getElementById('player').addEventListener('click', () => {
         const id = document.getElementById('player').dataset.id;
-        if (id) location.href = window.LINKS.room + '?room=' + encodeURIComponent(id);
+        if (id) (window.top !== window && window.top.MOIShell) ? window.top.MOIShell.openRoom(id) : (location.href = window.LINKS.room + '?room=' + encodeURIComponent(id));
     });
 
     renderHotRooms();

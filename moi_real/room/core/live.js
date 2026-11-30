@@ -257,7 +257,7 @@ function report(){
 function submitReport(){
     const sel = document.querySelector('input[name="rxr"]:checked');
     const reason = REPORT_REASONS[sel ? +sel.value : 0];
-    try { FB().db.collection('reports').add({ reporterUid: myProfile.uid, roomId: ROOM_ID, reason, createdAt: FB().TS() }); } catch(e){}
+    try { FB().db.collection('reports').add({ reporterUid: myProfile.uid, roomId: ROOM_ID, reason, createdAt: FB().TS(), expireAt: window.MOIExp ? MOIExp(90) : null }); } catch(e){}
     MOI.close(); MOI.toast('Report পাঠানো হয়েছে — ধন্যবাদ', '🚩');
 }
 function clearChat(){

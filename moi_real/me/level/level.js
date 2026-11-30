@@ -24,7 +24,7 @@
     $('lvGo').addEventListener('click', () => {
         let rooms = []; try { rooms = (window.DEMO && DEMO.ROOMS) || []; } catch(e){}
         const r = rooms.length ? rooms[Math.floor(Math.random() * rooms.length)] : null;
-        if (r) location.href = '../../room/index.html?room=' + encodeURIComponent(r.id); else toast('এখন কোনো রুম নেই');
+        if (r) { if (window.top !== window && window.top.MOIShell) window.top.MOIShell.openRoom(r.id); else location.href = '../../room/index.html?room=' + encodeURIComponent(r.id); } else toast('এখন কোনো রুম নেই');
     });
 
     /* ব্যাজের রঙ (লেভেলের ধাপ অনুযায়ী) */

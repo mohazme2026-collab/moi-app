@@ -35,6 +35,7 @@
         closeAll(); if (!file) return;
         const out = await MoiCrop.open(file, { out: photoTarget === 'avatar' ? 512 : 800 });
         if (!out) return;
+        try { if (window.MOIStorage) out = await MOIStorage.fit(out, photoTarget === 'avatar' ? 480 : 720, photoTarget === 'avatar' ? 70000 : 110000); } catch(e){}
         if (photoTarget === 'avatar') d.photo = out; else if (d.photoWall.length < 8) d.photoWall.push(out);
         refresh();
     }

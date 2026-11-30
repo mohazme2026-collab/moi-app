@@ -1,7 +1,7 @@
 /* shared/core/apk-update.js — শুধু APK-র ভেতরে চলে। নতুন আপডেট থাকলে স্ক্রিনের মাঝখানে কার্ড দেখায়,
    "আপডেট" চাপলে নতুন ফাইল নামিয়ে নিজে বসিয়ে অ্যাপ নতুন করে খোলে। */
 (function(){
-  var C = window.Capacitor;
+  var C = window.Capacitor; try { if (!C && window.top !== window) C = window.top.Capacitor; } catch(e){}
   if (!C) return;
   function plug(n){ try { return (C.Plugins && C.Plugins[n]) || C.registerPlugin(n); } catch(e){ return null; } }
   var P = plug('CapacitorUpdater');

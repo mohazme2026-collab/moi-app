@@ -77,7 +77,7 @@ window.handleWallpaperSelect = (event) => {
     reader.onload = async (ev) => {
         toastMsg('⏳ আপলোড হচ্ছে...');
         const url = await MOIStorage.roomWallpaper(ROOM_ID, ev.target.result);
-        if (url.indexOf('data:') === 0){ toastMsg('❌ আপলোড ব্যর্থ হয়েছে'); return; }
+        if (!url){ toastMsg('❌ আপলোড ব্যর্থ হয়েছে'); return; }
         applyWallpaper(url);
         ls_set(KEY.wallpaper, { dataUrl: url, ts: Date.now() });      /* সবার রুমে একসাথে বদলায় */
         toastMsg('✅ Wallpaper পরিবর্তন হয়েছে');
@@ -278,7 +278,7 @@ window.saveRoomProfile = async () => {
     if (newLogo && String(newLogo).indexOf('data:') === 0){
         toastMsg('⏳ লোগো আপলোড হচ্ছে...');
         newLogo = await MOIStorage.roomLogo(ROOM_ID, newLogo);
-        if (String(newLogo).indexOf('data:') === 0){ toastMsg('❌ লোগো আপলোড ব্যর্থ'); return; }
+        if (!newLogo){ toastMsg('❌ লোগো আপলোড ব্যর্থ'); return; }
     }
 
     state.roomName = newName;
@@ -317,7 +317,7 @@ window.saveRoomProfile = async () => {
         ge('xpList').addEventListener('click', (e) => {
             const c = e.target.closest('[data-rid]'); if (!c) return;
             const id = c.dataset.rid; if (id === ROOM_ID){ closePanel(); return; }
-            leaveSilently(); location.href = 'index.html?room=' + encodeURIComponent(id);
+            leaveSilently(); if (inShell()) window.top.MOIShell.openRoom(id); else location.href = 'index.html?room=' + encodeURIComponent(id);
         });
     }
     function rooms(){
@@ -356,23 +356,38 @@ window.saveRoomProfile = async () => {
     window.xpClose = closePanel;
     function leaveSilently(){ try { if (window.MOIMin) MOIMin.clear(); } catch(e){} if (typeof presenceLeave === 'function') presenceLeave(); }
     /* ছোট করা: রুমে থেকেই হোম পেজে যাওয়া — উপস্থিতি থাকে, ভাসমান লোগো দেখা যায় */
+    function inShell(){ try { return window.top !== window && !!window.top.MOIShell; } catch(e){ return false; } }
+    window.MOIInShell = inShell;
     window.keepRoom = () => {
+        if (inShell()){ window.top.MOIShell.minimize(); return; }       /* খোলের ভেতরে: রুম চলতে থাকে, শুধু লুকায় */
         try { MOIMin.set({ id: ROOM_ID, name: state.roomName, logo: state.roomLogo || '' }); } catch(e){}
         location.href = '../home/index.html';
     };
     window.exitRoom = (confirmed) => {
         if (confirmed !== true){ build(); ge('xpDlg').classList.add('show'); return; }
         leaveSilently();
+        if (inShell()){ window.top.MOIShell.closeRoom(); return; }
         location.href = '../home/index.html';
     };
+    window.MOILeave = leaveSilently;
+    window.MOIRoomInfo = () => ({ id: ROOM_ID, name: state.roomName, logo: state.roomLogo || '' });
+    /* খোলের Back বাটন: খোলা প্যানেল/শিট/মোডাল থাকলে আগে সেটা বন্ধ (true), নইলে false → রুম ছোট হবে */
+    window.MOIBackRoom = () => {
+        if (window.xpIsOpen && xpIsOpen()){ xpClose(); return true; }
+        const dlg = document.getElementById('xpDlg'); if (dlg && dlg.classList.contains('show')){ dlg.classList.remove('show'); return true; }
+        if (window.MOIBack && MOIBack()) return true;
+        return false;
+    };
 
-    /* ফোনের ব্যাক বাটন: অ্যাপ বন্ধ না করে রুম ছোট করবে (প্যানেল খোলা থাকলে আগে প্যানেল বন্ধ) */
+    /* ফোনের ব্যাক বাটন (খোলের বাইরে চালালে): অ্যাপ বন্ধ না করে রুম ছোট করবে */
     try {
-        history.pushState({ moiRoom: 1 }, '');
-        window.addEventListener('popstate', () => {
-            if (window.xpIsOpen && xpIsOpen()){ xpClose(); history.pushState({ moiRoom: 1 }, ''); return; }
-            window.keepRoom();
-        });
+        if (!inShell()){
+            history.pushState({ moiRoom: 1 }, '');
+            window.addEventListener('popstate', () => {
+                if (window.xpIsOpen && xpIsOpen()){ xpClose(); history.pushState({ moiRoom: 1 }, ''); return; }
+                window.keepRoom();
+            });
+        }
     } catch(e){}
     /* এই রুমে ফিরলে ভাসমান লোগো বন্ধ; অন্য রুমে ঢুকলে আগের রুম থেকে বের */
     try {

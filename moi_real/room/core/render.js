@@ -339,20 +339,37 @@ function renderListeners(){
 }
 
 /* ═══ Members modal ═══ */
+/* সব মেম্বার = যারা Join করেছে + ওনার/অ্যাডমিন + এখন অনলাইনে থাকা সবাই (অনলাইনে থাকলে সবুজ "অনলাইন" চিহ্ন) */
+function allMembers(){
+    const map = new Map(), online = new Set();
+    (state.listeners || []).forEach(u => { if (u && u.uid){ map.set(u.uid, u); online.add(u.uid); } });
+    const ids = new Set(state.joinedUsers || []);
+    if (state.owner && state.owner.uid) ids.add(state.owner.uid);
+    (state.admins || []).forEach(x => ids.add(x));
+    ids.forEach(uid => {
+        if (!uid || map.has(uid)) return;
+        let g = null; try { g = getUser(uid); } catch(e){}
+        const mine = myProfile && myProfile.uid === uid ? myProfile : null;
+        map.set(uid, { uid, name: (g && g.name) || (mine && mine.name) || (state.owner && state.owner.uid === uid && state.owner.name) || 'User', avatar: (g && (g.photo || g.avatar)) || (mine && mine.avatar) || '' });
+    });
+    return { list: [...map.values()], online };
+}
 window.renderMembers = () => {
     const q = ($('memberSearch').value || '').trim().toLowerCase();
-    const list = state.listeners.filter(u =>
+    const AM = allMembers(), online = AM.online;
+    const list = AM.list.filter(u =>
         (u.name || '').toLowerCase().includes(q) ||
         u.uid.toLowerCase().includes(q)
     );
 
     const RK = { owner: 0, admin: 1 };
     const roleOf = u => (myProfile && u.uid === myProfile.uid) ? (state.myRole || 'member') : getRoleOf(u.uid);
-    list.sort((a, b) => (RK[roleOf(a)] ?? 2) - (RK[roleOf(b)] ?? 2));
+    list.sort((a, b) => ((RK[roleOf(a)] ?? 2) - (RK[roleOf(b)] ?? 2)) || ((online.has(b.uid) ? 1 : 0) - (online.has(a.uid) ? 1 : 0)));
     $('userList').innerHTML = list.length
         ? list.map(u => {
             const me = myProfile && u.uid === myProfile.uid;
             const r = me ? (state.myRole || 'member') : getRoleOf(u.uid);
+            const on = online.has(u.uid);
             return `<div class="user-card" data-uid="${esc(u.uid)}" onclick="handleMemberTap('${esc(u.uid)}')">
                 <div class="user-avatar-box">
                     <img src="${u.avatar || GUEST_AVATAR}" class="user-avatar ${roleBorderClass(r)}">
@@ -360,16 +377,22 @@ window.renderMembers = () => {
                 </div>
                 <div class="user-details">
                     <div class="user-name-row">${esc(u.name)}</div>
-                    <div class="user-desc"><span class="role-dot ${r}"></span>${esc(u.uid.slice(0, 14))}</div>
+                    <div class="user-desc"><span class="role-dot ${r}"></span>${esc(u.uid.slice(0, 14))}${on ? ' <b class="mem-on">● অনলাইন</b>' : ''}</div>
                 </div>
                 ${roleIconHTML(r, 18)}
             </div>`;
         }).join('')
         : `<div class="empty-msg">কোনো মেম্বার পাওয়া যায়নি</div>`;
 
-    $('memberCounter').textContent = `${state.listeners.length}/4000`;
+    $('memberCounter').textContent = `${AM.list.length}/4000 · অনলাইন ${online.size}`;
     setTimeout(refreshAllRings, 0);
 };
+/* ইউজারের তথ্য পরে এলে (নাম/ছবি) লিস্ট নতুন করে আঁকা */
+window.addEventListener('moi:sync', (e) => {
+    const k = (e.detail && e.detail.key) || '';
+    if (k !== 'moi_demo_users') return;
+    try { const m = document.getElementById('membersModal') || document.querySelector('#userList'); if (m && document.getElementById('userList').offsetParent !== null) renderMembers(); } catch(x){}
+});
 
 /* ═══ Seat Reaction (emoji ভেসে ওঠা) ═══ */
 function showSeatReaction(seatIndex, code, src){

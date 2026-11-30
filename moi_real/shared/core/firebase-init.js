@@ -48,7 +48,8 @@
             add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
             add('link', { rel: 'apple-touch-icon', href: root + 'icons/icon-192.png' });
         }
-        var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+        var CAPW = window.Capacitor || (function(){ try { return window.top.Capacitor; } catch(e){ return null; } })();
+        var NATIVE = !!(CAPW && CAPW.isNativePlatform && CAPW.isNativePlatform());
         if (NATIVE) { var us = document.createElement('script'); us.src = root + 'shared/core/apk-update.js'; h.appendChild(us); }
         else if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register(root + 'sw.js').catch(function(){}); });
     } catch(e){}

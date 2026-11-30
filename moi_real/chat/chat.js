@@ -151,29 +151,18 @@ function updateFriendStatus(){
 }
 window.updateFriendStatus = updateFriendStatus;
 
-/* ═══ অডিও কল (শুধু UI — ভয়েস কল ইঞ্জিন পরে যুক্ত হবে) ═══ */
-let callTimer = null;
-window.startCall = () => {
+/* ═══ অডিও কল — আসল কল খোলের (shell) কল-ইঞ্জিনে চলে; ফুল-স্ক্রিন কল-পর্দা সেখানেই আসে ═══ */
+window.startCall = async () => {
     if (!window.currentChatUid) return;
     if (!myFriends[window.currentChatUid]){ toast('শুধু বন্ধুদের কল করা যাবে'); return; }
-    document.getElementById('callAvatar').src = window.currentChatUser.photo;
-    document.getElementById('callName').textContent = window.currentChatUser.name;
-    document.getElementById('callStatusText').textContent = 'রিং হচ্ছে...';
-    toast('ভয়েস কল শীঘ্রই আসছে');
-    document.getElementById('callOverlay').classList.add('show');
-
-    let sec = 0;
-    callTimer = setInterval(() => {
-        sec++;
-        document.getElementById('callStatusText').textContent = 'সংযুক্ত · ' + Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0');
-    }, 1000);
+    let C = null; try { C = window.top !== window ? window.top.MOICall : null; } catch(e){}
+    if (!C){ toast('কল করতে অ্যাপের ভেতর থেকে চ্যাট খুলুন'); return; }
+    const me = (window.myProfile || (window.MOIAuth && MOIAuth.profile)) || {};
+    const u = window.currentChatUser || {};
+    const r = await C.start(window.currentChatUid, u.name, u.photo, me.name, me.photo || me.avatar);
+    if (!r.ok) toast(r.why || 'কল শুরু করা যায়নি');
 };
-
-window.hangupCall = () => {
-    if (callTimer){ clearInterval(callTimer); callTimer = null; }
-    document.getElementById('callOverlay').classList.remove('show');
-    toast('কল শেষ');
-};
+window.hangupCall = () => { try { window.top.MOICall.hangup(); } catch(e){} };
 
 /* ═══ সব শুরু ═══ */
 (window.MOIReady || Promise.resolve()).then(function init(){

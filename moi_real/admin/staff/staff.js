@@ -8,7 +8,8 @@ const R = (new URLSearchParams(location.search).get('r')) || 'seller';
 const NEED = { seller: 'distributor', official: 'superadmin', owner: 'developer' };
 const LABEL = { seller: 'সেলার', official: 'অফিশিয়াল', owner: 'MOI ওনার' };
 const FB = () => window.MOIFB;
-const ls = { g: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }, s: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const GLOBAL_K = /^moi_staff_(sellers|notices|reg|rate|app)$/;
+const ls = { g: (k, d) => { try { if (GLOBAL_K.test(k) && window.MOISync){ const v = MOISync.get(k, undefined); return v === undefined || v === null ? d : v; } const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }, s: (k, v) => { try { if (GLOBAL_K.test(k) && window.MOISync){ MOISync.set(k, v); return; } localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const GEM = '../../shared/staff/gem.png', BD = r => '../../shared/staff/badge_' + r + '.webp';
 let me = null, stack = [], tt;
 document.body.classList.add('r-' + R);
@@ -19,7 +20,7 @@ const inf = t => '<div class="inf">ℹ️ ' + t + '</div>';
 const hint = t => '<span class="hint">' + t + '</span>';
 const n0 = v => Number(v || 0).toLocaleString();
 const fmt = ts => { const d = new Date(ts); return d.toLocaleDateString('bn-BD') + ' ' + d.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }); };
-async function audit(action, text){ try { await FB().db.collection('staffLog').add({ uid: me.uid, name: me.name, role: R, action, text, ts: Date.now() }); } catch(e){} }
+async function audit(action, text){ try { await FB().db.collection('staffLog').add({ uid: me.uid, name: me.name, role: R, action, text, ts: Date.now(), expireAt: window.MOIExp ? MOIExp(90) : null }); } catch(e){} }
 async function refreshMe(){ try { const s = await FB().db.collection('users').doc(me.uid).get(); if (s.exists) Object.assign(me, s.data(), { uid: me.uid }); } catch(e){} }
 function sheet(html){ const s = $('sheet'); s.innerHTML = '<div>' + html + '</div>'; s.classList.add('on'); s.onclick = e => { if (e.target === s) s.classList.remove('on'); }; }
 function userCard(u){

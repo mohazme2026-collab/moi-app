@@ -41,14 +41,15 @@
         });
     }
     function hide(){ if (host){ host.remove(); host = null; } }
-    function go(){ var r = rd(KEY); if (r && r.id) location.href = base + '/room/index.html?room=' + encodeURIComponent(r.id); }
+    function go(){ if (window.MOIShell){ MOIShell.showRoom(); return; } var r = rd(KEY); if (r && r.id) location.href = base + '/room/index.html?room=' + encodeURIComponent(r.id); }
     window.MOIMin = {
         set: function(r){ wr(KEY, { id: r.id, name: r.name || '', logo: r.logo || '' }); },
         get: function(){ return rd(KEY); },
         clear: function(){ try { localStorage.removeItem(KEY); } catch(e){} hide(); },
         show: show
     };
-    if (!/\/room\/index\.html/.test(location.pathname)){
+    var inFrame = false; try { inFrame = window.top !== window && !!window.top.MOIShell; } catch(e){}
+    if (!inFrame && !/\/room\/index\.html/.test(location.pathname)){
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
         window.addEventListener('storage', function(e){ if (e.key === KEY) show(); });
     }

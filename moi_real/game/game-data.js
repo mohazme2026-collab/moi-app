@@ -43,7 +43,7 @@ const GameData = {
   /* আজকের শীর্ষ n জন = বট + আসল খেলোয়াড় */
   async dailyTop3(){ return this.dailyTop(3); },
   async dailyTop(n){
-    const key = getTodayKey(); let list = DemoPlayers.dailyBoard(key);
+    const key = getTodayKey(); let list = [];
     try {
       const s = await MOIFB.rtdb.ref(MOIFB.LIVE + '/game/dailyWins/' + key).get();
       const v = s.val() || {};
@@ -61,7 +61,7 @@ const GameData = {
 
   /* এই রাউন্ডে সবার বেট (বট + আমার) — "Win List" এর জন্য */
   async roundBets(roundIdx){
-    const all = DemoPlayers.betsForRound(roundIdx);
+    const all = {};
     try {
       const s = await MOIFB.rtdb.ref(MOIFB.LIVE + '/game/rounds/R' + roundIdx + '/bets/' + this.me.uid).get();
       const v = s.val(); if (v && v.bets) all[this.me.uid] = { uid: this.me.uid, name: this.me.name, photo: this.me.photo, bets: v.bets };

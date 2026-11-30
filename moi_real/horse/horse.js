@@ -86,13 +86,9 @@ var cur = -1, mine = [0, 0, 0, 0, 0, 0], botIdx = 0, sched = [], lastMine = null
 var USERS = [];
 var W2 = [30, 22, 17, 13, 10, 8];
 
-function pool(){
-  var U = window.DEMO && window.DEMO.USERS ? Object.keys(window.DEMO.USERS).map(function(k){ var u = window.DEMO.USERS[k]; return { uid: u.uid || k, name: u.name, photo: u.photo, level: u.level }; }).filter(function(u){ return u.name; }) : [];
-  if (U.length < 20) for (var i = 0; i < 40; i++) U.push({ uid: '9' + (10000 + i), name: 'Player ' + (i + 1), photo: '' });
-  return U;
-}
 /* এই রাউন্ডের বটদের বাজির সময়সূচি (নির্দিষ্ট) */
 function makeSched(idx){
+  return [];   /* নকল বট বাজি বন্ধ — শুধু আসল ইউজারের বাজি */
   var r = rng(idx * 7919 + 17), P = USERS, n = 18 + Math.floor(r() * 14), out = [];
   for (var i = 0; i < n; i++){
     var u = P[Math.floor(r() * P.length)], q = r() * 100, item = 0, acc = 0, k;
@@ -184,10 +180,26 @@ function toggleAuto(){
   if (autoOn && info().open) repeatBets(false);
 }
 
+var liveBets = {}, liveOff = null, livePrev = {};
+function watchLive(idx){
+  if (liveOff){ liveOff(); liveOff = null; } liveBets = {}; livePrev = {}; var first = true;
+  liveOff = window.MOIGL.watch('horse', idx, function(v){
+    if (idx !== cur) return; liveBets = v;
+    Object.keys(v).forEach(function(u){
+      var b = v[u].bets || {}, pv = livePrev[u] || {}, np = {};
+      for (var i = 0; i < 6; i++){
+        var a = Number(b[i]) || 0; np[i] = a;
+        if (!first && u !== me.uid && a > (pv[i] || 0) && info().open){ try { flyBot({ item: i, amt: a - (pv[i] || 0), u: { uid: u, name: v[u].name, photo: v[u].photo } }); } catch(e){} }
+      }
+      livePrev[u] = np;
+    });
+    first = false;
+  });
+}
 /* ─── রাউন্ডের ধাপ ─── */
 function resetRound(idx){
   cur = idx; $('rn').textContent = (idx % 100000);
-  mine = [0, 0, 0, 0, 0, 0]; botIdx = 0; sched = makeSched(idx);
+  mine = [0, 0, 0, 0, 0, 0]; botIdx = 0; sched = makeSched(idx); watchLive(idx);
   st = { fin: false, pop: false, o: hRace(idx) }; ph = [0, 0, 0, 0, 0, 0];
   for (var i = 0; i < 6; i++){ $('cd' + i).classList.remove('win', 'dim'); $('hz' + i).classList.remove('w'); }
   $('winTxt').classList.remove('on');
@@ -246,10 +258,15 @@ function frame(ts){
 
 /* ─── ফল ─── */
 function botBoard(w){
-  var sumU = {};
-  sched.forEach(function(b){ var k = b.u.uid; sumU[k] = sumU[k] || { u: b.u, bet: 0, win: 0 }; sumU[k].bet += b.amt; if (b.item === w) sumU[k].win += b.amt * MULT[w]; });
-  return Object.keys(sumU).map(function(k){ return { name: sumU[k].u.name, photo: sumU[k].u.photo, bet: sumU[k].bet, win: sumU[k].win }; }).filter(function(x){ return x.win > 0; });
+  var out = [];
+  Object.keys(liveBets).forEach(function(u){
+    if (u === me.uid) return; var b = liveBets[u].bets || {}, bet = 0;
+    for (var i = 0; i < 6; i++) bet += Number(b[i]) || 0;
+    var win = (Number(b[w]) || 0) * MULT[w]; if (win > 0) out.push({ name: liveBets[u].name || 'User', photo: liveBets[u].photo || '', bet: bet, win: win });
+  });
+  return out;
 }
+function waitPend(){ return new Promise(function(res){ var n = 0; (function w(){ if (!pending || n++ > 40) res(); else setTimeout(w, 100); })(); }); }
 function showResult(idx, quiet){
   var w = hWinner(idx), myBets = mine.slice(), myCost = sum(myBets), myReward = myBets[w] * MULT[w], board = botBoard(w);
   var done = function(r){
@@ -266,7 +283,7 @@ function showResult(idx, quiet){
     board.sort(function(a, b){ return b.win - a.win; });
     if (info().idx === idx) showRp(idx, w, myCost, myReward, board.slice(0, 3));
   };
-  if (myCost > 0){ window.MOIEco.call('horseClaim', { idx: idx }).then(done).catch(function(){ done(null); }); } else done(null);
+  if (myCost > 0){ waitPend().then(function(){ return window.MOIEco.call('horseClaim', { idx: idx }); }).then(done).catch(function(){ done(null); }); } else done(null);
 }
 function floatWin(v){ var f = $('fly'), el = document.createElement('div'); el.className = 'fw'; el.style.left = '0'; el.style.top = '620px'; el.textContent = '+' + fmt(v); f.appendChild(el); requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.style.transform = 'translateY(-300px) scale(1.2)'; el.style.opacity = '0'; }); }); setTimeout(function(){ el.remove(); }, 2300); }
 
@@ -304,15 +321,9 @@ function showHow(){
   openModal('Rule', '<div class="how"><p>১. চিপ বেছে যেকোনো <b>২টা</b> ঘোড়ায় বাজি ধরুন। একটা ঘোড়ায় একাধিকবারও ধরা যায়।</p><p>২. শুরুতে ১৫ সেকেন্ড বাজির সময়। তারপর ১ মিনিটের রেস চলে, রেসের মাঝেও বাজি ধরা যায়। শেষ ১০ সেকেন্ডে বাজি <b>বন্ধ</b> হয়ে যায়।</p><p>৩. যে ঘোড়া সবার আগে ফিনিশ লাইন পার হবে সেটাই জয়ী। জিতলে বাজি × গুণ ডায়মন্ড ফেরত পাবেন:</p><div class="od2">' + od + '</div><p>৪. শেষ মুহূর্তে পিছনের ঘোড়াও হঠাৎ স্পিড বাড়িয়ে জিততে পারে। বড় গুণের ঘোড়া কম জেতে, ছোট গুণের ঘোড়া বেশি জেতে।</p><p>৫. <b>Auto</b> চালু থাকলে আগের রাউন্ডে যে যে ঘোড়ায় যত ধরেছিলেন, প্রতি রাউন্ডে নিজে নিজে তাই বসবে।</p><p>৬. <b>Mine ›</b> চাপলে আপনার বাজির হিসাব দেখবেন।</p></div>');
 }
 function showRank(){
-  var n = new Date(), seed = n.getFullYear() * 400 + n.getMonth() * 31 + n.getDate(), r = rng(seed * 31 + 11), seen = {}, L = [];
-  for (var t = 0; L.length < 10 && t < 100; t++){ var u = USERS[Math.floor(r() * USERS.length)]; if (seen[u.uid]) continue; seen[u.uid] = 1; L.push({ u: u, p: Math.floor(5e4 + r() * 5e6) }); }
-  var render = function(){ L.sort(function(a, b){ return b.p - a.p; });
-    openModal('Ranking', '<table class="tbl"><tr><th>#</th><th>ইউজার</th><th>পয়েন্ট</th></tr>' + L.slice(0, 10).map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="l"><img src="' + av(x.u.photo) + '" alt="">' + esc((x.u.name || '').slice(0, 12)) + '</td><td>' + fmt(x.p) + ' ' + DM + '</td></tr>'; }).join('') + '</table>'); };
-  try {
-    window.MOIFB.rtdb.ref(window.MOIFB.LIVE + '/horse/dailyWins/' + (function(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })()).get().then(function(s){
-      var v = s.val() || {}; Object.keys(v).forEach(function(k){ if (v[k] && v[k].amount) L.push({ u: { uid: k, name: v[k].name, photo: v[k].photo }, p: v[k].amount }); }); render();
-    }).catch(render);
-  } catch(e){ render(); }
+  window.MOIGL.rank('horse', function(L){
+    openModal('Ranking', L.length ? '<table class="tbl"><tr><th>#</th><th>ইউজার</th><th>আজকের জয়</th></tr>' + L.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="l"><img src="' + av(x.photo) + '" alt="">' + esc((x.name || '').slice(0, 12)) + '</td><td>' + fmt(x.p) + ' ' + DM + '</td></tr>'; }).join('') + '</table>' : '<div class="how"><p>আজ এখনো কেউ জেতেনি।</p></div>');
+  });
 }
 function readMine(idx){
   try {
@@ -335,7 +346,7 @@ function start(){
   Promise.resolve(window.MOIReady).then(function(){
     var p = window.MOIAuth && MOIAuth.profile; if (!p || !p.uid){ $('loading').innerHTML = '<div style="color:#fff;font:800 28px system-ui">ভয়েস ক্লাব থেকে খুলুন</div>'; setTimeout(back, 1800); return; }
     me = { uid: p.uid, name: p.name || 'User', photo: p.photo || '', dia: p.diamonds || 0 };
-    USERS = pool(); buildUI(); pingTick(); setInterval(pingTick, 3000);
+    buildUI(); pingTick(); setInterval(pingTick, 3000);
     try { lastMine = JSON.parse(localStorage.getItem('moi_horse_last') || 'null'); } catch(e){}
     $('todayN').textContent = fmt(todayWin()); showBal();
     setInterval(function(){ var q = window.MOIAuth && MOIAuth.profile; if (q && !pending && typeof q.diamonds === 'number' && q.diamonds !== me.dia){ me.dia = q.diamonds; showBal(); } }, 600);

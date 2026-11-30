@@ -33,15 +33,10 @@ function beep(f, d, v, type){ if (!snd) return; try { AC = AC || new (window.Aud
 function openModal(title, html){ $('mbox').innerHTML = '<div class="ttl">' + title + '</div><div class="x">×</div>' + html; $('modal').classList.add('on'); }
 function closeModal(){ $('modal').classList.remove('on'); }
 function back(){ try { if (window.parent !== window) window.parent.postMessage({ type: 'GAME_CLOSE' }, '*'); else if (history.length > 1) history.back(); else location.href = '../home/index.html'; } catch(e){} }
-function pool(){
-  var U = window.DEMO && window.DEMO.USERS ? Object.keys(window.DEMO.USERS).map(function(k){ var u = window.DEMO.USERS[k]; return { uid: u.uid || k, name: u.name, photo: u.photo }; }).filter(function(u){ return u.name; }) : [];
-  if (U.length < 20) for (var i = 0; i < 40; i++) U.push({ uid: '9' + (10000 + i), name: 'Player ' + (i + 1), photo: '' });
-  return U;
-}
-
 /* ─── বট সময়সূচি (প্রতি রাউন্ডে নির্দিষ্ট) ─── */
 var schedC = {};
 function sched(s){
+  return [];   /* নকল বট বন্ধ — শুধু আসল ইউজার */
   if (schedC[s.idx]) return schedC[s.idx];
   var r = rng(s.idx * 7919 + 17), n = 14 + Math.floor(r() * 9), out = [], AM = [500, 500, 1000, 1000, 2000, 5000, 5000, 10000, 15000, 25000, 50000, 100000, 250000], used = {};
   for (var i = 0; i < n; i++){
@@ -55,12 +50,30 @@ function sched(s){
   return (schedC[s.idx] = out);
 }
 
+/* ─── আসল প্লেয়ারদের বাজি (লাইভ) ─── */
+var rkOff = null;
+function liveRocket(c){
+  if (rkOff){ rkOff(); rkOff = null; }
+  if (c.s.idle) return;
+  var idx = c.s.idx, byUid = {};
+  rkOff = window.MOIGL.watch('rocket', idx, function(v){
+    if (!cur || cur !== c) return;
+    Object.keys(v).forEach(function(u){
+      if (me && u === me.uid) return; var r = v[u]; if (!r || !(r.amt > 0)) return;
+      var e = byUid[u];
+      if (!e){ e = byUid[u] = { t: Math.max(0, (Number(r.ts) || 0) - c.s.start), u: { uid: u, name: r.name || 'User', photo: r.photo || '' }, amt: 0, esc: 0, c: BOTC[Math.abs(u.charCodeAt(u.length - 1)) % BOTC.length] }; c.bots.push(e); }
+      e.amt = r.amt; if (r.esc > 0 && !e.esc) e.esc = r.esc;
+    });
+  });
+}
+function waitPend(){ return new Promise(function(res){ var n = 0; (function w(){ if (!pending || n++ > 40) res(); else setTimeout(w, 100); })(); }); }
 /* ─── রাউন্ড শুরু/রিসেট ─── */
 function keyOf(s){ return s.idle ? 'i' + s.next : 'r' + s.idx; }
 var joined = 0, lastList = 0, boomDone = false, podDone = false, settled = false, tickN = -1;
 function placeIdle(){ var rk = $('rk'); $('rki').src = 'img/rk_stand.webp'; rk.dataset.f = ''; $('flame').style.display = 'none'; rk.style.width = '112px'; rk.style.left = '304px'; rk.style.top = (SH - 350) + 'px'; $('tp').setAttribute('d', ''); }
 function newRound(s){
   cur = { s: s, key: keyOf(s), bots: s.idle ? [] : sched(s) };
+  liveRocket(cur);
   cur.mc = 0; joined = 0; boomDone = false; podDone = false; settled = false; tickN = -1;
   mine = { amt: 0, esc: 0, reward: 0 };
   $('fly').innerHTML = ''; $('list').innerHTML = ''; $('boom').className = ''; $('podium').style.display = 'none'; $('join').style.display = 'none'; $('badge').style.display = 'none';
@@ -235,10 +248,9 @@ function showRec(){
 function showAll(){ var R = results(40); openModal('History', '<div class="gr">' + R.map(function(r){ return '<i class="' + cls(r.crash) + '">' + r.crash.toFixed(2) + '</i>'; }).join('') + '</div>'); }
 function showHelp(){ openModal('How to play', '<p>১. ১৪ সেকেন্ডের countdown এ নিচের ফুয়েল ক্যানে ট্যাপ করে বাজি (ফুয়েল) ধরুন। ৫০০ / 5k / 50k / 500k — যতবার ট্যাপ ততো বাজি বাড়বে।</p><p>২. রকেট উড়তে শুরু করলে গুণক (x) বাড়তে থাকে। যেকোনো সময় রকেট ফেটে যেতে পারে!</p><p>৩. ফাটার আগে <b>ESCAPE</b> চাপলে ওই মুহূর্তের গুণক × বাজি ডায়মন্ড পাবেন। না চাপলে বা ফাটার পরে চাপলে বাজি হারাবেন।</p><p>৪. <b>auto esc</b>: গুণকের ঘর ট্যাপ করে সংখ্যা লিখুন (যেমন 2.10) — রকেট ওই গুণকে পৌঁছালে নিজে নিজে escape হবে।</p><p>৫. <b>AUTO SPEND</b> চাপলে আগের রাউন্ডের বাজি আবার ধরা হয়।</p><p>৬. কেউ আগে নেমে গেলে নাম আর গুণক (x) তালিকায় দেখায়। সেরা ৩ জন মঞ্চে ওঠে।</p>'); }
 function showRank(){
-  var n = new Date(), seed = n.getFullYear() * 400 + n.getMonth() * 31 + n.getDate(), r = rng(seed * 31 + 7), seen = {}, L = [];
-  for (var t = 0; L.length < 10 && t < 100; t++){ var u = USERS[Math.floor(r() * USERS.length)]; if (seen[u.uid]) continue; seen[u.uid] = 1; L.push({ u: u, p: Math.floor(5e4 + r() * 5e6) }); }
-  L.sort(function(a, b){ return b.p - a.p; });
-  openModal('Ranking', '<table><tr><th>#</th><th>ইউজার</th><th>Win</th></tr>' + L.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td><img src="' + av(x.u.photo) + '" alt="">' + esc((x.u.name || '').slice(0, 12)) + '</td><td>💎 ' + fmt(x.p) + '</td></tr>'; }).join('') + '</table>');
+  window.MOIGL.rank('rocket', function(L){
+    openModal('Ranking', L.length ? '<table><tr><th>#</th><th>ইউজার</th><th>Win</th></tr>' + L.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td><img src="' + av(x.photo) + '" alt="">' + esc((x.name || '').slice(0, 12)) + '</td><td>💎 ' + fmt(x.p) + '</td></tr>'; }).join('') + '</table>' : '<p>আজ এখনো কেউ জেতেনি।</p>');
+  });
 }
 function showPlayers(){
   var s = cur && cur.s; if (!s || s.idle){ toast('এখন রাউন্ড চলছে না'); return; }
@@ -298,7 +310,7 @@ function start(){
   Promise.resolve(window.MOIReady).then(function(){
     var p = window.MOIAuth && MOIAuth.profile; if (!p || !p.uid){ $('loading').innerHTML = '<div style="color:#fff;font:800 28px system-ui">ভয়েস ক্লাব থেকে খুলুন</div>'; setTimeout(back, 1800); return; }
     me = { uid: p.uid, name: p.name || 'User', photo: p.photo || '', dia: p.diamonds || 0 };
-    USERS = pool(); buildUI(); fit(); pingTick(); setInterval(pingTick, 3000); trophyTick(); setInterval(trophyTick, 30000); showBal();
+    buildUI(); fit(); pingTick(); setInterval(pingTick, 3000); trophyTick(); setInterval(trophyTick, 30000); showBal();
     setInterval(function(){ var q = window.MOIAuth && MOIAuth.profile; if (q && !pending && typeof q.diamonds === 'number' && q.diamonds !== me.dia){ me.dia = q.diamonds; showBal(); } }, 600);
     requestAnimationFrame(frame);
     setTimeout(function(){ $('loading').classList.add('off'); }, 300);

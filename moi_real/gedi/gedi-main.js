@@ -149,6 +149,7 @@ async function handleResult(roundIdx, roundNumber){
   renderHistory(GameData.history(roundIdx + 1));
   showResultModal(roundNumber, res, myCost, myReward);     /* আগে দেখাই, ডায়মন্ড নেওয়া পিছনে চলে */
   try {
+    for (let i = 0; i < 40 && pendingBets > 0; i++) await new Promise(r => setTimeout(r, 100));
     const r = await GameData.claim(roundIdx);              /* সার্ভার-সাইডের মতো: বেট দেখে জয় হিসাব করে ডায়মন্ড যোগ করে */
     myCost = r.cost; myReward = r.reward;
     showBalance();

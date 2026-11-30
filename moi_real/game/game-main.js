@@ -96,21 +96,24 @@ async function onPhaseChange(info){
 }
 
 /* ══════ BET ══════ */
-async function handleTap(itemId, evt){
+let pendingBets = 0;
+async function waitPending(){ for (let i = 0; i < 40 && pendingBets > 0; i++) await new Promise(r => setTimeout(r, 100)); }
+function handleTap(itemId, evt){
   if (currentPhase !== 'BETTING'){ showToast('⏳ এখন bet করার সময় নয়'); return; }
   if (GameData.me.diamonds < selectedChip){ showToast('❌ যথেষ্ট ডায়মন্ড নেই'); return; }
+  const chip = selectedChip, idx = currentIdx;
   const x = evt && (evt.clientX || evt.pageX), y = evt && (evt.clientY || evt.pageY);
-  try {
-    const r = await GameData.bet(currentIdx, itemId, selectedChip);
-    Object.keys(r.bets || {}).forEach(k => { userBets[k] = r.bets[k]; });
-    roundBetsCache[GameData.me.uid] = { uid: GameData.me.uid, name: GameData.me.name, photo: GameData.me.photo, bets: Object.assign({}, userBets) };
-    showBalance();
-    flyDiamond(x, y, itemId);
-    pulseCard(itemId);
-    updateCardBadge(itemId);
-  } catch(e){
-    showToast('❌ ' + ((e && e.message) || 'bet হয়নি'));
-  }
+  /* সাথে সাথে স্ক্রিনে দেখানো (লাগ ছাড়া) — সার্ভার ফেরত না দিলে ফিরিয়ে নেওয়া হয় */
+  pendingBets++;
+  GameData.me.diamonds -= chip; showBalance();
+  userBets[itemId] = (userBets[itemId] || 0) + chip;
+  roundBetsCache[GameData.me.uid] = { uid: GameData.me.uid, name: GameData.me.name, photo: GameData.me.photo, bets: Object.assign({}, userBets) };
+  flyDiamond(x, y, itemId); pulseCard(itemId); updateCardBadge(itemId);
+  GameData.bet(idx, itemId, chip).catch(e => {
+    if (idx === currentIdx){ userBets[itemId] = Math.max(0, (userBets[itemId] || 0) - chip); updateCardBadge(itemId); }
+    GameData.me.diamonds += chip; showBalance();
+    showToast('❌ ' + ((e && (e.userMsg || e.message)) || 'bet হয়নি'));
+  }).finally(() => { pendingBets = Math.max(0, pendingBets - 1); if (pendingBets === 0 && GameData.syncBalance()) showBalance(); });
 }
 
 /* ══════ RESULT ══════ */
@@ -119,6 +122,7 @@ async function handleResult(roundIdx, roundNumber){
   const item = ITEMS[winnerIdx];
   let myCost = Object.values(userBets).reduce((a, b) => a + b, 0), myReward = 0;
   try {
+    await waitPending();
     const r = await GameData.claim(roundIdx);              /* সার্ভার-সাইডের মতো: বেট দেখে জয় হিসাব করে ডায়মন্ড যোগ করে */
     myCost = r.cost; myReward = r.reward;
     showBalance();

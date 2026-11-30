@@ -72,13 +72,9 @@ var me = { uid: '', name: '', photo: '', dia: 0 }, selChip = 0, snd = true;
 var cur = -1, curPhase = '', mine = [0, 0, 0], others = [0, 0, 0], botShown = [0, 0, 0], botIdx = 0, sched = [], lastMine = null, resultDone = -1, claimed = {}, pending = 0;
 var USERS = [];
 
-function pool(){
-  var U = window.DEMO && window.DEMO.USERS ? Object.keys(window.DEMO.USERS).map(function(k){ var u = window.DEMO.USERS[k]; return { uid: u.uid || k, name: u.name, photo: u.photo, level: u.level }; }).filter(function(u){ return u.name; }) : [];
-  if (U.length < 20) for (var i = 0; i < 40; i++) U.push({ uid: '9' + (10000 + i), name: 'Player ' + (i + 1), photo: '' });
-  return U;
-}
 /* এই রাউন্ডের বটদের বাজির সময়সূচি (নির্দিষ্ট) */
 function makeSched(idx){
+  return [];   /* নকল বট বাজি বন্ধ — শুধু আসল ইউজারের বাজি */
   var r = rng(idx * 7919 + 17), P = USERS, n = 16 + Math.floor(r() * 10), out = [];
   for (var i = 0; i < n; i++){
     var u = P[Math.floor(r() * P.length)], q = r(), item = q < .4 ? 0 : (q < .6 ? 1 : 2), c = r(), ci = c < .5 ? 0 : (c < .82 ? 1 : (c < .96 ? 2 : 3));
@@ -201,14 +197,21 @@ function onPhase(inf){
   if (inf.phase === 'RES' && resultDone !== inf.idx){ resultDone = inf.idx; showResult(inf.idx); }
   if (inf.phase === 'BET'){ $('hubNum').textContent = '9'; }
 }
+var liveBets = {}, liveOff = null, livePrev = {};
 function readOthers(idx){
-  try {
-    window.MOIFB.rtdb.ref(window.MOIFB.LIVE + '/fruit/rounds/R' + idx + '/bets').get().then(function(s){
-      if (idx !== cur) return; var v = s.val() || {}, o = [0, 0, 0];
-      Object.keys(v).forEach(function(u){ if (u === me.uid) return; var b = v[u].bets || {}; for (var i = 0; i < 3; i++) o[i] += Number(b[i]) || 0; });
-      others = o; renderTotals();
+  if (liveOff){ liveOff(); liveOff = null; } liveBets = {}; livePrev = {};
+  liveOff = window.MOIGL.watch('fruit', idx, function(v){
+    if (idx !== cur) return; liveBets = v; var o = [0, 0, 0];
+    Object.keys(v).forEach(function(u){
+      var b = v[u].bets || {}, pv = livePrev[u] || {};
+      for (var i = 0; i < 3; i++){
+        var a = Number(b[i]) || 0; if (u !== me.uid) o[i] += a;
+        if (u !== me.uid && a > (pv[i] || 0) && Object.keys(livePrev).length){ try { flyBot({ item: i, amt: a - (pv[i] || 0), u: { uid: u, name: v[u].name, photo: v[u].photo } }); } catch(e){} }
+      }
+      livePrev[u] = { 0: Number(b[0]) || 0, 1: Number(b[1]) || 0, 2: Number(b[2]) || 0 };
     });
-  } catch(e){}
+    others = o; renderTotals();
+  });
 }
 /* চাকা ঘোরা — প্রতি ফ্রেমে সময় থেকে কোণ (মাঝপথে ঢুকলেও ঠিক) */
 function frame(){
@@ -223,13 +226,18 @@ function frame(){
 }
 
 /* ─── ফল ─── */
+function waitPend(){ return new Promise(function(res){ var n = 0; (function w(){ if (!pending || n++ > 40) res(); else setTimeout(w, 100); })(); }); }
 function showResult(idx){
   var o = fOut(idx), item = o.strip, wins3 = o.wins;
   o.hl.forEach(function(w){ var hl = $('hl' + w); if (hl) hl.setAttribute('opacity', .9); });
   for (var i = 0; i < 3; i++) $('bx' + i).classList.add(wins3.indexOf(i) >= 0 ? 'win' : 'dim');
-  /* বটদের জয় */
-  var sum = {}; sched.forEach(function(b){ if (wins3.indexOf(b.item) >= 0){ var k = b.u.uid; sum[k] = sum[k] || { u: b.u, bet: 0 }; sum[k].bet += b.amt; } });
-  var wins = Object.keys(sum).map(function(k){ return { name: sum[k].u.name, photo: sum[k].u.photo, bet: sum[k].bet, win: sum[k].bet * MULT[wins3[0] === 1 && wins3.length > 1 ? 1 : wins3[0]] }; });
+  /* আসল প্লেয়ারদের জয় (সবার বাজি থেকে) */
+  var wins = [];
+  Object.keys(liveBets).forEach(function(u){
+    if (u === me.uid) return; var b = liveBets[u].bets || {}, bet = 0, win = 0;
+    wins3.forEach(function(w){ var a = Number(b[w]) || 0; bet += a; win += a * MULT[w]; });
+    if (win > 0) wins.push({ name: liveBets[u].name || 'User', photo: liveBets[u].photo || '', bet: bet, win: win });
+  });
   var myBetSum = mine[0] + mine[1] + mine[2], myBets = mine.slice(), myReward = 0;
   var done = function(r){
     if (r){ myReward = r.reward; if (typeof r.balance === 'number') me.dia = r.balance; showBal(); }
@@ -240,7 +248,7 @@ function showResult(idx){
     wins.sort(function(a, b){ return b.win - a.win; });
     setTimeout(function(){ if (info().idx === idx) showGoodLuck(wins.slice(0, 3), myBetSum, myReward); }, 1300);
   };
-  if (myBetSum > 0){ window.MOIEco.call('fruitClaim', { idx: idx }).then(done).catch(function(){ myReward = wins3.reduce(function(a, w){ return a + mine[w] * MULT[w]; }, 0); done(null); }); } else done(null);
+  if (myBetSum > 0){ waitPend().then(function(){ return window.MOIEco.call('fruitClaim', { idx: idx }).then(done); }).catch(function(){ myReward = wins3.reduce(function(a, w){ return a + mine[w] * MULT[w]; }, 0); done(null); }); } else done(null);
 }
 function floatWin(v){ var f = $('fly'), el = document.createElement('div'); el.className = 'fw'; el.style.left = '250px'; el.style.top = '930px'; el.textContent = '+' + fmt(v); f.appendChild(el); requestAnimationFrame(function(){ el.style.transform = 'translateY(-160px) scale(1.25)'; el.style.opacity = '0'; }); setTimeout(function(){ el.remove(); }, 1500); }
 
@@ -268,11 +276,10 @@ function showHow(){
   openModal('How to play', '<div class="how"><p>১. তরমুজ, জাম বা ৭৭ — যেকোনো ২টা ঘরে বাজি ধরুন (বাজি ধরার সময় ১০ সেকেন্ড)।</p><p>২. নিচ থেকে চিপ বেছে ঘরে ট্যাপ করলেই বাজি হবে। বাজির ডায়মন্ড সাথে সাথে কেটে যাবে।</p><p>৩. চাকা থামলে ওপরের ফিতা (V) যে ফলের ওপর থাকবে সেটাই জয়ী।</p><p>৪. জিতলে বাজি × গুণক ডায়মন্ড ফেরত পাবেন: তরমুজ x২, জাম x২, ৭৭ x৮।</p><p>৫. "Repeat" চাপলে আগের রাউন্ডের বাজি আবার ধরা হয়। ইতিহাসে আগের ফল দেখুন।</p></div>');
 }
 function showRank(){
-  var n = new Date(), seed = n.getFullYear() * 400 + n.getMonth() * 31 + n.getDate(), r = rng(seed * 31 + 7), seen = {}, L = [];
-  for (var t = 0; L.length < 10 && t < 100; t++){ var u = USERS[Math.floor(r() * USERS.length)]; if (seen[u.uid]) continue; seen[u.uid] = 1; L.push({ u: u, p: Math.floor(5e4 + r() * 5e6) }); }
-  L.sort(function(a, b){ return b.p - a.p; });
-  var h = '<table class="tbl"><tr><th>#</th><th>ইউজার</th><th>পয়েন্ট</th></tr>' + L.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="l"><img src="' + av(x.u.photo) + '" alt="">' + esc((x.u.name || '').slice(0, 12)) + '</td><td>' + fmt(x.p) + ' ' + DM + '</td></tr>'; }).join('') + '</table>';
-  openModal('Ranking', h);
+  window.MOIGL.rank('fruit', function(L){
+    var h = L.length ? '<table class="tbl"><tr><th>#</th><th>ইউজার</th><th>আজকের জয়</th></tr>' + L.map(function(x, i){ return '<tr><td>' + (i + 1) + '</td><td class="l"><img src="' + av(x.photo) + '" alt="">' + esc((x.name || '').slice(0, 12)) + '</td><td>' + fmt(x.p) + ' ' + DM + '</td></tr>'; }).join('') + '</table>' : '<div class="how"><p>আজ এখনো কেউ জেতেনি।</p></div>';
+    openModal('Ranking', h);
+  });
 }
 
 /* ─── চালু ─── */
@@ -287,11 +294,10 @@ function start(){
   Promise.resolve(window.MOIReady).then(function(){
     var p = window.MOIAuth && MOIAuth.profile; if (!p || !p.uid){ $('loading').innerHTML = '<div style="color:#fff;font:800 28px system-ui">ভয়েস ক্লাব থেকে খুলুন</div>'; setTimeout(back, 1800); return; }
     me = { uid: p.uid, name: p.name || 'User', photo: p.photo || '', dia: p.diamonds || 0 };
-    USERS = pool(); buildUI(); pingTick(); setInterval(pingTick, 3000);
+    buildUI(); pingTick(); setInterval(pingTick, 3000);
     $('av').src = me.photo || (window.MOI_AVATAR ? MOI_AVATAR(me.name, 'm') : ''); $('mname').textContent = me.name; showBal();
     setInterval(function(){ var q = window.MOIAuth && MOIAuth.profile; if (q && !pending && typeof q.diamonds === 'number' && q.diamonds !== me.dia){ me.dia = q.diamonds; showBal(); } }, 600);
     setInterval(tick, 100); tick(); requestAnimationFrame(frame);
-    setInterval(function(){ if (info().phase === 'BET') readOthers(cur); }, 2000);
     setTimeout(function(){ $('loading').classList.add('off'); }, 300);
   });
 }

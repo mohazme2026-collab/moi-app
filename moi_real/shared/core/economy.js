@@ -926,24 +926,25 @@ console.log('[MOI] economy.js loaded (client mode)');
         for (let i = 0; i < G.W.length; i++){ r -= G.W[i]; if (r <= 0) return i; }
         return 7;
     }
-    const gDay = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const gDay = () => { const d = new Date(Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
     H.gameBet = async (data, uid) => {
         const idx = Number(data.idx), item = Number(data.item), chip = Number(data.chip);
+        const N = Math.max(1, Math.min(100, Math.floor(Number(data.n)) || 1));
         if (!Number.isInteger(item) || item < 0 || item > 7 || G.CHIPS.indexOf(chip) < 0) fail('INVALID');
         const info = gInfo();
         if (info.idx !== idx || info.phase !== 'BETTING') throw new Error('এখন bet করার সময় নয়');
         const u0 = await getUserDoc(uid); assertActive(u0);
         const bal = await db().runTransaction(async t => {
             const uS = await t.get(userRef(uid)); const u = uS.data();
-            if ((u.diamonds || 0) < chip) fail('INSUFFICIENT_DIAMONDS');
-            return applyDelta(t, uid, u, { dia: -chip, title: 'Space Wheel bet', txType: 'spend' }).diamonds;
+            if ((u.diamonds || 0) < chip * N) fail('INSUFFICIENT_DIAMONDS');
+            return applyDelta(t, uid, u, { dia: -chip * N, title: 'Space Wheel bet', txType: 'spend' }).diamonds;
         });
         const bref = FB.rtdb.ref(LIVE + '/game/rounds/R' + idx + '/bets/' + uid);
         let mine = null;
         await bref.transaction(v => {
             v = v || { uid, name: u0.name || 'User', photo: u0.photo || '', bets: {} };
-            v.bets = v.bets || {}; v.bets[item] = (v.bets[item] || 0) + chip; v.ts = Date.now(); mine = v.bets;
+            v.bets = v.bets || {}; v.bets[item] = (v.bets[item] || 0) + chip * N; v.ts = Date.now(); mine = v.bets;
             return v;
         });
         return { ok: true, balance: bal, bets: mine };
@@ -999,6 +1000,7 @@ console.log('[MOI] economy.js loaded (client mode)');
     
     H.fruitBet = async (data, uid) => {
         const idx = Number(data.idx), item = Number(data.item), chip = Number(data.chip);
+        const N = Math.max(1, Math.min(100, Math.floor(Number(data.n)) || 1));
         if (!Number.isInteger(item) || item < 0 || item > 2 || !(chip > 0) || chip > 10000000) fail('INVALID');
         const info = fInfo();
         if (info.idx !== idx || info.phase !== 'BETTING') throw new Error('এখন bet করার সময় নয়');
@@ -1008,14 +1010,14 @@ console.log('[MOI] economy.js loaded (client mode)');
         if (pk.length >= 2 && pk.indexOf(String(item)) < 0) throw new Error('সর্বোচ্চ ২টা ঘরে বাজি ধরা যাবে');
         const bal = await db().runTransaction(async t => {
             const uS = await t.get(userRef(uid)); const u = uS.data();
-            if ((u.diamonds || 0) < chip) fail('INSUFFICIENT_DIAMONDS');
-            return applyDelta(t, uid, u, { dia: -chip, title: 'Fruit Wheel bet', txType: 'spend' }).diamonds;
+            if ((u.diamonds || 0) < chip * N) fail('INSUFFICIENT_DIAMONDS');
+            return applyDelta(t, uid, u, { dia: -chip * N, title: 'Fruit Wheel bet', txType: 'spend' }).diamonds;
         });
         const bref = FB.rtdb.ref(LIVE + '/fruit/rounds/R' + idx + '/bets/' + uid);
         let mine = null;
         await bref.transaction(v => {
             v = v || { uid, name: u0.name || 'User', photo: u0.photo || '', bets: {} };
-            v.bets = v.bets || {}; v.bets[item] = (v.bets[item] || 0) + chip; v.ts = Date.now(); mine = v.bets;
+            v.bets = v.bets || {}; v.bets[item] = (v.bets[item] || 0) + chip * N; v.ts = Date.now(); mine = v.bets;
             return v;
         });
         return { ok: true, balance: bal, bets: mine };
@@ -1085,6 +1087,7 @@ console.log('[MOI] economy.js loaded (client mode)');
 
     H.gediBet = async (data, uid) => {
         const idx = Number(data.idx), item = Number(data.item), chip = Number(data.chip);
+        const N = Math.max(1, Math.min(100, Math.floor(Number(data.n)) || 1));
         if (!Number.isInteger(item) || item < 0 || item > 7 || GD.CHIPS.indexOf(chip) < 0) fail('INVALID');
         const info = gdInfo();
         if (info.idx !== idx || info.phase !== 'BETTING') throw new Error('Betting is closed');
@@ -1094,14 +1097,14 @@ console.log('[MOI] economy.js loaded (client mode)');
         if (pkG.length >= 6 && pkG.indexOf(String(item)) < 0) throw new Error('সর্বোচ্চ ৬টা ঘরে বাজি ধরা যাবে');
         const bal = await db().runTransaction(async t => {
             const uS = await t.get(userRef(uid)); const u = uS.data();
-            if ((u.diamonds || 0) < chip) fail('INSUFFICIENT_DIAMONDS');
-            return applyDelta(t, uid, u, { dia: -chip, title: 'Gedi bet', txType: 'spend' }).diamonds;
+            if ((u.diamonds || 0) < chip * N) fail('INSUFFICIENT_DIAMONDS');
+            return applyDelta(t, uid, u, { dia: -chip * N, title: 'Gedi bet', txType: 'spend' }).diamonds;
         });
         const bref = FB.rtdb.ref(LIVE + '/gedi/rounds/R' + idx + '/bets/' + uid);
         let mine = null;
         await bref.transaction(v => {
             v = v || { uid, name: u0.name || 'User', photo: u0.photo || '', bets: {} };
-            v.bets = v.bets || {}; v.bets[item] = (v.bets[item] || 0) + chip; v.ts = Date.now(); mine = v.bets;
+            v.bets = v.bets || {}; v.bets[item] = (v.bets[item] || 0) + chip * N; v.ts = Date.now(); mine = v.bets;
             return v;
         });
         return { ok: true, balance: bal, bets: mine };
@@ -1262,6 +1265,7 @@ console.log('[MOI] economy.js loaded (client mode)');
 
     H.ludoBet = async (data, uid) => {
         const idx = Number(data.idx), num = Number(data.num), chip = Number(data.chip);
+        const N = Math.max(1, Math.min(100, Math.floor(Number(data.n)) || 1));
         if (!Number.isInteger(num) || num < 2 || num > 6 || LD.CHIPS.indexOf(chip) < 0) fail('INVALID');
         const info = ldInfo();
         if (info.idx !== idx || info.phase !== 'BETTING') throw new Error('Betting is closed');
@@ -1275,7 +1279,7 @@ console.log('[MOI] economy.js loaded (client mode)');
             v.bets = v.bets || {};
             const used = Object.keys(v.bets).filter(k => (v.bets[k] || 0) > 0);
             if (used.length >= 2 && used.indexOf(String(num)) < 0) return;          /* ৩য় ঘর — বাতিল */
-            v.bets[num] = (v.bets[num] || 0) + chip; v.ts = Date.now(); mine = v.bets; ok = true;
+            v.bets[num] = (v.bets[num] || 0) + chip * N; v.ts = Date.now(); mine = v.bets; ok = true;
             return v;
         });
         if (!ok) throw new Error('You can bet on 2 numbers only');
@@ -1283,11 +1287,11 @@ console.log('[MOI] economy.js loaded (client mode)');
         try {
             bal = await db().runTransaction(async t => {
                 const uS = await t.get(userRef(uid)); const u = uS.data();
-                if ((u.diamonds || 0) < chip) fail('INSUFFICIENT_DIAMONDS');
-                return applyDelta(t, uid, u, { dia: -chip, title: 'Ludo Dice bet', txType: 'spend' }).diamonds;
+                if ((u.diamonds || 0) < chip * N) fail('INSUFFICIENT_DIAMONDS');
+                return applyDelta(t, uid, u, { dia: -chip * N, title: 'Ludo Dice bet', txType: 'spend' }).diamonds;
             });
         } catch (e) {
-            await bref.transaction(v => { if (!v || !v.bets) return v; v.bets[num] = Math.max(0, (v.bets[num] || 0) - chip); return v; });
+            await bref.transaction(v => { if (!v || !v.bets) return v; v.bets[num] = Math.max(0, (v.bets[num] || 0) - chip * N); return v; });
             throw e;
         }
         return { ok: true, balance: bal, bets: mine };
@@ -1402,20 +1406,21 @@ console.log('[MOI] economy.js loaded (client mode)');
 
     H.jackpotBet = async (data, uid) => {
         const idx = Number(data.idx), item = Number(data.item), chip = Number(data.chip);
+        const N = Math.max(1, Math.min(100, Math.floor(Number(data.n)) || 1));
         if (!Number.isInteger(idx) || !Number.isInteger(item) || item < 0 || item > 7 || !(chip > 0) || chip > 10000000) fail('INVALID');
         const info = jInfo();
         if (info.idx !== idx || info.phase !== 'BET') throw new Error('এখন bet করার সময় নয়');
         const u0 = await getUserDoc(uid); assertActive(u0);
         const bal = await db().runTransaction(async t => {
             const uS = await t.get(userRef(uid)); const u = uS.data();
-            if ((u.diamonds || 0) < chip) fail('INSUFFICIENT_DIAMONDS');
-            return applyDelta(t, uid, u, { dia: -chip, title: 'Fruit Jackpot bet', txType: 'spend' }).diamonds;
+            if ((u.diamonds || 0) < chip * N) fail('INSUFFICIENT_DIAMONDS');
+            return applyDelta(t, uid, u, { dia: -chip * N, title: 'Fruit Jackpot bet', txType: 'spend' }).diamonds;
         });
         const bref = FB.rtdb.ref(LIVE + '/jackpot/rounds/R' + idx + '/bets/' + uid);
         let mine = null;
         await bref.transaction(v => {
             v = v || { uid, name: u0.name || 'User', photo: u0.photo || '', bets: {} };
-            v.bets = v.bets || {}; v.bets[item] = (v.bets[item] || 0) + chip; v.ts = Date.now(); mine = v.bets;
+            v.bets = v.bets || {}; v.bets[item] = (v.bets[item] || 0) + chip * N; v.ts = Date.now(); mine = v.bets;
             return v;
         });
         return { ok: true, balance: bal, bets: mine };
@@ -1464,14 +1469,15 @@ console.log('[MOI] economy.js loaded (client mode)');
 
     H.horseBet = async (data, uid) => {
         const idx = Number(data.idx), item = Number(data.item), chip = Number(data.chip);
+        const N = Math.max(1, Math.min(100, Math.floor(Number(data.n)) || 1));
         if (!Number.isInteger(idx) || !Number.isInteger(item) || item < 0 || item > 5 || !(chip > 0) || chip > 10000000) fail('INVALID');
         const info = hInfo();
         if (info.idx !== idx || info.into >= HK.CLOSE) throw new Error('এখন বাজি ধরার সময় নয়');
         const u0 = await getUserDoc(uid); assertActive(u0);
         const bal = await db().runTransaction(async t => {
             const uS = await t.get(userRef(uid)); const u = uS.data();
-            if ((u.diamonds || 0) < chip) fail('INSUFFICIENT_DIAMONDS');
-            return applyDelta(t, uid, u, { dia: -chip, title: 'Horse Race bet', txType: 'spend' }).diamonds;
+            if ((u.diamonds || 0) < chip * N) fail('INSUFFICIENT_DIAMONDS');
+            return applyDelta(t, uid, u, { dia: -chip * N, title: 'Horse Race bet', txType: 'spend' }).diamonds;
         });
         const bref = FB.rtdb.ref(LIVE + '/horse/rounds/R' + idx + '/bets/' + uid);
         let mine = null, tooMany = false;
@@ -1480,13 +1486,13 @@ console.log('[MOI] economy.js loaded (client mode)');
             v = v || { uid, name: u0.name || 'User', photo: u0.photo || '', bets: {} };
             v.bets = v.bets || {};
             if (v.bets[item] === undefined && Object.keys(v.bets).length >= 2){ tooMany = true; return; }
-            v.bets[item] = (v.bets[item] || 0) + chip; v.ts = Date.now(); mine = v.bets;
+            v.bets[item] = (v.bets[item] || 0) + chip * N; v.ts = Date.now(); mine = v.bets;
             return v;
         });
         if (tooMany || !mine){
             await db().runTransaction(async t => {
                 const uS = await t.get(userRef(uid));
-                return applyDelta(t, uid, uS.data(), { dia: chip, title: 'Horse Race refund', txType: 'reward' }).diamonds;
+                return applyDelta(t, uid, uS.data(), { dia: chip * N, title: 'Horse Race refund', txType: 'reward' }).diamonds;
             });
             throw new Error('সর্বোচ্চ ২টা ঘোড়ায় বাজি ধরা যায়');
         }
@@ -1634,8 +1640,32 @@ console.log('[MOI] economy.js loaded (client mode)');
     };
 
     /* ═══════════ আগের মতোই MOIEco.call / MOIEco.try ═══════════ */
+    /* দ্রুত ট্যাপ: একই ঘরে একসাথে অনেক ট্যাপ হলে একটার পর একটা ডাটাবেস লেখা না করে জমিয়ে একবারে (n গুণ) পাঠানো হয় → লাগ কমে */
+    const BETS = { gameBet: 1, fruitBet: 1, gediBet: 1, ludoBet: 1, jackpotBet: 1, horseBet: 1 };
+    const QS = {};
+    function coalesce(self, name, data){
+        const key = name + '|' + data.idx + '|' + (data.item !== undefined ? data.item : data.num) + '|' + data.chip;
+        let q = QS[key];
+        if (q){ return new Promise((res, rej) => { q.w.push({ res, rej }); }); }
+        q = QS[key] = { w: [] };
+        const first = self._run(name, Object.assign({}, data, { n: 1 }));
+        const drain = async () => {
+            while (q.w.length){
+                const batch = q.w.splice(0);
+                try { const r = await self._run(name, Object.assign({}, data, { n: batch.length })); batch.forEach(x => x.res(r)); }
+                catch(e){ batch.forEach(x => x.rej(e)); }
+            }
+            delete QS[key];
+        };
+        first.then(drain, drain);
+        return first;
+    }
     const MOIEco = {
         async call(name, data){
+            if (BETS[name] && data && !data.n) return coalesce(this, name, data);
+            return this._run(name, data);
+        },
+        async _run(name, data){
             if (!FB || !FB.db) throw friendly({ message: 'Firebase চালু নেই' });
             const fn = H[name]; if (!fn) throw friendly({ message: 'INVALID' });
             try { return await fn(data || {}, uidNow()); }

@@ -5,7 +5,7 @@
     var WORKER = 'https://moi-api.mohazme2026.workers.dev';
     var FB = null, myUid = '', started = false;
 
-    function plugin(){ try { var P = (window.Capacitor || {}).Plugins || {}; return P.PushNotifications || null; } catch(e){ return null; } }
+    function plugin(){ try { var C = window.Capacitor || {}, P = C.Plugins || {}; return P.PushNotifications || (C.registerPlugin && C.isNativePlatform && C.isNativePlatform() ? C.registerPlugin('PushNotifications') : null); } catch(e){ return null; } }
     async function ensure(){
         if (FB && FB.auth.currentUser) return FB;
         FB = await window.MOIShellFB();

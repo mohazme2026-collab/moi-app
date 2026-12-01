@@ -12,9 +12,9 @@
     /* ── অ্যাপ খোলা থাকলে স্ক্রিন বন্ধ হবে না (ফোনের নেটিভ প্লাগইন, না থাকলে ব্রাউজারের Wake Lock) ── */
     (function keepAwake(){
         var lock = null;
-        function native(){ try { var P = (window.Capacitor || {}).Plugins || {}; return P.KeepAwake || null; } catch(e){ return null; } }
+        function native(){ try { var C = window.Capacitor || {}, P = C.Plugins || {}; return P.AudioRoute || (C.registerPlugin ? C.registerPlugin('AudioRoute') : null); } catch(e){ return null; } }
         async function on(){
-            try { var k = native(); if (k && k.keepAwake){ await k.keepAwake(); return; } } catch(e){}
+            try { var k = native(); if (k && k.keepScreenOn){ await k.keepScreenOn(); return; } } catch(e){}
             try { if (navigator.wakeLock && !lock){ lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', function(){ lock = null; }); } } catch(e){}
         }
         on(); setTimeout(on, 1500); setTimeout(on, 5000);

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.Build;
+import android.view.WindowManager;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -112,6 +113,15 @@ public class AudioRoutePlugin extends Plugin {
             try { a.stopBluetoothSco(); a.setBluetoothScoOn(false); } catch (Exception e) { }
             a.setSpeakerphoneOn(false);
             a.setMode(AudioManager.MODE_NORMAL);
+        } catch (Exception e) { }
+        call.resolve();
+    }
+
+    /* অ্যাপ খোলা থাকলে ফোনের স্ক্রিন বন্ধ হবে না */
+    @PluginMethod
+    public void keepScreenOn(PluginCall call) {
+        try {
+            getActivity().runOnUiThread(() -> getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
         } catch (Exception e) { }
         call.resolve();
     }

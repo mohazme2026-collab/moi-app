@@ -201,7 +201,7 @@
         }
     }
     /* ── অডিও আউটপুট: কান / লাউড / ব্লুটুথ (নেটিভ প্লাগইন AudioRoute; না থাকলে কিছু বদলায় না) ── */
-    function AR(){ try { var C = window.Capacitor || (window.top && window.top.Capacitor) || {}; return (C.Plugins || {}).AudioRoute || null; } catch(e){ return null; } }
+    function AR(){ try { var C = window.Capacitor || (window.top && window.top.Capacitor) || {}; return (C.Plugins || {}).AudioRoute || (C.registerPlugin ? C.registerPlugin('AudioRoute') : null); } catch(e){ return null; } }
     function routeAudio(how){
         var p = AR(); if (!p || !cur) return;
         var call = how === 'start' ? p.start({ speaker: !!cur.speaker }) : p.setSpeaker({ speaker: !!cur.speaker });

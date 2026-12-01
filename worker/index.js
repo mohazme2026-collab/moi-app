@@ -132,13 +132,19 @@ async function userRole(env, uid, tok){
     if (!r.ok) return '';
     const j = await r.json(); return (j.fields && j.fields.role && j.fields.role.stringValue) || '';
 }
+let lastFcmErr = '';
 async function sendOne(env, tok, token, m){
-    const msg = { token, notification: { title: m.title, body: m.body }, data: m.data,
-        android: { priority: 'HIGH', ttl: m.kind === 'call' ? '40s' : '86400s', notification: { channel_id: m.kind === 'call' ? 'moi_calls' : 'moi_default', sound: 'default', tag: m.tag || undefined } } };
+    const dat = Object.assign({}, m.data, { title: m.title, body: m.body });
+    /* কল: শুধু ডেটা-মেসেজ → অ্যাপের নিজস্ব সার্ভিস পুরো-স্ক্রিন কল দেখায়। বাকি সব: সাধারণ নোটিফিকেশন */
+    const msg = m.kind === 'call'
+        ? { token, data: dat, android: { priority: 'HIGH', ttl: '40s' } }
+        : { token, notification: { title: m.title, body: m.body }, data: m.data,
+            android: { priority: 'HIGH', ttl: '86400s', notification: { channel_id: 'moi_default', sound: 'default', tag: m.tag || undefined } } };
     const r = await fetch('https://fcm.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/messages:send', { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ message: msg }) });
     if (r.ok) return 'ok';
     let t = ''; try { t = await r.text(); } catch (e) {}
-    return (r.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(t)) ? 'dead' : 'err';
+    lastFcmErr = r.status + ' ' + t.replace(/\s+/g, ' ').slice(0, 220);
+    return (r.status === 404 || /UNREGISTERED/.test(t)) ? 'dead' : 'err';
 }
 async function handlePush(req, env){
     if (req.method !== 'POST') return json({ error: 'METHOD' }, 405);
@@ -147,7 +153,7 @@ async function handlePush(req, env){
     let user; try { user = await verifyFirebase(idToken, env); } catch (e){ return json({ error: 'UNAUTHORIZED' }, 401); }
     if (limited(user.sub)) return json({ error: 'RATE_LIMIT' }, 429);
     let b = {}; try { b = await req.json(); } catch (e) {}
-    const kind = ['chat', 'call', 'notice', 'admin'].indexOf(b.kind) >= 0 ? b.kind : 'notice';
+    const kind = ['chat', 'call', 'notice', 'admin', 'test'].indexOf(b.kind) >= 0 ? b.kind : 'notice';
     const toUid = String(b.toUid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || (b.toUid === '*' ? '*' : '');
     const title = String(b.title || 'MOI').slice(0, 60), body = String(b.body || '').slice(0, 160);
     const data = { kind, from: user.sub }; const d = b.data || {};
@@ -161,24 +167,26 @@ async function handlePush(req, env){
         Object.keys(all).forEach(u => Object.keys(all[u] || {}).forEach(k => targets.push({ uid: u, key: k })));
         targets = targets.slice(0, 400);
     } else {
-        if (!toUid || toUid === user.sub) return json({ ok: true, sent: 0 });
+        if (!toUid || (toUid === user.sub && kind !== 'test')) return json({ ok: true, sent: 0 });
         if (kind === 'call'){
             const callId = String(d.callId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
             const r = await fetch(base + 'calls/' + callId + '.json?auth=' + encodeURIComponent(idToken));
             const c = r.ok ? await r.json() : null;
             if (!c || c.from !== user.sub || c.to !== toUid || c.status !== 'ringing') return json({ error: 'NOT_YOUR_CALL' }, 403);
         }
-        const mine = await (await fetch(base + 'pushTokens/' + toUid + '.json?' + A)).json() || {};
+        const mr = await fetch(base + 'pushTokens/' + toUid + '.json?' + A);
+        if (!mr.ok) return json({ ok: false, sent: 0, why: 'DB_READ_' + mr.status });
+        const mine = await mr.json() || {};
         Object.keys(mine).forEach(k => targets.push({ uid: toUid, key: k }));
     }
-    let sent = 0, dead = 0;
+    let sent = 0, dead = 0; lastFcmErr = '';
     for (const t of targets){
         const token = t.key.replace(/~/g, ':');   /* RTDB কী-তে ':' এর বদলে '~' রাখা হয় */
         const res = await sendOne(env, tok, token, { title, body, data, kind, tag: kind === 'chat' ? 'chat_' + user.sub : undefined });
         if (res === 'ok') sent++;
         else if (res === 'dead'){ dead++; await fetch(base + 'pushTokens/' + t.uid + '/' + encodeURIComponent(t.key) + '.json?' + A, { method: 'DELETE' }); }
     }
-    return json({ ok: true, sent, dead });
+    return json({ ok: true, sent, dead, targets: targets.length, why: sent ? '' : (targets.length ? 'FCM ' + lastFcmErr : 'NO_TOKEN') });
 }
 
 export default {

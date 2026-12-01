@@ -1,6 +1,14 @@
 package com.moi.app;
 
+import android.Manifest;
+import android.app.NotificationManager;
+import android.content.pm.PackageManager;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.provider.Settings;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.Build;
@@ -124,5 +132,52 @@ public class AudioRoutePlugin extends Plugin {
             getActivity().runOnUiThread(() -> getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
         } catch (Exception e) { }
         call.resolve();
+    }
+
+    /* Android 14+ এ পুরো-স্ক্রিন কলের বিশেষ অনুমতি আছে কিনা */
+    @PluginMethod
+    public void fullScreenStatus(PluginCall call) {
+        boolean can = true;
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+                can = nm != null && nm.canUseFullScreenIntent();
+            }
+        } catch (Exception e) { }
+        JSObject r = new JSObject();
+        r.put("can", can);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openFullScreenSettings(PluginCall call) {
+        try {
+            Intent i;
+            if (Build.VERSION.SDK_INT >= 34) {
+                i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
+                i.setData(Uri.parse("package:" + getContext().getPackageName()));
+            } else {
+                i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                i.setData(Uri.parse("package:" + getContext().getPackageName()));
+            }
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (Exception e) { }
+        call.resolve();
+    }
+
+    /* ব্লুটুথ হেডসেটে কল শোনার জন্য "আশেপাশের ডিভাইস" অনুমতি (Android 12+) — না থাকলে চায় */
+    @PluginMethod
+    public void requestBluetooth(PluginCall call) {
+        boolean granted = true;
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                granted = ContextCompat.checkSelfPermission(getContext(), Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
+                if (!granted) ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 9917);
+            }
+        } catch (Exception e) { }
+        JSObject r = new JSObject();
+        r.put("granted", granted);
+        call.resolve(r);
     }
 }

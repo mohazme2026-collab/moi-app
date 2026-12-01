@@ -85,7 +85,13 @@ jobs:
           mkdir -p "$D"
           cp native/AudioRoutePlugin.java "$D/AudioRoutePlugin.java"
           cp native/MainActivity.java "$D/MainActivity.java"
+          cp native/MoiMessagingService.java "$D/MoiMessagingService.java"
+          G=android/app/build.gradle
+          grep -q 'firebase-messaging' "$G" || sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.firebase:firebase-messaging:23.4.1"/' "$G"
+          grep -n 'firebase-messaging' "$G"
           M=android/app/src/main/AndroidManifest.xml
+          grep -q USE_FULL_SCREEN_INTENT "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n    <application#' "$M"
+          grep -q MoiMessagingService "$M" || sed -i 's#</application>#    <service android:name=".MoiMessagingService" android:exported="false">\n            <intent-filter android:priority="100">\n                <action android:name="com.google.firebase.MESSAGING_EVENT" />\n            </intent-filter>\n        </service>\n    </application>#' "$M"
           grep -q BLUETOOTH_CONNECT "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <application#' "$M"
           ls -la "$D"
 

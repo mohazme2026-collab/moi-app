@@ -156,7 +156,7 @@ async function handlePush(req, env){
     const kind = ['chat', 'call', 'notice', 'admin', 'test'].indexOf(b.kind) >= 0 ? b.kind : 'notice';
     const toUid = String(b.toUid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || (b.toUid === '*' ? '*' : '');
     const title = String(b.title || 'MOI').slice(0, 60), body = String(b.body || '').slice(0, 160);
-    const data = { kind, from: user.sub }; const d = b.data || {};
+    const data = { kind, fromUid: user.sub }; const d = b.data || {};
     ['callId', 'chatUid', 'chatName'].forEach(k => { if (d[k] != null) data[k] = String(d[k]).slice(0, 80); });
     const tok = await saToken(env), base = rtdbBase(env), A = 'access_token=' + encodeURIComponent(tok);
     let targets = [];   /* [{uid, token}] */

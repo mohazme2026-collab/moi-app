@@ -195,7 +195,6 @@ console.log('[MOI] economy.js loaded (client mode)');
         const targetUids = [...new Set((data.targets || []).map(String))].slice(0, 10);
         const unit = C.GIFTS[giftId];
         if (!roomId || unit === undefined || !(qty >= 1 && qty <= 9999) || !targetUids.length) fail('INVALID');
-        if (targetUids.indexOf(uid) >= 0) fail('SELF');   /* নিজেকে গিফট দেওয়া যাবে না */
         const total = unit * qty * targetUids.length;
         const roomRef = db().collection('rooms').doc(roomId);
         const rtRef = db().collection('rooms/' + roomId + '/state').doc('target');

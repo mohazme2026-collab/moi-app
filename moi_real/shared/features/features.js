@@ -315,11 +315,11 @@ function openLeaderboard(tab){
 /* ═══════════════ STORE (ফ্রেম) ═══════════════ */
 const FRAMES = [
     { id:'basic',  name:'Classic',  price:0,    cls:'f-basic' },
-    { id:'aurora', name:'Aurora',   price:500,  cls:'f-aurora' },
-    { id:'flame',  name:'Flame',    price:1200, cls:'f-flame' },
-    { id:'ocean',  name:'Ocean',    price:2000, cls:'f-ocean' },
-    { id:'royal',  name:'Royal',    price:3500, cls:'f-royal' },
-    { id:'galaxy', name:'Galaxy',   price:6000, cls:'f-galaxy' }
+    { id:'aurora', name:'Aurora',   price:3000,  cls:'f-aurora' },
+    { id:'flame',  name:'Flame',    price:5000, cls:'f-flame' },
+    { id:'ocean',  name:'Ocean',    price:8000, cls:'f-ocean' },
+    { id:'royal',  name:'Royal',    price:12000, cls:'f-royal' },
+    { id:'galaxy', name:'Galaxy',   price:20000, cls:'f-galaxy' }
 ];
 const frameState = () => { const f = G(K('frames'), null) || { owned: ['basic'], equipped: 'basic' }; const m = me(); if (m && m.frame && !f.equipped) f.equipped = m.frame; return f; };
 function applyFrame(){

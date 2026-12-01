@@ -5,7 +5,7 @@
 (function(){
     'use strict';
     var BREAK_AFTER = 2 * 3600 * 1000;
-    var INVITE_COST = 1000;
+    var INVITE_COST = 30000;
     var S = function(){ return window.MOISync; };
     var get = function(k, d){ try { var v = S().get(k, d); return v == null ? d : v; } catch(e){ return d; } };
     var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };

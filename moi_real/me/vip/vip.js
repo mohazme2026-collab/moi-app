@@ -4,7 +4,7 @@
     'use strict';
     const $ = id => document.getElementById(id);
     const ME = '../index.html';
-    const PRICE = 240000, DAYS = 30;                 /* shared/core/economy.js এর C.VIP এর সাথে একই */
+    const PRICE = 30000, DAYS = 30;                 /* shared/core/economy.js এর C.VIP এর সাথে একই */
     const HG = { w: 1079, h: 351, cx: 166.1, cy: 216, r: 82.8 };   /* কার্ডের গোল ঘর (ছবির পিক্সেলে) */
     let toastT = null;
 

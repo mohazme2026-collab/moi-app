@@ -10,21 +10,21 @@
     const BASE = SRC.replace(/[^\/]*$/, '');
     const DAY = 86400000;
     const ITEMS = [
-        { id: 'ring_gold', slot: 'frame', tab: 'frame', name: 'Royal Gold Crown', sub: 'Winged ring · lightning', img: 'rings/ring_gold.webp', crown: 'gold1', prices: { 7: 1000, 30: 2000 } },
-        { id: 'ring_wings_gold', slot: 'frame', tab: 'frame', name: 'Golden Wings', sub: 'Crown & wings · gold shimmer', img: 'rings/wings_gold.webp', crown: 'wg1', prices: { 7: 1000, 30: 2000 } },
-        { id: 'ring_wings_violet', slot: 'frame', tab: 'frame', name: 'Violet Wings', sub: 'Silver crown · violet glow', img: 'rings/wings_violet.webp', crown: 'wv1', prices: { 7: 1000, 30: 2000 } },
-        { id: 'ring_lion', slot: 'frame', tab: 'frame', name: 'Amethyst Lions', sub: 'Roaring lions · crystal', img: 'rings/lion_amethyst.webp', crown: 'lion1', prices: { 7: 1000, 30: 2000 } },
-        { id: 'ring_phoenix', slot: 'frame', tab: 'frame', name: 'Frost Phoenix', sub: 'Turquoise flame wings', img: 'rings/phoenix_frost.webp', crown: 'phx1', prices: { 7: 1000, 30: 2000 } },
-        { id: 'ring_heart', slot: 'frame', tab: 'frame', name: 'Rose Hearts', sub: 'Hearts, roses & pearls', img: 'rings/heart_rose.webp', crown: 'heart1', prices: { 7: 1000, 30: 2000 } },
-        { id: 'ring_cobra', slot: 'frame', tab: 'frame', name: 'Jade Cobras', sub: 'Emerald cobras', img: 'rings/cobra_jade.webp', crown: 'cobra1', prices: { 7: 1000, 30: 2000 } },
-        { id: 'ring_wolf', slot: 'frame', tab: 'frame', name: 'Ice Wolves', sub: 'Howling frost wolves', img: 'rings/wolf_ice.webp', crown: 'wolf1', prices: { 7: 1000, 30: 2000 } },
-        { id: 'ring_eagle', slot: 'frame', tab: 'frame', name: 'Lava Eagles', sub: 'Obsidian & lava', img: 'rings/eagle_lava.webp', crown: 'eagle1', prices: { 7: 1000, 30: 2000 } },
+        { id: 'ring_gold', slot: 'frame', tab: 'frame', name: 'Royal Gold Crown', sub: 'Winged ring · lightning', img: 'rings/ring_gold.webp', crown: 'gold1', prices: { 7: 3000, 30: 8000 } },
+        { id: 'ring_wings_gold', slot: 'frame', tab: 'frame', name: 'Golden Wings', sub: 'Crown & wings · gold shimmer', img: 'rings/wings_gold.webp', crown: 'wg1', prices: { 7: 6000, 30: 15000 } },
+        { id: 'ring_wings_violet', slot: 'frame', tab: 'frame', name: 'Violet Wings', sub: 'Silver crown · violet glow', img: 'rings/wings_violet.webp', crown: 'wv1', prices: { 7: 6000, 30: 15000 } },
+        { id: 'ring_lion', slot: 'frame', tab: 'frame', name: 'Amethyst Lions', sub: 'Roaring lions · crystal', img: 'rings/lion_amethyst.webp', crown: 'lion1', prices: { 7: 6000, 30: 15000 } },
+        { id: 'ring_phoenix', slot: 'frame', tab: 'frame', name: 'Frost Phoenix', sub: 'Turquoise flame wings', img: 'rings/phoenix_frost.webp', crown: 'phx1', prices: { 7: 6000, 30: 15000 } },
+        { id: 'ring_heart', slot: 'frame', tab: 'frame', name: 'Rose Hearts', sub: 'Hearts, roses & pearls', img: 'rings/heart_rose.webp', crown: 'heart1', prices: { 7: 3000, 30: 8000 } },
+        { id: 'ring_cobra', slot: 'frame', tab: 'frame', name: 'Jade Cobras', sub: 'Emerald cobras', img: 'rings/cobra_jade.webp', crown: 'cobra1', prices: { 7: 3000, 30: 8000 } },
+        { id: 'ring_wolf', slot: 'frame', tab: 'frame', name: 'Ice Wolves', sub: 'Howling frost wolves', img: 'rings/wolf_ice.webp', crown: 'wolf1', prices: { 7: 3000, 30: 8000 } },
+        { id: 'ring_eagle', slot: 'frame', tab: 'frame', name: 'Lava Eagles', sub: 'Obsidian & lava', img: 'rings/eagle_lava.webp', crown: 'eagle1', prices: { 7: 3000, 30: 8000 } },
         /* এন্ট্রি এনিমেশন: img = স্টোর/ব্যাগে দেখানো স্থির ছবি; entry = shared/svip/entry.js এর EFFECTS এর আইডি */
-        { id: 'entry_eyes1', hidden: true, slot: 'entry', tab: 'entry', name: 'Blue Eyes Slash', sub: 'Room entry · with sound', img: 'entries/entry_eyes1_poster.webp', entry: 'eyes1', prices: { 7: 200, 30: 1200 } },
+        { id: 'entry_eyes1', hidden: true, slot: 'entry', tab: 'entry', name: 'Blue Eyes Slash', sub: 'Room entry · with sound', img: 'entries/entry_eyes1_poster.webp', entry: 'eyes1', prices: { 7: 2000, 30: 6000 } },
         /* রুমের মেসেজ ব্যানার: chat = shared/svip/chat.js এর STYLES এর আইডি */
-        { id: 'bubble_vip1', hidden: true, slot: 'bubble', tab: 'bubble', name: 'VIP Tiger Banner', sub: 'Room chat message banner', img: 'bubbles/bubble_vip.webp', chat: 'vipban', prices: { 7: 100, 30: 500 } },
+        { id: 'bubble_vip1', hidden: true, slot: 'bubble', tab: 'bubble', name: 'VIP Tiger Banner', sub: 'Room chat message banner', img: 'bubbles/bubble_vip.webp', chat: 'vipban', prices: { 7: 1500, 30: 4000 } },
         /* ইমোজি প্যাক: একবার কিনলে সারাজীবন (prices[0]); রুমের Reactions-এর শেষ ক্যাটাগরিতে যোগ হয় */
-        { id: 'emoji_memes', slot: 'emoji', tab: 'emoji', name: 'Funny Face Pack', sub: '12 meme reactions', img: 'emojis/m01.webp', forever: true, prices: { 0: 1000 } }
+        { id: 'emoji_memes', slot: 'emoji', tab: 'emoji', name: 'Funny Face Pack', sub: '12 meme reactions', img: 'emojis/m01.webp', forever: true, prices: { 0: 5000 } }
     ];
     /* ইমোজি প্যাকের ছবি: shared/store/emojis/<id>.webp — নিজের মিম ছবি দিয়ে একই নামে বদলে দিন */
     const MEMES = ['m01','m02','m03','m04','m05','m06','m07','m08','m09','m10','m11','m12'];

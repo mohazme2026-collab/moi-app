@@ -9,6 +9,7 @@
 
     const toast = (() => { let t; return m => { const e = $('cToast'); e.textContent = m; e.classList.add('show'); clearTimeout(t); t = setTimeout(() => e.classList.remove('show'), 2000); }; })();
     const SOON = 'শীঘ্রই চালু হবে';
+    const nf = n => Number(n).toLocaleString('en-US');
     const fmt = n => (Math.round(n * 100) / 100).toFixed(2);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -47,7 +48,7 @@
         $('dDone').textContent = done + '/' + n;
         $('dEarn').textContent = fmt(earn);
         $('dMonth').textContent = S.month ? 'Resets every month · ' + MON[(S.month % 100) - 1] + ' ' + Math.floor(S.month / 100) : '';
-        $('tDia').textContent = S.dia; $('tDone').textContent = done + '/' + n; $('tEarn').textContent = fmt(earn);
+        $('tDia').textContent = nf(S.dia); $('tDone').textContent = done + '/' + n; $('tEarn').textContent = fmt(earn);
         $('xBal').textContent = fmt(S.money); $('xRate').textContent = S.rate;
 
         /* টার্গেট তালিকা: ভরা দাগ, বামে কত পূরণ, ডানে কত বাকি */
@@ -57,7 +58,7 @@
                 '<div class="no">' + (ok ? '<i data-ic="check"></i>' : (i + 1)) + '</div>' +
                 '<div class="mid"><div class="need"><i data-ic="gem"></i>' + t.need + '<small>diamonds</small></div>' +
                 '<div class="bar"><u style="width:' + pct + '%"></u></div>' +
-                '<div class="nums"><span>' + got + ' done</span><span>' + (ok ? 'Completed' : left + ' left') + '</span></div></div>' +
+                '<div class="nums"><span>' + nf(got) + ' done</span><span>' + (ok ? 'Completed' : nf(left) + ' left') + '</span></div></div>' +
                 '<div class="rw"><b>' + t.reward + '<i data-ic="ticket"></i></b><span class="st">' + (ok ? 'Done' : 'In progress') + '</span></div></div>';
         }).join('');
 
@@ -67,7 +68,8 @@
             let ic, tt, sub, amt, cls;
             if (r.type === 'sell'){ ic = 'bag'; tt = 'Sold to ' + esc(r.to); sub = 'ID: ' + esc(r.toId); amt = '-' + r.money; cls = 'out'; }
             else if (r.type === 'exchange'){ ic = 'exchange'; tt = 'Bought diamonds'; sub = '+' + r.dia + ' 💎 for ' + r.money + ' money'; amt = '-' + r.money; cls = 'out'; }
-            else { ic = 'target'; tt = 'Target ' + r.n + ' completed'; sub = r.need + ' diamonds reached'; amt = '+' + r.money; cls = 'in'; }
+            else if (r.type === 'room'){ ic = 'target'; tt = 'Room target ' + r.n + ' completed'; sub = nf(r.need) + ' diamonds in your room'; amt = '+' + r.money; cls = 'in'; }
+            else { ic = 'target'; tt = 'Target ' + r.n + ' completed'; sub = nf(r.need) + ' diamonds reached'; amt = '+' + r.money; cls = 'in'; }
             return '<div class="r-it ' + cls + '"><span class="r-ic"><i data-ic="' + ic + '"></i></span><div class="r-m"><b>' + tt + '</b><small>' + sub + '</small><small class="r-t">' + t + '</small></div><div class="r-a">' + amt + '<i data-ic="ticket"></i></div></div>';
         }).join('') : '<div class="r-empty"><i data-ic="records"></i><p>No records yet</p></div>';
         CTL.icons(document);

@@ -11,18 +11,19 @@ console.log('[MOI] economy.js loaded (client mode)');
 
     /* ═══ দাম ও সংখ্যার ছক (functions/catalog.js এর সাথে এক) ═══ */
     const C = {
-        GIFTS: {kiss: 1, rose: 2, choco: 5, bell: 5, teddy: 10, key: 10, bells: 10, teddyhat: 20, teddyring: 20, ringbox: 20, trophy: 20, chest: 20},
+        GIFTS: {kiss: 50, rose: 100, choco: 250, bell: 250, teddy: 500, key: 500, bells: 500, teddyhat: 1000, teddyring: 1000, ringbox: 1000, trophy: 1000, chest: 1000},
         CHAT_GIFTS: { 10: 10, 50: 50, 100: 100, 500: 500, 1000: 1000 },
-        FRAMES: { basic: 0, aurora: 500, flame: 1200, ocean: 2000, royal: 3500, galaxy: 6000 },
+        FRAMES: { basic: 0, aurora: 3000, flame: 5000, ocean: 8000, royal: 12000, galaxy: 20000 },
         /* Host: মাসের টার্গেট (need = এ মাসে পাওয়া 💎, reward = পূরণ হলে টাকা) ও এক্সচেঞ্জ রেট (১ টাকা = RATE 💎) */
         ROCKET: { TARGET: 1000, DURATION: 10000, RESULT_MS: 8000, KEEP_MS: 40000, WIN_CHANCE: 0.65, CAP_MIN: 5, CAP_MAX: 10, PRIZES: [ { v: 3, w: 50 }, { v: 5, w: 35 }, { v: 10, w: 15 } ] },
-        HOST: { RATE: 2, TARGETS: [ { need: 5, reward: 2 }, { need: 20, reward: 8 }, { need: 50, reward: 20 }, { need: 100, reward: 45 }, { need: 150, reward: 100 }, { need: 250, reward: 170 }, { need: 500, reward: 350 }, { need: 1000, reward: 750 }, { need: 2500, reward: 2000 }, { need: 5000, reward: 4500 } ] },
-        VIP: { 1: 240000 },   /* VIP কেনার দাম (ডায়মন্ড, ৩০ দিন) — me/vip/vip.js এর সাথে একই রাখুন */
-        STORE: { ring_wings_gold: { 7: 1000, 30: 2000 }, ring_wings_violet: { 7: 1000, 30: 2000 }, ring_lion: { 7: 1000, 30: 2000 }, ring_phoenix: { 7: 1000, 30: 2000 }, ring_heart: { 7: 1000, 30: 2000 }, ring_cobra: { 7: 1000, 30: 2000 }, ring_wolf: { 7: 1000, 30: 2000 }, ring_eagle: { 7: 1000, 30: 2000 }, ring_gold: { 7: 1000, 30: 2000 }, entry_eyes1: { 7: 200, 30: 1200 }, bubble_vip1: { 7: 100, 30: 500 }, emoji_memes: { 0: 1000 } },   /* দিন 0 = একবার কিনলে সারাজীবন */   /* স্টোরের জিনিস: আইডি → { দিন: ডায়মন্ড } (shared/store/store-data.js এর সাথে একই রাখুন) */
+        HOST: { RATE: 80, BAG: 0.4, HOLD_DAYS: 7, MIN_SELL: 200, TARGETS: [ { need: 5000, reward: 5 }, { need: 10000, reward: 6 }, { need: 20000, reward: 12 }, { need: 35000, reward: 20 }, { need: 50000, reward: 23 }, { need: 75000, reward: 39 }, { need: 100000, reward: 40 }, { need: 150000, reward: 90 }, { need: 200000, reward: 90 }, { need: 300000, reward: 190 }, { need: 400000, reward: 200 }, { need: 500000, reward: 220 }, { need: 700000, reward: 415 }, { need: 1000000, reward: 700 }, { need: 1400000, reward: 900 }, { need: 2000000, reward: 1400 }, { need: 3000000, reward: 2450 }, { need: 4000000, reward: 2550 }, { need: 6000000, reward: 5150 }, { need: 10000000, reward: 10500 } ] },
+        ROOMT: { TARGETS: [ { need: 20000, reward: 4 }, { need: 50000, reward: 8 }, { need: 100000, reward: 17 }, { need: 200000, reward: 38 }, { need: 400000, reward: 83 }, { need: 700000, reward: 145 }, { need: 1000000, reward: 170 }, { need: 2000000, reward: 535 }, { need: 4000000, reward: 1200 }, { need: 8000000, reward: 2600 } ] },
+        VIP: { 1: 30000, 2: 60000, 3: 100000, 4: 150000, 5: 220000, 6: 300000, 7: 400000 },   /* VIP কেনার দাম (ডায়মন্ড, ৩০ দিন) — me/vip/vip.js এর সাথে একই রাখুন */
+        STORE: { ring_gold: { 7: 3000, 30: 8000 }, ring_heart: { 7: 3000, 30: 8000 }, ring_cobra: { 7: 3000, 30: 8000 }, ring_wolf: { 7: 3000, 30: 8000 }, ring_eagle: { 7: 3000, 30: 8000 }, ring_wings_gold: { 7: 6000, 30: 15000 }, ring_wings_violet: { 7: 6000, 30: 15000 }, ring_lion: { 7: 6000, 30: 15000 }, ring_phoenix: { 7: 6000, 30: 15000 }, entry_eyes1: { 7: 2000, 30: 6000 }, bubble_vip1: { 7: 1500, 30: 4000 }, emoji_memes: { 0: 5000 } },   /* দিন 0 = একবার কিনলে সারাজীবন */   /* স্টোরের জিনিস: আইডি → { দিন: ডায়মন্ড } (shared/store/store-data.js এর সাথে একই রাখুন) */
         BADGES: ['official_host', 'top_gifter', 'verified', 'early_bird', 'moderator'],
         CHECKIN: [20, 30, 40, 60, 80, 100, 250],
         SPIN: { segs: [10, 50, 5, 100, 20, 500, 15, 25], weights: { 5: 30, 10: 24, 15: 15, 20: 12, 25: 9, 50: 6, 100: 3, 500: 1 }, cost: 30 },
-        INVITE_BONUS: 200, BAG_DAILY: 25, LUCKY_TAX: 0.05,
+        INVITE_BONUS: 200, INVITE_MAX_MONTH: 10, BAG_DAILY: 25, LUCKY_TAX: 0.05,
         MISSIONS: { login: { dia: 20, xp: 10 }, name: { dia: 30, xp: 15 }, details: { dia: 50, xp: 20 }, friend: { dia: 40, xp: 20 }, follow: { dia: 30, xp: 15 }, rich: { dia: 25, xp: 10 } },
         RANK: { developer: 100, superadmin: 90, distributor: 60, admin: 50, vip: 40, user: 10, guest: 0 }
     };
@@ -45,6 +46,8 @@ console.log('[MOI] economy.js loaded (client mode)');
         ALREADY_OWNED: 'এটি আগেই আপনার কাছে আছে',
         NOT_READY: 'এখনও শর্ত পূরণ হয়নি',
         SELF: 'নিজের সাথে এটা করা যাবে না',
+        MIN_SELL: 'ন্যূনতম ২০০ টাকা সেল করা যায়',
+        HOLD: 'নতুন জমা টাকা ৭ দিন পর বিক্রি করা যাবে',
         UNAUTHENTICATED: 'আগে লগইন করুন'
     };
     function friendly(e){
@@ -192,29 +195,45 @@ console.log('[MOI] economy.js loaded (client mode)');
         const targetUids = [...new Set((data.targets || []).map(String))].slice(0, 10);
         const unit = C.GIFTS[giftId];
         if (!roomId || unit === undefined || !(qty >= 1 && qty <= 9999) || !targetUids.length) fail('INVALID');
+        if (targetUids.indexOf(uid) >= 0) fail('SELF');   /* নিজেকে গিফট দেওয়া যাবে না */
         const total = unit * qty * targetUids.length;
         const roomRef = db().collection('rooms').doc(roomId);
+        const rtRef = db().collection('rooms/' + roomId + '/state').doc('target');
         const res = await db().runTransaction(async t => {
             const sSnap = await t.get(userRef(uid));
             const room = await t.get(roomRef);
             const tSnaps = await Promise.all(targetUids.map(x => t.get(userRef(x))));
-            /* Host টার্গেটের হিসাব — গিফটের একই লেনদেনে (সব রিড আগে, তারপর লেখা) */
-            const hSnaps = await Promise.all(targetUids.map(x => t.get(stRef(x, 'host'))));
+            /* Host ও রুম টার্গেটের হিসাব — গিফটের একই লেনদেনে (সব রিড আগে, তারপর লেখা) */
+            const ownerUid = room.exists ? String(room.data().ownerUid || '') : '';
+            const hUids = (ownerUid && targetUids.indexOf(ownerUid) < 0) ? targetUids.concat([ownerUid]) : targetUids;
+            const hSnaps = await Promise.all(hUids.map(x => t.get(stRef(x, 'host'))));
+            const rtSnap = await t.get(rtRef);
             if (!sSnap.exists) fail('NOT_FOUND');
             const s = sSnap.data(); assertActive(s);
             if (tSnaps.some(x => !x.exists)) fail('NOT_FOUND');
             if ((s.diamonds || 0) < total) fail('INSUFFICIENT_DIAMONDS');
             const r = applyDelta(t, uid, s, { dia: -total, xp: Math.floor(total / 2), extra: { giftsSent: FV.increment(total) }, title: 'Gift: ' + giftId + ' ×' + qty, txType: 'gift' });
-            tSnaps.forEach(x => t.update(x.ref, { giftsReceived: FV.increment(unit * qty) }));
-            if (room.exists) t.update(roomRef, { points: FV.increment(total), xp: FV.increment(total) });   /* xp = রুমের লেভেলের হিসাব (১০০০ 💎 = ১ লেভেল) */   /* রুমের ডক না থাকলেও গিফট আটকাবে না */
-            targetUids.forEach((tu, i) => {
-                const hv = hostNorm(hSnaps[i].exists && hSnaps[i].data().v);
-                hv.dia += unit * qty;
+            /* যে পেল সে ব্যাগে ৪০% ফেরত পায় (খরচ করা যাবে, টাকায় বদলানো যায় না) — টার্গেটে গোনা হয় পুরো মূল্য */
+            const bagEach = Math.floor(unit * qty * C.HOST.BAG);
+            tSnaps.forEach((x, i) => applyDelta(t, targetUids[i], x.data(), { dia: bagEach, extra: { giftsReceived: FV.increment(unit * qty) }, title: 'Gift received (bag 40%): ' + giftId, txType: 'gift' }));
+            if (room.exists) t.update(roomRef, { points: FV.increment(total), xp: FV.increment(total) });   /* xp = রুমের লেভেলের হিসাব (১০০০ 💎 = ১ লেভেল) */
+            const hv = {}; hUids.forEach((x, i) => { hv[x] = hostNorm(hSnaps[i].exists && hSnaps[i].data().v); });
+            targetUids.forEach(tu => {
+                const h = hv[tu]; h.dia += unit * qty;
                 C.HOST.TARGETS.forEach((tg, k) => {
-                    if (hv.dia >= tg.need && hv.claimed.indexOf(k) < 0){ hv.claimed.push(k); hv.money += tg.reward; hostRec(hv, { type: 'target', n: k + 1, need: tg.need, money: tg.reward }); }
+                    if (h.dia >= tg.need && h.claimed.indexOf(k) < 0){ h.claimed.push(k); h.money += tg.reward; hostRec(h, { type: 'target', n: k + 1, need: tg.need, money: tg.reward }); }
                 });
-                t.set(stRef(tu, 'host'), { v: hv });
             });
+            /* রুমের মাসিক টার্গেট: এ রুমে যত গিফট পড়ল সব যোগ; পূরণ হলে টাকা রুমের মালিকের জমায় */
+            if (room.exists && ownerUid){
+                const rv = hostNorm(rtSnap.exists && rtSnap.data().v); rv.dia += total;
+                C.ROOMT.TARGETS.forEach((tg, k) => {
+                    if (rv.dia >= tg.need && rv.claimed.indexOf(k) < 0){ rv.claimed.push(k); hv[ownerUid].money += tg.reward; hostRec(hv[ownerUid], { type: 'room', n: k + 1, need: tg.need, money: tg.reward, room: roomId }); }
+                });
+                rv.money = 0; rv.rec = [];
+                t.set(rtRef, { v: rv });
+            }
+            hUids.forEach(x => t.set(stRef(x, 'host'), { v: hv[x] }));
             targetUids.forEach((tu, i) => t.set(db().collection('gifts').doc(), {
                 senderUid: uid, senderName: s.name, targetUid: tu, targetName: tSnaps[i].data().name || '', roomId,
                 giftId, giftName: giftId, qty, unitPrice: unit, totalAmount: unit * qty, isCrown: false, crownId: null, type: 'gift', createdAt: FV.serverTimestamp(), expireAt: window.MOIExp ? MOIExp(30) : null
@@ -360,10 +379,13 @@ console.log('[MOI] economy.js loaded (client mode)');
             const me = mS.data(); assertActive(me);
             if (stVal(rS)) fail('ALREADY_CLAIMED');
             t.set(stRef(uid, 'redeemed'), { v: oS.data().name || 'User' });
-            const inv = stVal(iS) || []; inv.push(uid);
-            t.set(stRef(ownerUid, 'invited'), { v: inv.slice(-200) });
+            const inv = stVal(iS) || [];
+            const mk = monthKey();
+            const invM = (iS.exists && iS.data().m === mk) ? (iS.data().n || 0) : 0;
+            inv.push(uid);
+            t.set(stRef(ownerUid, 'invited'), { v: inv.slice(-200), m: mk, n: invM + 1 });
             const r = applyDelta(t, uid, me, { dia: C.INVITE_BONUS, xp: 10, title: 'Invite bonus' });
-            applyDelta(t, ownerUid, oS.data(), { dia: C.INVITE_BONUS, xp: 10, title: 'Invite bonus (friend joined)' });
+            if (invM < C.INVITE_MAX_MONTH) applyDelta(t, ownerUid, oS.data(), { dia: C.INVITE_BONUS, xp: 10, title: 'Invite bonus (friend joined)' });   /* মাসে সর্বোচ্চ ১০ জনের বোনাস */
             return { bonus: C.INVITE_BONUS, owner: oS.data().name || 'User', balance: r.diamonds };
         });
     };
@@ -667,7 +689,7 @@ console.log('[MOI] economy.js loaded (client mode)');
     /* ═══════════ রুম থিম স্কিন (শুধু রুম Owner) ═══════════
        buyRoomSkin: { roomId, skinId, days:7|30 } — ৭ দিন ১০০০ 💎, ৩০ দিন ২০০০ 💎 (মেয়াদ থাকতে কিনলে আগের শেষ থেকে যোগ)
        useRoomSkin: { roomId, skinId } — skinId '' দিলে স্কিন খুলে কোম্পানির ডিজাইনে ফেরে */
-    const ROOM_SKINS = ['skin1', 'skin2', 'skin3', 'skin4'], SKIN_PRICE = { 7: 1000, 30: 2000 };
+    const ROOM_SKINS = ['skin1', 'skin2', 'skin3', 'skin4'], SKIN_PRICE = { 7: 2000, 30: 5000 };
     H.buyRoomSkin = async (data, uid) => {
         const roomId = String(data.roomId || ''), skinId = String(data.skinId || ''), days = Number(data.days);
         if (!ROOM_SKINS.includes(skinId) || !SKIN_PRICE[days]) fail('INVALID');
@@ -779,10 +801,19 @@ console.log('[MOI] economy.js loaded (client mode)');
             return;
         } catch(e){ console.warn('hostCredit', tryN, e.message); await new Promise(r => setTimeout(r, 150)); }
     }
+    /* ৭ দিনের কম আগে জমা হওয়া টার্গেটের টাকা এখনো সেল করা যাবে না */
+    const heldMoney = v => { const cut = Date.now() - C.HOST.HOLD_DAYS * 86400000; let h = 0; (v.rec || []).forEach(r => { if ((r.type === 'target' || r.type === 'room') && r.ts > cut) h += r.money || 0; }); return Math.min(h, v.money); };
     H.hostState = async (data, uid) => {
         const sS = await stRef(uid, 'host').get();
         const v = hostNorm(sS.exists && sS.data().v);
-        return { month: v.month, dia: v.dia, claimed: v.claimed, money: v.money, rec: v.rec, targets: C.HOST.TARGETS, rate: C.HOST.RATE };
+        const hold = heldMoney(v);
+        return { month: v.month, dia: v.dia, claimed: v.claimed, money: v.money, hold, sellable: Math.max(0, v.money - hold), minSell: C.HOST.MIN_SELL, rec: v.rec, targets: C.HOST.TARGETS, rate: C.HOST.RATE };
+    };
+    H.roomTargetState = async (data, uid) => {
+        const roomId = String(data.roomId || ''); if (!roomId) fail('INVALID');
+        const sS = await db().collection('rooms/' + roomId + '/state').doc('target').get();
+        const v = hostNorm(sS.exists && sS.data().v);
+        return { month: v.month, dia: v.dia, claimed: v.claimed, targets: C.ROOMT.TARGETS };
     };
     /* টাকা ভাঙিয়ে 💎 কেনা (১ টাকা = RATE 💎) */
     H.hostExchange = async (data, uid) => {
@@ -805,12 +836,14 @@ console.log('[MOI] economy.js loaded (client mode)');
     H.hostSell = async (data, uid) => {
         const money = Math.floor(Number(data.money)), sid = String(data.sellerId || '').slice(0, 40), name = cleanName(data.sellerName);
         if (!(money >= 1) || money > 1000000 || !sid) fail('INVALID');
+        if (money < C.HOST.MIN_SELL) fail('MIN_SELL');
         return db().runTransaction(async t => {
             const uS = await t.get(userRef(uid)); if (!uS.exists) fail('NOT_FOUND');
             assertActive(uS.data());
             const sS = await t.get(stRef(uid, 'host'));
             const v = hostNorm(sS.exists && sS.data().v);
             if (v.money < money) fail('INSUFFICIENT_MONEY');
+            if (v.money - heldMoney(v) < money) fail('HOLD');
             v.money -= money; hostRec(v, { type: 'sell', money, to: name || sid, toId: sid });
             t.set(stRef(uid, 'host'), { v });
             return { ok: true, money: v.money };
@@ -1525,7 +1558,7 @@ console.log('[MOI] economy.js loaded (client mode)');
 
     /* ═══════════ রিলেশনশিপ: CP / ফ্রেন্ড / সিস্টার / ব্রাদার (রুমের moi-rel.js) ═══════════
        ডেটা (লোকাল): moi_rel_cp, moi_rel_fr, moi_relreq  — 🔒 LOCK-LATER: পরে সার্ভারে নেওয়া হবে */
-    const REL_COST = { cp: 1000, friend: 300, sister: 300, brother: 300 };
+    const REL_COST = { cp: 30000, friend: 10000, sister: 10000, brother: 10000 };
     const SY = () => window.MOISync;
     const relGet = (k, fb) => (SY() && SY().get(k, fb)) || fb;
     const relSet = (k, v) => { if (SY()) SY().set(k, v); };

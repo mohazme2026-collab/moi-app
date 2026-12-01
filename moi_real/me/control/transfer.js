@@ -22,7 +22,7 @@
 
     $('cBack').addEventListener('click', () => { if (document.referrer && history.length > 1) history.back(); else location.href = BACK; });
     const fmt = n => (Math.round(n * 100) / 100).toFixed(2);
-    async function loadBal(){ const r = await MOIEco.try('hostState', {}, false); if (r) BALANCE = r.money; $('tBal').textContent = fmt(BALANCE); $('pBal').textContent = fmt(BALANCE); }
+    async function loadBal(){ const r = await MOIEco.try('hostState', {}, false); if (r) BALANCE = (r.sellable !== undefined ? r.sellable : r.money); $('tBal').textContent = fmt(BALANCE); $('pBal').textContent = fmt(BALANCE); }
     (window.MOIReady || Promise.resolve()).then(loadBal).catch(loadBal); loadBal();
 
     /* সেলার তালিকা */

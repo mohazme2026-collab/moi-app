@@ -123,3 +123,10 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 
 /* ব্যাগ থেকে স্টোর-রিং/মুকুট পরা থাকলে: ডানা-মুকুটের জায়গা ছেড়ে দেয়, পুরোনো গোল বর্ডার সরে যায় */
 .me-av.has-ring{background:none;box-shadow:none;padding:0;margin:30px 34px 22px 30px}
+
+/* প্যানেল বাটন (শুধু developer / superadmin / distributor এর কাছে দেখায়) */
+.row-staff[hidden]{display:none!important}
+.row-staff .stf-in{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:22px;border:2px solid #f5c542;background:linear-gradient(180deg,#2a1c5e,#15103a);box-shadow:0 4px 10px rgba(0,0,0,.3),inset 0 0 12px rgba(245,197,66,.25)}
+.row-staff .stf-ic{font-size:22px}
+.row-staff .stf-lb{flex:1;font-size:18px;font-weight:700;color:#ffe08a;letter-spacing:.3px}
+.row-staff .stf-ch{font-size:26px;line-height:1;color:#ffe08a}

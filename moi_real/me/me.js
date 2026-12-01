@@ -29,6 +29,16 @@
         const metas = S().get('moi_chat_meta_' + uid, {}) || {}; let n = cnt(S().get('moi_friend_requests_' + uid, {}));
         Object.keys(metas).forEach(k => { n += Number(metas[k] && metas[k].unread) || 0; });
         $('meDot').hidden = n <= 0;
+        staffRow();
+    }
+
+    /* রোল অনুযায়ী প্যানেলের বাটন: developer → MOI ওনার, superadmin → অফিশিয়াল, distributor → সেলার। অন্য কারো কাছে বাটন দেখায় না */
+    const STAFF = { developer: ['owner', 'MOI Owner Panel'], superadmin: ['official', 'Official Panel'], distributor: ['seller', 'Seller Panel'] };
+    function staffRow(){
+        const b = $('rowStaff'); if (!b) return;
+        const p = profile(), s = p && STAFF[p.role];
+        b.hidden = !s;
+        if (s) $('stfLbl').textContent = s[1];
     }
 
     function copyId(){
@@ -62,6 +72,7 @@
         go('.row[data-k="control"]', 'control/index.html');
         go('.row[data-k="visitor"]', 'visitor/index.html');
         go('.row[data-k="feedback"]', 'feedback/index.html');
+        { const sb = $('rowStaff'); if (sb) sb.addEventListener('click', () => { const p = profile(), s = p && STAFF[p.role]; if (s) location.href = '../admin/staff/index.html?r=' + s[0]; }); }
         /* সেটিংস আইকন: পরে নিজের পেজ বসবে — আপাতত থিম (ব্যাকগ্রাউন্ড রঙ) বদলানোর বক্স খোলে */
         $('btnGear').addEventListener('click', () => { if (window.MOISettings) MOISettings.open(); else if (window.MOI && MOI.openTheme) MOI.openTheme(); });
         /* বাকি সব বাটন আপাতত শুধু দেখতে (টিপলে ছোট অ্যানিমেশন হয়) */

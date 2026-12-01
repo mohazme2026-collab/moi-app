@@ -5,7 +5,7 @@
      moi_relreq  = [ {id,from,to,kind,cost,status,ts} ]  moi_supp_<ROOM_ID> = { পাওয়া_uid: { দেওয়া_uid: মোট💎 } }
    ইনভাইট/একসেপ্ট/রিজেক্ট MOIEco 'relInvite' / 'relAccept' / 'relReject' দিয়ে (আসল প্রজেক্টে এগুলো সার্ভারে লাগবে) */
 (function(){
-    var COST = { cp: 1000, friend: 300, sister: 300, brother: 300 };     /* শুধু দেখানোর জন্য; আসল হিসাব সার্ভারে */
+    var COST = { cp: 30000, friend: 10000, sister: 10000, brother: 10000 };     /* শুধু দেখানোর জন্য; আসল হিসাব সার্ভারে */
     var KIND_LABEL = { cp: 'CP', friend: 'Friend', sister: 'Sister', brother: 'Brother' };
     var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     var get = function(k, d){ try { var v = ls_get(k, d); return v == null ? d : v; } catch(e){ return d; } };

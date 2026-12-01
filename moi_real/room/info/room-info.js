@@ -175,28 +175,24 @@ function settings(){
 }
 function sw(k, t, on){ return '<div class="ri-row ri-sw" data-k="' + k + '"><span>' + t + '</span><i class="ri-tg' + (on ? ' on' : '') + '"></i></div>'; }
 
-/* ══════════ Rewards (ডেমো — র‍্যান্ডম, আসল হিসাব সার্ভার তৈরির সময়) ══════════ */
+/* ══════════ Room Rewards (আসল) — রুমে মাসে যত গিফট পড়ে, ধাপ পূরণ হলে টাকা মালিকের Host ওয়ালেটে জমা হয় ══════════ */
 function rewards(){
     if (role() !== 'owner') return;
-    var d = demo(), b = ov('riRew', 'Room Rewards');
-    b.innerHTML =
-      '<div class="rw-top"><div class="rw-av">Available (💎)</div><div class="rw-num">' + fmt(d.avail) + '</div>'
-    + '<button class="rw-btn" id="rwGet"' + (d.avail ? '' : ' disabled') + '>Receive</button>'
-    + '<div class="rw-m">এই মাসে রুমে গিফট: <b>' + fmt(d.flow) + ' 💎</b></div>'
-    + '<div class="rw-s">রুমের পুরস্কার মাসের গিফট হিসাবে ধাপে ধাপে জমা হয়</div></div>'
-    + '<div class="rw-tab">Cumulative Room Bonus</div>'
-    + '<div class="rw-tbl"><div class="rw-r h"><span>গিফট 💎 (মাসে)</span><span>পুরস্কার 💎</span></div>'
-    + TARGETS.map(function(t){ return '<div class="rw-r' + (d.flow >= t[0] ? ' ok' : '') + '"><span>' + fmt(t[0]) + '</span><span>' + fmt(t[1]) + '</span></div>'; }).join('')
-    + '</div><div class="rw-note">⚠ এটা ডেমো সংখ্যা। আসল হিসাব রুম সার্ভারে যুক্ত হলে চালু হবে।</div>'
-    + '<button class="rw-rec" id="rwRec">Record</button>';
-    $('rwGet').onclick = function(){
-        var x = demo(); if (!x.avail) return;
-        x.rec.unshift({ ts: Date.now(), n: x.avail }); x.avail = 0; putDemo(x); toastMsg('💎 পুরস্কার নেওয়া হয়েছে (ডেমো)'); rewards();
-    };
-    $('rwRec').onclick = function(){
-        var x = demo();
-        pop('Record', x.rec.length ? x.rec.map(function(r){ return '<div class="ri-rec"><span>' + new Date(r.ts).toLocaleString('bn-BD') + '</span><b>+' + fmt(r.n) + ' 💎</b></div>'; }).join('') : '<div class="ri-empty">কোনো রেকর্ড নেই</div>');
-    };
+    var b = ov('riRew', 'Room Rewards');
+    b.innerHTML = '<div class="rw-top"><div class="rw-m">লোড হচ্ছে…</div></div>';
+    var rid = (typeof ROOM_ID !== 'undefined' ? ROOM_ID : '');
+    Promise.resolve(window.MOIEco ? MOIEco.call('roomTargetState', { roomId: String(rid) }) : null).then(function(r){
+        if (!r) throw new Error('x');
+        var done = r.claimed.length, earn = 0; r.claimed.forEach(function(i){ if (r.targets[i]) earn += r.targets[i].reward; });
+        b.innerHTML =
+          '<div class="rw-top"><div class="rw-av">এই মাসে রুমে গিফট (💎)</div><div class="rw-num">' + fmt(r.dia) + '</div>'
+        + '<div class="rw-m">পূরণ হয়েছে: <b>' + done + ' / ' + r.targets.length + '</b> · পেয়েছেন: <b>' + fmt(earn) + ' টাকা</b></div>'
+        + '<div class="rw-s">টাকা অটো আপনার Host ওয়ালেটে জমা হয়। মাস শেষে নতুন করে শুরু।</div></div>'
+        + '<div class="rw-tab">Monthly Room Target</div>'
+        + '<div class="rw-tbl"><div class="rw-r h"><span>গিফট 💎 (মাসে)</span><span>পুরস্কার (টাকা)</span></div>'
+        + r.targets.map(function(t, i){ return '<div class="rw-r' + (r.claimed.indexOf(i) >= 0 ? ' ok' : '') + '"><span>' + fmt(t.need) + '</span><span>' + fmt(t.reward) + '</span></div>'; }).join('')
+        + '</div>';
+    }).catch(function(){ b.innerHTML = '<div class="rw-top"><div class="rw-m">এখন লোড করা যায়নি, আবার চেষ্টা করুন</div></div>'; });
 }
 
 /* ══════════ অনুমতি আরোপ (আগের ফাংশনের কাজ অক্ষত, আগে শুধু যাচাই) ══════════ */

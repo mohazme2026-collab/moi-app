@@ -28,3 +28,4 @@
 .mban{color:var(--tx)}.mban b{color:#fff}.sp-post .poster{color:#fff}
 .mbd{font-size:12px;line-height:20px}
 .sp-btn.no{background:rgba(var(--ink-rgb),.1)}.mr-leave{color:var(--h-ink)}
+.sp-post .pimg{display:block;width:100%;height:auto}.sp-post .b{white-space:pre-wrap;line-height:1.6}

@@ -69,7 +69,7 @@ window.cxReport = () => {
     MOI.sheet('Report', `<div class="cx-list">${reasons.map(r => row('fa-flag','',r,'',`cxReportSend('${r}')`)).join('')}</div>`);
 };
 window.cxReportSend = (r) => {
-    try { MOIFB.db.collection('reports').add({ reporterUid: window.me.uid, targetUid: uidNow(), reason: r, createdAt: MOIFB.TS(), expireAt: window.MOIExp ? MOIExp(90) : null }); } catch(e){}
+    try { MOIFB.db.collection('reports').add({ reporterUid: window.me.uid, type: 'id', targetUid: uidNow(), reason: r, createdAt: MOIFB.TS(), expireAt: window.MOIExp ? MOIExp(90) : null }); } catch(e){}
     MOI.close(); MOI.toast('রিপোর্ট জমা হয়েছে, ধন্যবাদ', '🛡️');
 };
 window.cxProfile = () => {

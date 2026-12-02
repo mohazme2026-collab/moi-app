@@ -34,11 +34,15 @@
             var S = ls_get(K('inbox_sys'), []), last = '';
             h = S.length ? S.map(function(x){ var d = dt(x.ts), hd = d !== last ? '<div class="sp-date">' + d + '</div>' : ''; last = d; return hd + '<div class="sp-card"><div class="h">' + (x.img ? '<img src="' + esc(x.img) + '" style="height:26px;vertical-align:middle;margin-right:6px">' : '') + esc(x.title) + (x.amt ? ' <b style="color:#2fe08a">+' + Number(x.amt).toLocaleString() + ' 💎</b>' : '') + '</div><div class="b">' + esc(x.body) + '</div></div>'; }).join('') : empty('কোনো মেসেজ নেই');
         } else {
-            var N = (ls_get('moi_staff_notices', []) || []).concat(ls_get(K('inbox_notices'), []));
-            h = N.length ? N.map(function(x){ return '<div class="sp-post"><div class="poster">🎉</div><div class="pb"><div class="h">' + esc(x.title) + '</div><div class="b">' + esc(x.body) + '</div><span class="go" onclick="toast(\'শীঘ্রই আসছে\')">' + esc(x.go || 'GO>') + '</span></div></div>'; }).join('') : empty('কোনো নোটিফিকেশন নেই');
+            var N = ((ls_get('moi_staff_notices', []) || []).concat(ls_get(K('inbox_notices'), []))).sort(function(p, q){ return (q.ts || 0) - (p.ts || 0); }), lastD = '';
+            h = N.length ? N.map(function(x){ var d = x.ts ? dt(x.ts) : '', hd = d && d !== lastD ? '<div class="sp-date">' + d + '</div>' : ''; lastD = d || lastD;
+                var poster = x.img ? '<img class="pimg" src="' + esc(x.img) + '" alt="">' : '<div class="poster">🎉</div>';
+                var go = x.roomId ? '<span class="go" onclick="goEvent(\'' + esc(x.roomId) + '\')">' + esc(x.go || 'GO>') + '</span>' : '<span class="go" onclick="toast(\'শীঘ্রই আসছে\')">' + esc(x.go || 'GO>') + '</span>';
+                return hd + '<div class="sp-post">' + poster + '<div class="pb"><div class="h">' + esc(x.title) + '</div><div class="b">' + esc(x.body) + '</div>' + (x.img || x.roomId ? '<div style="text-align:right">' + go + '</div>' : go) + '</div></div>'; }).join('') : empty('কোনো নোটিফিকেশন নেই');
         }
         body.innerHTML = h;
     }
+    window.goEvent = function(id){ try { if (window.top && window.top.MOIShell) window.top.MOIShell.openRoom(id); else if (window.enterRoom) window.enterRoom(id); } catch(e){} };
     window.renderSub = function(){ if (window.loadFriendsData) loadFriendsData(); render(); window.updateInboxBadges(); };
     window.openSub = function(t){
         cur = t; seed();

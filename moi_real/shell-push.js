@@ -56,6 +56,7 @@
                     if (tries > 40) clearInterval(t);
                 }, 300);
             }
+            if (d.kind === 'admin' && d.roomId){ setTimeout(function(){ try { window.MOIShell && MOIShell.openRoom(d.roomId); } catch(e){} }, 800); }
             /* কল: অ্যাপ খুললে RTDB-র incomingCall নিজেই রিং দেখায় (shell-call.js) */
         } catch(e){}
     }
@@ -100,7 +101,8 @@
     window.MOIPush = {
         init: init, test: selfTest,
         send: function(uid, o){ if (!uid) return; o = o || {}; return post({ toUid: uid, title: o.title, body: o.body, kind: o.kind || 'notice', data: o.data || {} }); },
-        broadcast: function(title, body){ return post({ toUid: '*', kind: 'admin', title: title, body: body }); }
+        feedback: function(fid, text){ return post({ kind: 'feedback', title: '📝 নতুন ফিডব্যাক', body: String(text || '').slice(0, 100), data: { fid: fid } }); },
+        broadcast: function(title, body, data){ return post({ toUid: '*', kind: 'admin', title: title, body: body, data: data || {} }); }
     };
 
     /* লগইন হলে চালু (শেলে লগইন-পরবর্তী অবস্থাতেই লোড হয়) */

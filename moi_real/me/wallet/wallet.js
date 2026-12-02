@@ -114,7 +114,7 @@
     function closeSheet(){ if (!sheet) return; const el = sheet; sheet = null; el.classList.remove('in'); setTimeout(() => el.remove(), 220); }
 
     function loadReg(){
-        try { const L = (window.MOISync ? (MOISync.get('moi_staff_sellers', []) || []) : JSON.parse(localStorage.getItem('moi_staff_sellers') || '[]')).filter(x => x.status !== 'off');
+        try { const L = (window.MOISync ? (MOISync.get('moi_staff_sellers', []) || []) : JSON.parse(localStorage.getItem('moi_staff_sellers') || '[]')).filter(x => x.status !== 'off' && (x.phone || x.link));
               SELLERS.splice(0, SELLERS.length, ...L.map(x => ({ id: x.id, name: x.name, phone: x.phone, link: x.link, photo: x.photo, country: 'BD', reg: 1 }))); } catch(e){}
     }
     function open(){

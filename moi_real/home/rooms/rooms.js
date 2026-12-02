@@ -56,7 +56,10 @@ function getDismissed(){ return (window.userReady && ls_get(dismissKey(), [])) |
 function allRooms(){
     const map = getAllRooms();
     const presence = (window.MOISync && MOISync.get && MOISync.get('moi_room_users', {})) || {};
-    return Object.values(map).filter(r => r && r.name).map(r => ({
+    const meUid = window.userReady ? window.user.uid : '';
+    const banLeft = r => { const u = Number(r.banUntil) || 0; return u > Date.now() ? u : 0; };
+    return Object.values(map).filter(r => r && r.name && (!banLeft(r) || ((r.owner && r.owner.uid) || r.ownerUid) === meUid)).map(r => ({
+        banUntil: banLeft(r), banned: !!banLeft(r), banReason: r.banReason || '',
         id: r.id, name: r.name, logo: r.logo || '',
         country: r.country || '', topic: r.topic || '', category: r.category || '',
         ownerUid: (r.owner && r.owner.uid) || r.ownerUid || '',
@@ -289,6 +292,7 @@ function renderDisc(rooms){
 /* ═══ রুমে ঢোকা ═══ */
 function enterRoom(id){
     if (!id) return;
+    try { const br = allRooms().find(x => x.id === id); if (br && br.banned){ const d = Math.max(1, Math.ceil((br.banUntil - Date.now()) / 864e5)); alert('⛔ এই রুম ব্যান করা হয়েছে — আরও ' + d + ' দিন বাকি।' + (br.banReason ? '\nকারণ: ' + br.banReason : '')); return; } } catch(e){}
     markRoomJoined(id);
     (window.top !== window && window.top.MOIShell) ? window.top.MOIShell.openRoom(id) : (location.href = window.LINKS.room + '?room=' + encodeURIComponent(id));
 }

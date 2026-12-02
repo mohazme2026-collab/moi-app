@@ -153,14 +153,28 @@ async function handlePush(req, env){
     let user; try { user = await verifyFirebase(idToken, env); } catch (e){ return json({ error: 'UNAUTHORIZED' }, 401); }
     if (limited(user.sub)) return json({ error: 'RATE_LIMIT' }, 429);
     let b = {}; try { b = await req.json(); } catch (e) {}
-    const kind = ['chat', 'call', 'notice', 'admin', 'test'].indexOf(b.kind) >= 0 ? b.kind : 'notice';
+    const kind = ['chat', 'call', 'notice', 'admin', 'feedback', 'test'].indexOf(b.kind) >= 0 ? b.kind : 'notice';
     const toUid = String(b.toUid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || (b.toUid === '*' ? '*' : '');
     const title = String(b.title || 'MOI').slice(0, 60), body = String(b.body || '').slice(0, 160);
     const data = { kind, fromUid: user.sub }; const d = b.data || {};
-    ['callId', 'chatUid', 'chatName'].forEach(k => { if (d[k] != null) data[k] = String(d[k]).slice(0, 80); });
+    ['callId', 'chatUid', 'chatName', 'roomId', 'fid'].forEach(k => { if (d[k] != null) data[k] = String(d[k]).slice(0, 80); });
     const tok = await saToken(env), base = rtdbBase(env), A = 'access_token=' + encodeURIComponent(tok);
     let targets = [];   /* [{uid, token}] */
-    if (b.toUid === '*' || kind === 'admin'){
+    if (kind === 'feedback'){
+        /* ইউজারের ফিডব্যাক → সব অফিশিয়াল/ওনারের কাছে (ডকুমেন্টটা সত্যিই এই ইউজারের ও টাটকা হতে হবে) */
+        const fid = String(d.fid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); if (!fid) return json({ error: 'NO_FID' }, 400);
+        const fr = await fetch('https://firestore.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents/feedback/' + fid, { headers: { authorization: 'Bearer ' + tok } });
+        if (!fr.ok) return json({ error: 'NO_FEEDBACK' }, 404);
+        const fj = await fr.json(), f = fj.fields || {};
+        if (!f.uid || f.uid.stringValue !== user.sub || Date.now() - Number((f.ts && f.ts.integerValue) || 0) > 120000) return json({ error: 'NOT_YOURS' }, 403);
+        const qr = await fetch('https://firestore.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents:runQuery', { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' },
+            body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'users' }], where: { fieldFilter: { field: { fieldPath: 'role' }, op: 'IN', value: { arrayValue: { values: [{ stringValue: 'developer' }, { stringValue: 'superadmin' }] } } } }, select: { fields: [{ fieldPath: 'role' }] }, limit: 50 } }) });
+        const rows = qr.ok ? await qr.json() : [];
+        for (const row of rows){ const nm = row.document && row.document.name; if (!nm) continue; const su = nm.split('/').pop(); if (su === user.sub) continue;
+            const mr = await fetch(base + 'pushTokens/' + su + '.json?' + A); const mine = mr.ok ? (await mr.json() || {}) : {};
+            Object.keys(mine).forEach(k => targets.push({ uid: su, key: k })); }
+        targets = targets.slice(0, 100);
+    } else if (b.toUid === '*' || kind === 'admin'){
         const role = await userRole(env, user.sub, tok);
         if (role !== 'developer' && role !== 'superadmin') return json({ error: 'NOT_STAFF' }, 403);
         const all = await (await fetch(base + 'pushTokens.json?' + A)).json() || {};

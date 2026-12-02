@@ -8,7 +8,7 @@
        DEMO = true থাকলে নিচের নমুনা সারি দেখায় (ডিজাইন দেখার জন্য)। আসল তালিকা বসালে DEMO = false করুন। */
     const DEMO = false;
     let BALANCE = 0;
-    const SELLERS = DEMO ? [
+    let SELLERS = DEMO ? [
         { name: 'Seller One',   id: '1001', country: 'BD', wa: '+880 1XXXXXXXXX' },
         { name: 'Seller Two',   id: '1002', country: 'BD', wa: '+880 1XXXXXXXXX' },
         { name: 'Seller Three', id: '1003', country: 'BD', wa: '+880 1XXXXXXXXX' }
@@ -31,12 +31,16 @@
             '<div class="t-seller"><div class="top"><img class="t-av" src="' + av(s) + '" alt=""><div class="t-info"><b><i data-ic="gem"></i>' + esc(s.name) + '</b><small>ID:' + esc(s.id) + '</small></div>' +
             '<div class="t-flag">' + esc(s.country || '') + '<u></u></div></div>' +
             '<div class="t-wa"><i data-ic="whatsapp"></i>' + esc(s.wa) + ' <button type="button" data-copy="' + esc(s.wa) + '" aria-label="Copy"><i data-ic="copy"></i></button></div>' +
-            '<div class="t-two"><button class="t-pill t-wab" type="button" data-wa="' + esc(s.wa) + '"><i data-ic="whatsapp"></i>WhatsApp</button>' +
+            '<div class="t-two"><button class="t-pill t-wab" type="button" data-wa="' + esc(s.wa) + '" data-link="' + esc(s.link || '') + '"><i data-ic="whatsapp"></i>WhatsApp</button>' +
             '<button class="t-pill" type="button" data-s="' + i + '"><i data-ic="transfer"></i>Sell</button></div></div>'
         ).join('') : '<div class="t-empty">List is empty</div>';
         CTL.icons(document);
     }
     renderSellers(SELLERS); CTL.icons(document);
+    function loadSellers(){
+        try { const L = (window.MOISync && MOISync.get('moi_staff_sellers', [])) || []; SELLERS = L.filter(s => s && s.status !== 'off' && (s.phone || s.link)).map(s => ({ name: s.name, id: s.id, photo: s.photo, country: 'BD', wa: s.phone || '', link: s.link })); renderSellers(SELLERS); } catch(e){}
+    }
+    (window.MOIReady || Promise.resolve()).then(() => { loadSellers(); setTimeout(loadSellers, 1500); setTimeout(loadSellers, 4000); });
 
     /* Search: ID দিয়ে খোঁজা */
     $('tSearch').addEventListener('click', () => {
@@ -71,6 +75,7 @@
     document.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.s != null) openPop(SELLERS[+b.dataset.s]);
+        else if (b.dataset.wa != null && /^https:\/\//.test(b.dataset.link || '')) { window.open(b.dataset.link, '_blank'); }
         else if (b.dataset.wa != null) { const n = b.dataset.wa.replace(/\D/g, ''); if (n.length > 6) window.open('https://wa.me/' + n, '_blank'); else toast('WhatsApp number not set'); }
         else if (b.dataset.copy != null) { try { navigator.clipboard.writeText(b.dataset.copy); toast('Copied'); } catch(_) { toast('Copy failed'); } }
     });

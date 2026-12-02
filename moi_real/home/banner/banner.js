@@ -34,7 +34,7 @@ function railCap(r){
 }
 function railCard(r, badge, extra){
     const RB = { crown: 'owner', admin: 'admin', join: 'member' };
-    return `<div class="rc ${badge === 'crown' ? 'mine' : ''}"><button class="rc-img" data-id="${esc(r.id)}">${coverImg(r)}${RB[badge] ? `<img class="rbdg" src="../shared/ui/roles/${RB[badge]}.webp" alt="">` : ''}${extra || ''}${railCap(r)}</button><div class="rc-name">${esc(r.name)}</div></div>`;
+    return `<div class="rc ${badge === 'crown' ? 'mine' : ''}"><button class="rc-img" data-id="${esc(r.id)}">${coverImg(r)}${RB[badge] ? `<img class="rbdg" src="../shared/ui/roles/${RB[badge]}.webp" alt="">` : ''}${extra || ''}${r.banned ? `<span class="rc-ban">🔒<b>${Math.max(1, Math.ceil((r.banUntil - Date.now()) / 864e5))} দিন</b></span>` : ''}${railCap(r)}</button><div class="rc-name">${esc(r.name)}</div></div>`;
 }
 
 /* ═══ রেল আঁকা ═══ */

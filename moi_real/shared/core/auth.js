@@ -98,7 +98,7 @@ console.log('[MOI] auth.js loaded');
         await S.start(u.uid, ['moi_demo_users', 'moi_demo_rooms']);
         S.startKV();
         const p = profileOf(u.uid);
-        if (p && p.isBanned){ await MOIAuth.signOut(true); throw Object.assign(new Error('BANNED'), { code: 'BANNED', profile: p }); }
+        if (p && p.isBanned && !(p.banExpiresAt && (p.banExpiresAt.toMillis ? p.banExpiresAt.toMillis() : +p.banExpiresAt) < Date.now())){ await MOIAuth.signOut(true); throw Object.assign(new Error('BANNED'), { code: 'BANNED', profile: p }); }
         writeSession(p, u);
         if (p){ lastDia = p.diamonds; lastXp = p.xp; }
         startPresence(u.uid);
@@ -112,7 +112,7 @@ console.log('[MOI] auth.js loaded');
         if (!e.detail || e.detail.key !== 'moi_demo_users') return;
         const u = FB.auth.currentUser; if (!u) return;
         const p = profileOf(u.uid); if (!p) return;
-        if (p.isBanned){ MOIAuth.signOut(true); return; }
+        if (p.isBanned && !(p.banExpiresAt && (p.banExpiresAt.toMillis ? p.banExpiresAt.toMillis() : +p.banExpiresAt) < Date.now())){ MOIAuth.signOut(true); return; }
         writeSession(p, u);
         if (lastDia !== null && p.diamonds !== lastDia){ lastDia = p.diamonds; window.dispatchEvent(new CustomEvent('moi:diamonds', { detail: { balance: p.diamonds } })); }
         if (lastXp !== null && p.xp !== lastXp){ lastXp = p.xp; window.dispatchEvent(new CustomEvent('moi:xp')); }

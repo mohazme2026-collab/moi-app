@@ -518,6 +518,23 @@ console.log('[MOI] economy.js loaded (client mode)');
         await userRef(target).update({ isBanned: true, banReason: String(data.reason || '').slice(0, 200), banExpiresAt: hours ? new Date(Date.now() + hours * 3600000) : null });
         return { ok: true };
     };
+    /* অফিশিয়াল রুম ব্যান: days = ১/৩/৩০/৩৬৫; ০ = ব্যান তোলা */
+    H.banRoom = async (data, uid) => {
+        const days = Math.max(0, Math.min(3650, Math.floor(Number(data.days) || 0))), id = String(data.roomId || '').slice(0, 80);
+        if (!id) fail('INVALID');
+        const me = await getUserDoc(uid); assertActive(me);
+        if (!['developer', 'superadmin'].includes(me.role)) fail('PERMISSION_DENIED');
+        const ref = db().collection('rooms').doc(id), s = await ref.get(); if (!s.exists) fail('NOT_FOUND');
+        const r = s.data(), owner = r.ownerUid || (r.owner && r.owner.uid) || '';
+        if (days){
+            await ref.update({ banUntil: Date.now() + days * 864e5, banDays: days, banReason: String(data.reason || '').slice(0, 120), banBy: uid, bannedAt: Date.now() });
+            if (owner) await notify(owner, { icon: '⛔', title: 'আপনার রুম ব্যান হয়েছে', text: days + ' দিনের জন্য রুম বন্ধ থাকবে' });
+        } else {
+            await ref.update({ banUntil: 0, banDays: 0, banReason: '', banBy: null });
+            if (owner) await notify(owner, { icon: '✅', title: 'রুমের ব্যান উঠেছে', text: 'আপনার রুম আবার চালু' });
+        }
+        return { ok: true };
+    };
     H.unbanUser = async (data, uid) => {
         const target = await findUser(data.target);
         const me = await getUserDoc(uid); assertActive(me);
@@ -554,6 +571,7 @@ console.log('[MOI] economy.js loaded (client mode)');
             if (me.role === 'distributor') t.update(mS.ref, { diamonds: FV.increment(-amount) });
             t.update(tS.ref, { diamonds: FV.increment(amount) });
             addTx(t, { type: 'sell', title: 'Diamond purchase', fromUid: uid, toUid: target, amount, priceBDT, paymentMethod: String(data.method || 'cash').slice(0, 20), paymentRef: String(data.ref || '').slice(0, 60) });
+            t.set(db().collection('sellerLog').doc(), { sellerUid: uid, type: 'dia_out', amount, otherUid: target, otherName: buyer.name || '', otherMoiId: buyer.moiId || '', otherPhoto: buyer.photo || '', ts: Date.now(), expireAt: window.MOIExp ? MOIExp(365) : null });
             return { ok: true, toName: buyer.name };
         });
         await notify(target, { icon: '💎', title: 'ডায়মন্ড যোগ হয়েছে', text: amount + ' 💎 পেয়েছেন' });
@@ -562,6 +580,81 @@ console.log('[MOI] economy.js loaded (client mode)');
     /* ═══ স্টাফ প্যানেল (অফিশিয়াল/ওনার) ═══ */
     const LIM_DEF = { perSend: 100000, perDay: 1000000 };
     async function staffLimits(){ try { const s = await db().collection('settings').doc('staff').get(); return Object.assign({}, LIM_DEF, s.exists ? s.data() : {}); } catch(e){ return Object.assign({}, LIM_DEF); } }
+    /* মালিক নতুন ডায়মন্ড তৈরি করে নিজের ব্যালেন্সে রাখে (একমাত্র জায়গা যেখানে ডায়মন্ড তৈরি হয়) */
+    H.ownerMint = async (data, uid) => {
+        const amount = Math.floor(Number(data.amount));
+        if (!(amount >= 1) || amount > 1000000000000) fail('INVALID');
+        return db().runTransaction(async t => {
+            const mS = await t.get(userRef(uid)); if (!mS.exists) fail('NOT_FOUND');
+            const me = mS.data(); if (me.role !== 'developer') fail('PERMISSION_DENIED');
+            t.update(mS.ref, { diamonds: FV.increment(amount), createdDiamonds: FV.increment(amount) });
+            addTx(t, { type: 'owner_mint', title: 'Owner mint', toUid: uid, amount });
+            t.set(db().collection('sellerLog').doc(), { sellerUid: uid, type: 'mint', amount, otherUid: uid, otherName: me.name || '', otherMoiId: me.moiId || '', otherPhoto: me.photo || '', ts: Date.now(), expireAt: window.MOIExp ? MOIExp(365) : null });
+            return { ok: true, balance: (me.diamonds || 0) + amount, created: (me.createdDiamonds || 0) + amount };
+        });
+    };
+    /* মালিক নিজের ব্যালেন্স থেকে অফিশিয়াল বা সেলারকে ডায়মন্ড দেয় */
+    H.ownerGive = async (data, uid) => {
+        const target = await findUser(data.target), amount = Math.floor(Number(data.amount));
+        if (!(amount >= 1) || amount > 1000000000000 || target === uid) fail('INVALID');
+        const r = await db().runTransaction(async t => {
+            const mS = await t.get(userRef(uid)); if (!mS.exists) fail('NOT_FOUND');
+            const me = mS.data(); if (me.role !== 'developer') fail('PERMISSION_DENIED');
+            const tS = await t.get(userRef(target)); if (!tS.exists) fail('NOT_FOUND');
+            const tu = tS.data(); if (!['superadmin', 'distributor'].includes(tu.role)) fail('NOT_STAFF');
+            if ((me.diamonds || 0) < amount) fail('INSUFFICIENT_DIAMONDS');
+            t.update(mS.ref, { diamonds: FV.increment(-amount) });
+            t.update(tS.ref, { diamonds: FV.increment(amount) });
+            addTx(t, { type: 'owner_give', title: 'Owner → ' + tu.role, fromUid: uid, toUid: target, amount });
+            const ts = Date.now(), ex = window.MOIExp ? MOIExp(365) : null;
+            t.set(db().collection('sellerLog').doc(), { sellerUid: uid, type: 'dia_out', amount, otherUid: target, otherName: tu.name || '', otherMoiId: tu.moiId || '', otherPhoto: tu.photo || '', ts, expireAt: ex });
+            t.set(db().collection('sellerLog').doc(), { sellerUid: target, type: 'dia_in', amount, otherUid: uid, otherName: me.name || '', otherMoiId: me.moiId || '', otherPhoto: me.photo || '', ts, expireAt: ex });
+            return { ok: true, name: tu.name, balance: (me.diamonds || 0) - amount };
+        });
+        await notify(target, { icon: '💎', title: 'ডায়মন্ড যোগ হয়েছে', text: amount + ' 💎 পেয়েছেন' });
+        return r;
+    };
+    /* অফিশিয়াল নিজের ডায়মন্ড থেকে সেলারকে দেয় — নতুন ডায়মন্ড তৈরি হয় না, সীমা নেই (নিজের ব্যালেন্সই সীমা) */
+    H.officialToSeller = async (data, uid) => {
+        const target = await findUser(data.target), amount = Math.floor(Number(data.amount));
+        if (!(amount >= 1) || amount > 1000000000 || target === uid) fail('INVALID');
+        const r = await db().runTransaction(async t => {
+            const mS = await t.get(userRef(uid)); if (!mS.exists) fail('NOT_FOUND');
+            const me = mS.data(); assertActive(me);
+            if (!['developer', 'superadmin'].includes(me.role)) fail('PERMISSION_DENIED');
+            const tS = await t.get(userRef(target)); if (!tS.exists) fail('NOT_FOUND');
+            const se = tS.data(); if (se.role !== 'distributor') fail('NOT_SELLER');
+            if ((me.diamonds || 0) < amount) fail('INSUFFICIENT_DIAMONDS');
+            t.update(mS.ref, { diamonds: FV.increment(-amount) });
+            t.update(tS.ref, { diamonds: FV.increment(amount) });
+            addTx(t, { type: 'official_to_seller', title: 'Official → Seller', fromUid: uid, toUid: target, amount });
+            const ts = Date.now(), ex = window.MOIExp ? MOIExp(365) : null;
+            t.set(db().collection('sellerLog').doc(), { sellerUid: uid, type: 'dia_out', amount, otherUid: target, otherName: se.name || '', otherMoiId: se.moiId || '', otherPhoto: se.photo || '', ts, expireAt: ex });
+            t.set(db().collection('sellerLog').doc(), { sellerUid: target, type: 'dia_in', amount, otherUid: uid, otherName: me.name || '', otherMoiId: me.moiId || '', otherPhoto: me.photo || '', ts, expireAt: ex });
+            return { ok: true, name: se.name, balance: (me.diamonds || 0) - amount };
+        });
+        await notify(target, { icon: '💎', title: 'ডায়মন্ড যোগ হয়েছে', text: amount + ' 💎 পেয়েছেন' });
+        return r;
+    };
+    /* অফিশিয়াল তার মানি কার্ড অ্যাপের মালিকের (developer) কাছে বিক্রি করে */
+    H.officialSellMoney = async (data, uid) => {
+        const money = Math.floor(Number(data.money)), owner = String(data.owner || '');
+        if (!(money >= 1) || money > 1000000000 || !owner || owner === uid) fail('INVALID');
+        return db().runTransaction(async t => {
+            const mS = await t.get(userRef(uid)); if (!mS.exists) fail('NOT_FOUND');
+            const me = mS.data(); assertActive(me);
+            if (me.role !== 'superadmin') fail('PERMISSION_DENIED');
+            const oS = await t.get(userRef(owner)); if (!oS.exists) fail('NOT_FOUND');
+            const ow = oS.data(); if (ow.role !== 'developer') fail('INVALID');
+            if ((me.money || 0) < money) fail('INSUFFICIENT_MONEY');
+            t.update(mS.ref, { money: FV.increment(-money) });
+            t.update(oS.ref, { money: FV.increment(money) });
+            const ts = Date.now(), ex = window.MOIExp ? MOIExp(365) : null;
+            t.set(db().collection('sellerLog').doc(), { sellerUid: uid, type: 'money_out', amount: money, otherUid: owner, otherName: ow.name || '', otherMoiId: ow.moiId || '', otherPhoto: ow.photo || '', ts, expireAt: ex });
+            t.set(db().collection('sellerLog').doc(), { sellerUid: owner, type: 'money_in', amount: money, otherUid: uid, otherName: me.name || '', otherMoiId: me.moiId || '', otherPhoto: me.photo || '', ts, expireAt: ex });
+            return { ok: true, money: (me.money || 0) - money, toName: ow.name };
+        });
+    };
     /* অফিশিয়াল ডায়মন্ড দেয় (ইউজার বা সেলারকে) — রিচার্জ গণ্য হয় না; দৈনিক/প্রতিবারের সীমা ওনার ঠিক করে */
     H.officialGive = async (data, uid) => {
         const target = await findUser(data.target), amount = Math.floor(Number(data.amount));
@@ -602,7 +695,7 @@ console.log('[MOI] economy.js loaded (client mode)');
         const me = await getUserDoc(uid); assertActive(me);
         if (!['developer', 'superadmin'].includes(me.role)) fail('PERMISSION_DENIED');
         const tu = await getUserDoc(target); if (rank(tu.role) >= C.RANK.superadmin) fail('PERMISSION_DENIED');
-        await userRef(target).update({ role: 'distributor', isGuest: false });
+        await userRef(target).update({ role: 'distributor', isGuest: false, appointedBy: uid, appointedAt: Date.now() });
         await notify(target, { icon: '🛍️', title: 'আপনি সেলার হয়েছেন', text: 'সেলার প্যানেল চালু হয়েছে' });
         return { ok: true, name: tu.name, moiId: tu.moiId, photo: tu.photo || '', uid: target };
     };
@@ -610,7 +703,9 @@ console.log('[MOI] economy.js loaded (client mode)');
         const target = await findUser(data.target);
         const me = await getUserDoc(uid); if (!['developer', 'superadmin'].includes(me.role)) fail('PERMISSION_DENIED');
         const tu = await getUserDoc(target); if (tu.role !== 'distributor') fail('INVALID');
-        await userRef(target).update({ role: 'user' });
+        if (me.role !== 'developer' && tu.appointedBy !== uid) fail('PERMISSION_DENIED');   /* অফিশিয়াল শুধু নিজের নিয়োগ দেওয়া সেলার সরাতে পারে */
+        await userRef(target).update({ role: 'user', appointedBy: null });
+        await notify(target, { icon: '🛍️', title: 'সেলার পদ সরানো হয়েছে', text: 'আপনি আর সেলার নন' });
         return { ok: true };
     };
     /* ওনার: অফিশিয়াল নিয়োগ/অপসারণ */
@@ -634,7 +729,7 @@ console.log('[MOI] economy.js loaded (client mode)');
         if (rank(me.role) < C.RANK.distributor) fail('PERMISSION_DENIED');
         const target = await findUser(data.target);
         const u = await getUserDoc(target);
-        return { uid: target, name: u.name, photo: u.photo, moiId: u.moiId, role: u.role, diamonds: u.diamonds || 0, level: u.level || 1, isBanned: !!u.isBanned, badges: u.badges || [], ownedCrowns: u.ownedCrowns || [], country: u.country || '' };
+        return { uid: target, name: u.name, photo: u.photo, moiId: u.moiId, role: u.role, diamonds: rank(me.role) >= C.RANK.superadmin ? (u.diamonds || 0) : undefined, level: u.level || 1, isBanned: !!u.isBanned, badges: u.badges || [], ownedCrowns: u.ownedCrowns || [], country: u.country || '' };
     };
 
     /* ═══════════ রুম ═══════════ */
@@ -833,19 +928,48 @@ console.log('[MOI] economy.js loaded (client mode)');
     };
     /* সেলারকে টাকা সেল করা (টাকা কাটে, রেকর্ড থাকে; সেলার পায় এই টাকার নগদ লেনদেন বাইরে হয়) */
     H.hostSell = async (data, uid) => {
-        const money = Math.floor(Number(data.money)), sid = String(data.sellerId || '').slice(0, 40), name = cleanName(data.sellerName);
+        const money = Math.floor(Number(data.money)), sid = String(data.sellerId || '').slice(0, 40);
         if (!(money >= 1) || money > 1000000 || !sid) fail('INVALID');
         if (money < C.HOST.MIN_SELL) fail('MIN_SELL');
+        const sellerUid = await findUser(sid);
+        if (sellerUid === uid) fail('INVALID');
         return db().runTransaction(async t => {
             const uS = await t.get(userRef(uid)); if (!uS.exists) fail('NOT_FOUND');
             assertActive(uS.data());
+            const seS = await t.get(userRef(sellerUid)); if (!seS.exists) fail('NOT_FOUND');
+            const se = seS.data(); if (!['distributor', 'developer'].includes(se.role)) fail('INVALID');
             const sS = await t.get(stRef(uid, 'host'));
             const v = hostNorm(sS.exists && sS.data().v);
             if (v.money < money) fail('INSUFFICIENT_MONEY');
             if (v.money - heldMoney(v) < money) fail('HOLD');
-            v.money -= money; hostRec(v, { type: 'sell', money, to: name || sid, toId: sid });
+            v.money -= money; hostRec(v, { type: 'sell', money, to: se.name || sid, toId: se.moiId || sid });
             t.set(stRef(uid, 'host'), { v });
+            t.update(seS.ref, { money: FV.increment(money) });
+            const me = uS.data();
+            t.set(db().collection('sellerLog').doc(), { sellerUid, type: 'money_in', amount: money, otherUid: uid, otherName: me.name || '', otherMoiId: me.moiId || '', otherPhoto: me.photo || '', ts: Date.now(), expireAt: window.MOIExp ? MOIExp(365) : null });
             return { ok: true, money: v.money };
+        });
+    };
+
+    /* সেলার তার মানি কার্ড অফিশিয়ালের কাছে বিক্রি করে (পেমেন্ট) */
+    H.sellerSellMoney = async (data, uid) => {
+        const money = Math.floor(Number(data.money));
+        if (!(money >= 1) || money > 100000000) fail('INVALID');
+        const offUid = await findUser(data.official);
+        if (offUid === uid) fail('INVALID');
+        return db().runTransaction(async t => {
+            const mS = await t.get(userRef(uid)); if (!mS.exists) fail('NOT_FOUND');
+            const me = mS.data(); assertActive(me);
+            if (!['distributor', 'developer'].includes(me.role)) fail('PERMISSION_DENIED');
+            const oS = await t.get(userRef(offUid)); if (!oS.exists) fail('NOT_FOUND');
+            const off = oS.data(); if (!['superadmin', 'developer'].includes(off.role)) fail('INVALID');
+            if ((me.money || 0) < money) fail('INSUFFICIENT_MONEY');
+            t.update(mS.ref, { money: FV.increment(-money) });
+            t.update(oS.ref, { money: FV.increment(money) });
+            const ts = Date.now(), ex = window.MOIExp ? MOIExp(365) : null;
+            t.set(db().collection('sellerLog').doc(), { sellerUid: uid, type: 'money_out', amount: money, otherUid: offUid, otherName: off.name || '', otherMoiId: off.moiId || '', otherPhoto: off.photo || '', ts, expireAt: ex });
+            t.set(db().collection('sellerLog').doc(), { sellerUid: offUid, type: 'money_in', amount: money, otherUid: uid, otherName: me.name || '', otherMoiId: me.moiId || '', otherPhoto: me.photo || '', ts, expireAt: ex });
+            return { ok: true, money: (me.money || 0) - money, toName: off.name };
         });
     };
 

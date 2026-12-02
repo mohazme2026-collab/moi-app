@@ -46,6 +46,14 @@
         const list = ls_get(key(), []) || [];
         list.push({ msg: text.slice(0, 500), type, rating, contact: $('fbContact').value.trim().slice(0, 60), name: u.name || '', moiId: u.moiId || '', ts: Date.now(), uid: u.uid || 'guest' });
         ls_set(key(), list.slice(-50));
+        /* সার্ভারে জমা + অফিশিয়ালদের নোটিফিকেশন */
+        try {
+            if (u.uid && window.MOIFB && MOIFB.db){
+                const fid = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rec = list[list.length - 1];
+                MOIFB.db.collection('feedback').doc(fid).set({ uid: u.uid, name: u.name || '', moiId: u.moiId || '', photo: u.photo || '', type: rec.type, rating: rec.rating || 0, msg: rec.msg, contact: rec.contact || '', ts: rec.ts, status: 'new', expireAt: window.MOIExp ? MOIExp(365) : null })
+                    .then(() => { try { const P = (window.top && window.top.MOIPush) || window.MOIPush; if (P && P.feedback) P.feedback(fid, rec.msg); } catch(e){} }).catch(() => {});
+            }
+        } catch(e){}
         msg.value = ''; $('fbContact').value = ''; rating = 0;
         document.querySelectorAll('.fb-face').forEach(x => x.classList.remove('on'));
         check(); renderHist(); toast('ফিডব্যাক পাঠানো হয়েছে, ধন্যবাদ!');

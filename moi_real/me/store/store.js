@@ -39,7 +39,7 @@
         if (it.slot === 'entry') return '<div class="sc-pv ent">' + poster(it) + '<button type="button" class="pv-play" aria-label="Preview">▶</button></div>';
         if (it.slot === 'bubble') return '<div class="sc-pv ban">' + poster(it) + '</div>';
         if (it.slot === 'emoji') return '<div class="sc-pv emo">' + MOIStore.MEMES.map(m => '<img alt="" src="' + esc(MOIStore.memeSrc(m)) + '">').join('') + '</div>';
-        return '<div class="sc-pv"><span class="sc-av"><img alt="" src="' + esc(p.photo || ph(p.name)) + '"></span><img class="sc-ring" alt="" src="' + esc(MOIStore.img(it)) + '"></div>'; }
+        return '<div class="sc-pv">' + MOICrown.staticHtml(it.crown, esc(MOIStore.img(it)), esc(p.photo || ph(p.name))) + '</div>'; }
     function card(it, p){
         const days = MOIStore.daysLeft(p.uid, it.id), ds = Object.keys(it.prices).map(Number).sort((a, b) => a - b);
         const priceTxt = d => d ? '<em>/ ' + d + ' days</em>' : '<em>one-time</em>';
@@ -70,7 +70,7 @@
         const ds = Object.keys(it.prices).map(Number).sort((a, b) => a - b); sel = ds[0];
         const back = document.createElement('div'); back.className = 'sm-back'; back.id = 'smBack';
         back.innerHTML = '<div class="sm" role="dialog" aria-modal="true">' +
-            '<div class="sm-h">' + (it.slot === 'entry' ? '<div class="sm-pv ent">' + poster(it) + '</div>' : it.slot === 'bubble' ? '<div class="sm-pv ban">' + poster(it) + '</div>' : it.slot === 'emoji' ? '<div class="sm-pv emo">' + MOIStore.MEMES.slice(0, 6).map(m => '<img alt="" src="' + esc(MOIStore.memeSrc(m)) + '">').join('') + '</div>' : '<div class="sm-pv"><span class="sc-av"><img alt="" src="' + esc(p.photo || ph(p.name)) + '"></span><img class="sc-ring" alt="" src="' + esc(MOIStore.img(it)) + '"></div>') + '<div class="sm-t"><b>' + esc(it.name) + '</b><span>' + esc(it.sub || '') + '</span></div></div>' +
+            '<div class="sm-h">' + (it.slot === 'entry' ? '<div class="sm-pv ent">' + poster(it) + '</div>' : it.slot === 'bubble' ? '<div class="sm-pv ban">' + poster(it) + '</div>' : it.slot === 'emoji' ? '<div class="sm-pv emo">' + MOIStore.MEMES.slice(0, 6).map(m => '<img alt="" src="' + esc(MOIStore.memeSrc(m)) + '">').join('') + '</div>' : '<div class="sm-pv">' + MOICrown.staticHtml(it.crown, esc(MOIStore.img(it)), esc(p.photo || ph(p.name))) + '</div>') + '<div class="sm-t"><b>' + esc(it.name) + '</b><span>' + esc(it.sub || '') + '</span></div></div>' +
             '<div class="sm-q">' + (it.forever ? 'Buy this pack? You keep it forever.' : 'For how many days do you want to buy?') + '</div>' +
             '<div class="sm-opts">' + ds.map(d => '<button type="button" class="sm-opt" data-d="' + d + '"><i class="rd"></i><b>' + (d ? d + ' Days' : 'Forever') + '</b><span class="pr">' + GEM + fmt(it.prices[d]) + '</span></button>').join('') + '</div>' +
             '<div class="sm-have">Your balance ' + GEM + '<b id="smHave">' + fmt(dia()) + '</b></div>' +

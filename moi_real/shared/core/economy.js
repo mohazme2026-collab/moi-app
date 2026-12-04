@@ -16,9 +16,10 @@ console.log('[MOI] economy.js loaded (client mode)');
         FRAMES: { basic: 0, aurora: 3000, flame: 5000, ocean: 8000, royal: 12000, galaxy: 20000 },
         /* Host: মাসের টার্গেট (need = এ মাসে পাওয়া 💎, reward = পূরণ হলে টাকা) ও এক্সচেঞ্জ রেট (১ টাকা = RATE 💎) */
         ROCKET: { TARGET: 1000, DURATION: 10000, RESULT_MS: 8000, KEEP_MS: 40000, WIN_CHANCE: 0.65, CAP_MIN: 5, CAP_MAX: 10, PRIZES: [ { v: 3, w: 50 }, { v: 5, w: 35 }, { v: 10, w: 15 } ] },
-        HOST: { RATE: 80, BAG: 0.4, HOLD_DAYS: 7, MIN_SELL: 200, TARGETS: [ { need: 5000, reward: 5 }, { need: 10000, reward: 6 }, { need: 20000, reward: 12 }, { need: 35000, reward: 20 }, { need: 50000, reward: 23 }, { need: 75000, reward: 39 }, { need: 100000, reward: 40 }, { need: 150000, reward: 90 }, { need: 200000, reward: 90 }, { need: 300000, reward: 190 }, { need: 400000, reward: 200 }, { need: 500000, reward: 220 }, { need: 700000, reward: 415 }, { need: 1000000, reward: 700 }, { need: 1400000, reward: 900 }, { need: 2000000, reward: 1400 }, { need: 3000000, reward: 2450 }, { need: 4000000, reward: 2550 }, { need: 6000000, reward: 5150 }, { need: 10000000, reward: 10500 } ] },
+        SVIP: { NEED: { 1: 500000 }, DAYS: 90 },   /* SVIP লেভেল চালু করতে কত ডায়মন্ড রিচার্জ লাগবে (রিচার্জ = সেলার থেকে কেনা + মানি কার্ড এক্সচেঞ্জ) */
+        HOST: { RATE: 80, BAG: 0.4, HOLD_DAYS: 7, MIN_SELL: 200, TARGETS: [ { need: 5000, reward: 5 }, { need: 10000, reward: 6 }, { need: 20000, reward: 12 }, { need: 35000, reward: 20 }, { need: 50000, reward: 23 }, { need: 75000, reward: 39 }, { need: 100000, reward: 40 }, { need: 150000, reward: 90 }, { need: 200000, reward: 90 }, { need: 300000, reward: 190 }, { need: 400000, reward: 200 }, { need: 500000, reward: 220 }, { need: 700000, reward: 415 }, { need: 1000000, reward: 700 }, { need: 1400000, reward: 900 }, { need: 2000000, reward: 1400 }, { need: 3000000, reward: 2450 }, { need: 4000000, reward: 2550 }, { need: 6000000, reward: 5150 }, { need: 10000000, reward: 10500 }, { need: 13000000, reward: 13650 }, { need: 17000000, reward: 17850 }, { need: 22000000, reward: 23100 }, { need: 28000000, reward: 29400 }, { need: 35000000, reward: 36750 }, { need: 43000000, reward: 45150 }, { need: 52000000, reward: 54600 }, { need: 63000000, reward: 66150 }, { need: 75000000, reward: 78750 }, { need: 90000000, reward: 94500 }, { need: 110000000, reward: 115500 }, { need: 135000000, reward: 141750 }, { need: 165000000, reward: 173250 }, { need: 200000000, reward: 210000 }, { need: 240000000, reward: 252000 }, { need: 290000000, reward: 304500 }, { need: 350000000, reward: 367500 }, { need: 420000000, reward: 441000 }, { need: 500000000, reward: 525000 }, { need: 600000000, reward: 630000 } ] },
         ROOMT: { TARGETS: [ { need: 20000, reward: 4 }, { need: 50000, reward: 8 }, { need: 100000, reward: 17 }, { need: 200000, reward: 38 }, { need: 400000, reward: 83 }, { need: 700000, reward: 145 }, { need: 1000000, reward: 170 }, { need: 2000000, reward: 535 }, { need: 4000000, reward: 1200 }, { need: 8000000, reward: 2600 } ] },
-        VIP: { 1: 30000, 2: 60000, 3: 100000, 4: 150000, 5: 220000, 6: 300000, 7: 400000 },   /* VIP কেনার দাম (ডায়মন্ড, ৩০ দিন) — me/vip/vip.js এর সাথে একই রাখুন */
+        VIP: { 1: 1000000, 2: 60000, 3: 100000, 4: 150000, 5: 220000, 6: 300000, 7: 400000 },   /* VIP কেনার দাম (ডায়মন্ড, ৩০ দিন) — me/vip/vip.js এর সাথে একই রাখুন */
         STORE: { ring_gold: { 7: 3000, 30: 8000 }, ring_heart: { 7: 3000, 30: 8000 }, ring_cobra: { 7: 3000, 30: 8000 }, ring_wolf: { 7: 3000, 30: 8000 }, ring_eagle: { 7: 3000, 30: 8000 }, ring_wings_gold: { 7: 6000, 30: 15000 }, ring_wings_violet: { 7: 6000, 30: 15000 }, ring_lion: { 7: 6000, 30: 15000 }, ring_phoenix: { 7: 6000, 30: 15000 }, entry_eyes1: { 7: 2000, 30: 6000 }, bubble_vip1: { 7: 1500, 30: 4000 }, emoji_memes: { 0: 5000 } },   /* দিন 0 = একবার কিনলে সারাজীবন */   /* স্টোরের জিনিস: আইডি → { দিন: ডায়মন্ড } (shared/store/store-data.js এর সাথে একই রাখুন) */
         BADGES: ['official_host', 'top_gifter', 'verified', 'early_bird', 'moderator'],
         CHECKIN: [20, 30, 40, 60, 80, 100, 250],
@@ -28,6 +29,18 @@ console.log('[MOI] economy.js loaded (client mode)');
         RANK: { developer: 100, superadmin: 90, distributor: 60, admin: 50, vip: 40, user: 10, guest: 0 }
     };
     C.ROLES = Object.keys(C.RANK);
+    /* ═══ লেভেলের দাম: লেভেল n পূর্ণ করতে পুরো cost(n) ডায়মন্ড গিফট করতে হয় (আগের জমা ধরা হয় না) ═══
+       ১–১০: ২০০·n (২০০, ৪০০, ৬০০ …২০০০), ১১ থেকে দ্রুত বাড়ে; ১০০ লেভেল শেষ করতে মোট ≈ ১০ কোটি ডায়মন্ড।
+       (shared/level/level-badge.js এ একই সূত্রের কপি আছে — দুটো একসাথে বদলাবেন) */
+    const LV_MAX = 100, LV_Q = 3.326;
+    const levelCost = n => {
+        n = Math.max(1, Math.min(LV_MAX, Math.floor(n) || 1));
+        if (n <= 10) return 200 * n;
+        const x = 2000 * Math.pow(n / 10, LV_Q), st = x < 20000 ? 100 : x < 500000 ? 1000 : 10000;
+        return Math.round(x / st) * st;
+    };
+    window.MOILevelCost = levelCost;
+    const RT_NEED_MS = 4 * 3600000, RT_DAYS_PER_LV = 5, RT_CALL_MAX = 20 * 60000;   /* দিনে ৪ ঘণ্টা রুমে = ১ দিন; ৫ দিনে +১ লেভেল */
     const levelFromXp = xp => Math.max(1, Math.floor((1 + Math.sqrt(1 + 0.08 * xp)) / 2));
     const dayKey = ms => new Date((ms === undefined ? Date.now() : ms) + 360 * 60000).toISOString().slice(0, 10);   /* ঢাকা সময় */
 
@@ -93,13 +106,18 @@ console.log('[MOI] economy.js loaded (client mode)');
         const dia = o.dia || 0, xp = o.xp || 0;
         const newXp = (user.xp || 0) + xp;
         const oldLv = user.level || levelFromXp(user.xp || 0);
-        const newLv = Math.max(oldLv, levelFromXp(newXp));
-        let bonus = 0;
-        for (let L = oldLv + 1; L <= newLv; L++) bonus += L * 25;
+        /* লেভেল: গিফটে পাঠানো ডায়মন্ড দিয়ে দাগ ভরে (প্রতি লেভেলে পুরো দাম); lvProg = এই লেভেলে এ পর্যন্ত জমা */
+        let newLv = oldLv, prog = user.lvProg || 0, bonus = 0;
+        if (o.txType === 'gift' && dia < 0 && newLv < LV_MAX){
+            prog += -dia;
+            while (newLv < LV_MAX && prog >= levelCost(newLv)){ prog -= levelCost(newLv); newLv++; bonus += newLv * 25; }
+            if (newLv >= LV_MAX) prog = 0;
+        }
         const total = dia + bonus;
         const upd = Object.assign({}, o.extra || {});
         if (xp) upd.xp = newXp;
         if (newLv !== oldLv) upd.level = newLv;
+        if (prog !== (user.lvProg || 0)) upd.lvProg = prog;
         if (total) upd.diamonds = FV.increment(total);
         if (Object.keys(upd).length) t.update(userRef(uid), upd);
         if (dia) addTx(t, { type: o.txType || 'reward', title: o.title || '', fromUid: dia < 0 ? uid : 'system', toUid: dia < 0 ? 'system' : uid, amount: Math.abs(dia) });
@@ -569,7 +587,7 @@ console.log('[MOI] economy.js loaded (client mode)');
             const buyer = tS.data(); assertActive(buyer);
             if (me.role === 'distributor' && (mS.data().diamonds || 0) < amount) fail('INSUFFICIENT_DIAMONDS');
             if (me.role === 'distributor') t.update(mS.ref, { diamonds: FV.increment(-amount) });
-            t.update(tS.ref, { diamonds: FV.increment(amount) });
+            t.update(tS.ref, { diamonds: FV.increment(amount), svipPts: FV.increment(amount), rechargeTotal: FV.increment(amount) });   /* SVIP মিটার ভরে */
             addTx(t, { type: 'sell', title: 'Diamond purchase', fromUid: uid, toUid: target, amount, priceBDT, paymentMethod: String(data.method || 'cash').slice(0, 20), paymentRef: String(data.ref || '').slice(0, 60) });
             t.set(db().collection('sellerLog').doc(), { sellerUid: uid, type: 'dia_out', amount, otherUid: target, otherName: buyer.name || '', otherMoiId: buyer.moiId || '', otherPhoto: buyer.photo || '', ts: Date.now(), expireAt: window.MOIExp ? MOIExp(365) : null });
             return { ok: true, toName: buyer.name };
@@ -867,9 +885,12 @@ console.log('[MOI] economy.js loaded (client mode)');
         return db().runTransaction(async t => {
             const uS = await t.get(userRef(uid)); if (!uS.exists) fail('NOT_FOUND');
             const u = uS.data(); assertActive(u);
+            const now = Date.now(), cur = u.vip;
+            if (cur && cur.level >= lv && cur.until > now) fail('ALREADY_ACTIVE');      /* ৯০ দিন একবার কিনলে আবার কেনা যায় না */
             if ((u.diamonds || 0) < price) fail('INSUFFICIENT_DIAMONDS');
-            const balance = applyDelta(t, uid, u, { dia: -price, xp: 10, title: 'VIP' + lv + ' · 30 days', txType: 'spend' }).diamonds;
-            return { ok: true, balance, price };
+            const vip = { level: lv, since: now, until: now + 90 * 86400000 };
+            const balance = applyDelta(t, uid, u, { dia: -price, xp: 10, title: 'VIP' + lv + ' · 90 days', txType: 'spend', extra: { vip } }).diamonds;
+            return { ok: true, balance, price, vip };
         });
     };
 
@@ -878,7 +899,7 @@ console.log('[MOI] economy.js loaded (client mode)');
        dia = এ মাসে গিফটে পাওয়া 💎 (মাস বদলালে 0 থেকে শুরু), money = জমা টাকা (মাস বদলালেও থাকে) */
     const monthKey = () => { const d = new Date(); return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1; };
     const hostNorm = v => { v = v || {}; const m = monthKey(); if (v.month !== m){ v.month = m; v.dia = 0; v.claimed = []; } v.dia = v.dia || 0; v.claimed = v.claimed || []; v.money = v.money || 0; v.rec = v.rec || []; return v; };
-    const hostRec = (v, r) => { v.rec.unshift(Object.assign({ ts: Date.now() }, r)); if (v.rec.length > 100) v.rec.length = 100; };
+    const hostRec = (v, r) => { v.rec.unshift(Object.assign({ ts: Date.now() }, r)); if (v.rec.length > 300) v.rec.length = 300; };   /* রেকর্ড মাস বদলালেও থাকে */
     /* গিফটে 💎 পেলে প্রাপকের টার্গেট এগোয়; নতুন পূরণ হওয়া টার্গেটের টাকা জমা হয় */
     async function hostCredit(uid, amount){
         amount = Math.floor(Number(amount)); if (!uid || !(amount > 0)) return;
@@ -922,8 +943,43 @@ console.log('[MOI] economy.js loaded (client mode)');
             const dia = money * C.HOST.RATE;
             v.money -= money; hostRec(v, { type: 'exchange', money, dia });
             t.set(stRef(uid, 'host'), { v });
-            const balance = applyDelta(t, uid, u, { dia, title: 'Exchange: ' + money + ' money', txType: 'reward' }).diamonds;
+            const balance = applyDelta(t, uid, u, { dia, title: 'Exchange: ' + money + ' money', txType: 'reward', extra: { svipPts: FV.increment(dia), rechargeTotal: FV.increment(dia) } }).diamonds;
             return { ok: true, money: v.money, dia, balance };
+        });
+    };
+    /* ═══ রুমে সময়: দিনে ৪ ঘণ্টা রুমে থাকলে সেদিন গণনা (lvDays +১); ৫ দিন হলে লেভেল +১ (বোনাস ডায়মন্ড নেই)।
+       ডেটা users/<uid>: rtDay (ঢাকার তারিখ), rtMs (আজ কত ms), rtOk (আজ ৪ ঘণ্টা পূর্ণ?), rtAt (শেষ আপডেট), lvDays (০–৪) ═══ */
+    H.roomTime = async (data, uid) => {
+        let ms = Math.floor(Number(data.ms) || 0); if (ms <= 0) return { ok: true, skipped: true };
+        return db().runTransaction(async t => {
+            const uS = await t.get(userRef(uid)); if (!uS.exists) fail('NOT_FOUND');
+            const u = uS.data(); assertActive(u);
+            const now = Date.now(), today = dayKey(now);
+            ms = Math.min(ms, RT_CALL_MAX, u.rtAt && now - u.rtAt < 86400000 ? now - u.rtAt + 30000 : RT_CALL_MAX);   /* সত্যিকারের সময়ের বেশি মানা হয় না */
+            let rtMs = u.rtDay === today ? (u.rtMs || 0) : 0, rtOk = u.rtDay === today ? !!u.rtOk : false, lvDays = u.lvDays || 0, level = u.level || 1;
+            if (!rtOk){
+                rtMs += ms;
+                if (rtMs >= RT_NEED_MS){ rtMs = RT_NEED_MS; rtOk = true; lvDays++; if (lvDays >= RT_DAYS_PER_LV){ lvDays = 0; if (level < LV_MAX){ level++; } } }
+            }
+            const upd = { rtDay: today, rtMs, rtOk, rtAt: now, lvDays };
+            if (level !== (u.level || 1)){ upd.level = level; upd.lvProg = 0; }
+            t.update(uS.ref, upd);
+            return { ok: true, rtMs, rtOk, lvDays, level };
+        });
+    };
+    /* ═══ SVIP চালু: মিটার পূর্ণ হলেই চালু হয়; ৯০ দিন মেয়াদ, এই সময়ে দাগ পূর্ণ থাকে। ডেটা: users/<uid>.svip = {level, since, until} ═══ */
+    H.svipActivate = async (data, uid) => {
+        const n = Math.floor(Number(data.level) || 1), need = C.SVIP.NEED[n];
+        if (!need) fail('INVALID');
+        return db().runTransaction(async t => {
+            const uS = await t.get(userRef(uid)); if (!uS.exists) fail('NOT_FOUND');
+            const u = uS.data(); assertActive(u);
+            const now = Date.now(), cur = u.svip;
+            if (cur && cur.level >= n && cur.until > now) fail('ALREADY_ACTIVE');
+            if ((u.svipPts || 0) < need) fail('NOT_ENOUGH_POINTS');
+            const svip = { level: n, since: now, until: now + C.SVIP.DAYS * 86400000 };
+            t.update(uS.ref, { svip, svipPts: FV.increment(-need) });   /* ৫ লাখ খরচ হয়; বাড়তি থাকলে পরের লেভেলের জন্য জমা */
+            return { ok: true, svip };
         });
     };
     /* সেলারকে টাকা সেল করা (টাকা কাটে, রেকর্ড থাকে; সেলার পায় এই টাকার নগদ লেনদেন বাইরে হয়) */
@@ -942,7 +998,7 @@ console.log('[MOI] economy.js loaded (client mode)');
             const v = hostNorm(sS.exists && sS.data().v);
             if (v.money < money) fail('INSUFFICIENT_MONEY');
             if (v.money - heldMoney(v) < money) fail('HOLD');
-            v.money -= money; hostRec(v, { type: 'sell', money, to: se.name || sid, toId: se.moiId || sid });
+            v.money -= money; hostRec(v, { type: 'sell', money, to: se.name || sid, toId: se.moiId || sid, toUid: sellerUid });   /* ছবি রেকর্ডে নয়, toUid দিয়ে ইউজারের প্রোফাইল থেকে আসে */
             t.set(stRef(uid, 'host'), { v });
             t.update(seS.ref, { money: FV.increment(money) });
             const me = uS.data();
@@ -1817,6 +1873,29 @@ console.log('[MOI] economy.js loaded (client mode)');
         first.then(drain, drain);
         return first;
     }
+    /* ═══ সিস্টেম অ্যাসিস্ট্যান্ট মেসেজ (Chat › সিস্টেম অ্যাসিস্ট্যান্ট) ═══
+       ডায়মন্ড রিওয়ার্ড পেলে (ডেইলি লগইন/চেক-ইন, মিশন, ব্যাগ ডেইলি) এখানে একটা মেসেজ জমে।
+       নতুন ধরনের রিওয়ার্ড (যেমন ডেইলি সময় দেওয়ার ডায়মন্ড) হলে শুধু ডাকুন: MOISysMsg.add({ why: 'ডেইলি টাইম', amt: 50 })
+       ডেটা: moi_inbox_sys_<uid> (এই ফোনে)। পেজ: chat/inbox.js */
+    function sysAdd(uid, m){
+        try {
+            const k = 'moi_inbox_sys_' + uid;
+            const L = (window.MOISync ? MOISync.get(k, []) : JSON.parse(localStorage.getItem(k) || '[]')) || [];
+            L.push(Object.assign({ id: 'r' + Date.now() + Math.floor(Math.random() * 1000), title: 'টাস্ক রিওয়ার্ড পেয়েছেন', ts: Date.now(), seen: false }, m));
+            const out = L.slice(-200);
+            if (window.MOISync) MOISync.set(k, out); else localStorage.setItem(k, JSON.stringify(out));
+        } catch(e){}
+    }
+    const MISSION_WHY = { login: 'ডেইলি লগইন', name: 'প্রোফাইলে বায়ো লেখা', details: 'প্রোফাইলের তথ্য দেওয়া', friend: 'বন্ধু যোগ করা', follow: 'ফলো করা', rich: 'ডায়মন্ড মিশন' };
+    const REWARD_MSG = {
+        claimCheckin: r => ({ why: 'ডেইলি লগইন', amt: r.reward }),
+        claimMission: (r, d) => ({ why: MISSION_WHY[d.id] || 'মিশন সম্পন্ন', amt: r.dia }),
+        claimBagDaily: r => ({ why: 'ডেইলি ব্যাগ রিওয়ার্ড', amt: r.dia })
+    };
+    function sysReward(name, out, data){
+        try { const f = REWARD_MSG[name]; if (!f || !out) return; const m = f(out, data); if (m && m.amt > 0) sysAdd(uidNow(), m); } catch(e){}
+    }
+    window.MOISysMsg = { add(m){ try { sysAdd(uidNow(), m); } catch(e){} } };
     const MOIEco = {
         async call(name, data){
             if (BETS[name] && data && !data.n) return coalesce(this, name, data);
@@ -1825,7 +1904,7 @@ console.log('[MOI] economy.js loaded (client mode)');
         async _run(name, data){
             if (!FB || !FB.db) throw friendly({ message: 'Firebase চালু নেই' });
             const fn = H[name]; if (!fn) throw friendly({ message: 'INVALID' });
-            try { return await fn(data || {}, uidNow()); }
+            try { const out = await fn(data || {}, uidNow()); sysReward(name, out, data || {}); return out; }
             catch(e){ console.warn('[eco]', name, e); throw friendly(e); }
         },
         async try(name, data, failToast){

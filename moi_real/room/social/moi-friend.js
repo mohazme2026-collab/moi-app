@@ -148,7 +148,7 @@
             var now = Date.now();
             var pack = function(id, fbName, fbPhoto){
                 var u = getUser(id) || {};
-                return { uid: id, name: u.name || fbName || 'User', photo: u.photo || u.avatar || fbPhoto || '', gender: u.gender || '', birthday: u.birthday || '', level: u.level || 1, ts: now };
+                return { uid: id, moiId: u.moiId || '', name: u.name || fbName || 'User', photo: u.photo || u.avatar || fbPhoto || '', gender: u.gender || '', birthday: u.birthday || '', level: u.level || 1, ts: now };
             };
             var l = (state.listeners || []).find(function(x){ return x.uid === uid; }) || {};
             var add = function(key, row){
@@ -157,7 +157,8 @@
                 arr.unshift(row);
                 ls_set(key, arr.slice(0, 100));
             };
-            add('moi_visitors_' + uid, pack(myProfile.uid, myProfile.name, myProfile.avatar));
+            /* Visitors = অন্যের ফোনে পৌঁছাতে হলে Firestore লাগে: visits/<যার প্রোফাইল>/by/<আমি> */
+            try { var FBD = window.MOIFB && window.MOIFB.db; if (FBD) FBD.collection('visits/' + uid + '/by').doc(myProfile.uid).set(pack(myProfile.uid, myProfile.name, myProfile.avatar)).catch(function(){}); } catch(e){}
             add('moi_viewed_' + myProfile.uid, pack(uid, l.name, l.avatar));
         } catch(e){ console.warn('[visit]', e); }
     }

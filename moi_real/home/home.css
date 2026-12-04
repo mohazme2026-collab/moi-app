@@ -183,11 +183,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* ═══ Daylight (সাদা) থিম — নতুন ইউজারের ডিফল্ট; Me পেজ থেকে অন্য থিমে যাওয়া যায় ═══ */
 :root[data-theme="light"]{--h-bg:#f3f4f9;--h-bg2:#ffffff;--h-surface:#ffffff;--h-surface2:#eceef6;--h-ink:#14172a;--h-muted:#6b7088;
-  --h-line:rgba(20,23,42,.09);--h-chip:rgba(20,23,42,.05);--h-gold1:#f6c453;--h-gold2:#d4901a;--h-goldtext:#a56a0a;--h-on-gold:#2a1c00;
+  --h-line:rgba(20,23,42,.16);--h-chip:rgba(20,23,42,.08);--h-gold1:#f6c453;--h-gold2:#d4901a;--h-goldtext:#a56a0a;--h-on-gold:#2a1c00;
   --h-teal:#0b9c8c;--h-pink:#e6396f;--h-glow:rgba(212,144,26,.22);--h-outer:#e3e5ee;--h-shade:rgba(20,23,42,.25)}
-:root[data-theme="pink"]{--h-bg:#ffe3ee;--h-bg2:#fff1f6;--h-surface:#fff8fb;--h-surface2:#ffd9e8;--h-ink:#3a1226;--h-muted:#9a6b80;
-  --h-line:rgba(58,18,38,.10);--h-chip:rgba(58,18,38,.06);--h-gold1:#f6c453;--h-gold2:#d4901a;--h-goldtext:#a56a0a;--h-on-gold:#2a1c00;
-  --h-teal:#0b9c8c;--h-pink:#e6396f;--h-glow:rgba(212,144,26,.22);--h-outer:#f6cfde;--h-shade:rgba(58,18,38,.25)}
 .ib .mx-dot{border-color:var(--h-bg)}
 
 /* ═══ আসল অ্যাপের জন্য বাড়তি ═══ */
@@ -445,7 +442,7 @@ body.chat-conv #chatOverlay{padding-bottom:env(safe-area-inset-bottom,0px)}
 /* ═══ লেভেল ফ্রেম (২০–৭০) — ফ্রেম রুমের চারপাশে, রুম ভেতরে ═══ */
 .hot.frm{position:relative;height:205px;margin:16px 0 12px;padding:var(--pt) var(--pl) var(--pb);overflow:visible;background:none;border:0;box-shadow:none;
  grid-template-columns:60px minmax(0,1fr);gap:9px;align-items:center;text-align:left}
-.hot.frm::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(160deg,#fffaf0,#fff);-webkit-mask:var(--mk) center/100% 100% no-repeat;mask:var(--mk) center/100% 100% no-repeat}
+.hot.frm::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(160deg,var(--h-surface),var(--h-bg2));-webkit-mask:var(--mk) center/100% 100% no-repeat;mask:var(--mk) center/100% 100% no-repeat}
 .hot.frm::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--fr) center/100% 100% no-repeat;filter:drop-shadow(0 0 7px var(--gl));animation:frGlow 2.8s ease-in-out infinite}
 @keyframes frGlow{50%{filter:drop-shadow(0 0 13px var(--gl)) brightness(1.1)}}
 .hot.frm .cov{position:relative;z-index:2;width:60px;height:60px;border-radius:16px}

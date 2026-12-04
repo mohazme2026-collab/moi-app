@@ -8,7 +8,7 @@ const R = (new URLSearchParams(location.search).get('r')) || 'seller';
 const NEED = { seller: 'distributor', official: 'superadmin', owner: 'developer' };
 const LABEL = { seller: 'সেলার', official: 'অফিশিয়াল', owner: 'MOI ওনার' };
 const FB = () => window.MOIFB;
-const GLOBAL_K = /^moi_staff_(sellers|notices|reg|rate|app)$/;
+const GLOBAL_K = /^moi_staff_(sellers|notices|recharges|reg|rate|app)$/;
 const ls = { g: (k, d) => { try { if (GLOBAL_K.test(k) && window.MOISync){ const v = MOISync.get(k, undefined); return v === undefined || v === null ? d : v; } const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }, s: (k, v) => { try { if (GLOBAL_K.test(k) && window.MOISync){ MOISync.set(k, v); return; } localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 const GEM = '../../shared/staff/gem.png', BD = r => '../../shared/staff/badge_' + r + '.webp';
 let me = null, stack = [], tt;
@@ -86,9 +86,10 @@ const SELLER = {
                 const r = await call('distributorTransfer', { target: target.uid, amount: a, method: 'seller_panel' });
                 hb.classList.remove('spin'); busy = false;
                 if (!r){ $('ht').textContent = 'চেপে ধরুন · ৫ সেকেন্ড'; return; }
-                const pk = 'moi_svip_points_' + target.uid; ls.s(pk, (Number(ls.g(pk, 0)) || 0) + a);
+                /* SVIP মিটার সার্ভার লেনদেনেই বাড়ে (distributorTransfer) */
                 const ik = 'moi_inbox_sys_' + target.uid, L = ls.g(ik, []);
                 L.unshift({ id: 'rc' + Date.now(), title: 'রিচার্জ সফল', body: me.name + ' থেকে ' + n0(a) + ' ডায়মন্ড রিচার্জ পেয়েছেন', img: '../shared/staff/badge_seller.webp', from: me.name, amt: a, ts: Date.now(), seen: false }); ls.s(ik, L.slice(0, 60));
+                try { const RK = 'moi_staff_recharges', RL = ls.g(RK, []) || [], rp = String(target.photo || ''); RL.unshift({ id: 'rch' + Date.now(), uid: target.uid, name: target.name || 'User', photo: rp.indexOf('data:') === 0 ? '' : rp, amt: a, ts: Date.now() }); ls.s(RK, RL.slice(0, 30)); } catch(e){}   /* সবার সিস্টেম নোটিফিকেশনে "কে কত রিচার্জ নিল" */
                                 await audit('recharge', a + ' → ' + target.moiId);
                 await refreshMe();
                 el.innerHTML = '<div class="okbox"><div class="tick">✓</div><h2>রিচার্জ সফল</h2><p>' + esc(target.name) + ' কে ' + n0(a) + ' 💎 পাঠানো হয়েছে</p></div>';
@@ -426,10 +427,19 @@ const OFFICIAL = {
         };
     },
     notice(el){
-        el.innerHTML = inf('এখানে লিখলে সবার ইনবক্সের "সিস্টেম নোটিফিকেশন" পেজে খবরটা দেখা যাবে। নতুন ফিচার, ইভেন্ট বা সতর্কতা জানাতে ব্যবহার করুন।') +
-            '<label>শিরোনাম</label><input id="nt">' + hint('ছোট ও পরিষ্কার শিরোনাম।') + '<label>বার্তা</label><textarea id="nb" rows="4"></textarea>' + hint('বিস্তারিত লিখুন।') + '<button class="btn w" id="ns">📢 পোস্ট করুন</button>';
-        $('ns').onclick = () => { const t = $('nt').value.trim(), b = $('nb').value.trim(); if (!t) return toast('শিরোনাম দিন'); const L = ls.g('moi_staff_notices', []); L.unshift({ id: 'sn' + Date.now(), title: t, body: b, ts: Date.now() }); ls.s('moi_staff_notices', L.slice(0, 50)); audit('notice', t); try { var _P = (window.top && window.top.MOIPush) || window.MOIPush; if (_P) _P.broadcast(t, b); } catch(e){} toast('✅ পোস্ট হয়েছে'); $('nt').value = $('nb').value = ''; };
+        let img = '';
+        el.innerHTML = inf('এখানে লিখলে সবার ইনবক্সের "সিস্টেম নোটিফিকেশন" পেজে খবরটা দেখা যাবে। নতুন ফিচার, ইভেন্ট বা সতর্কতা জানাতে ব্যবহার করুন। চাইলে একটা ছবি (ব্যানার) দিতে পারেন।') +
+            '<label>ছবি / ব্যানার (ঐচ্ছিক)</label><div class="imgbox" id="nib"><div class="plus">＋<small>ছবি বসান</small></div></div><input type="file" id="nif" accept="image/*" hidden>' +
+            '<label>শিরোনাম</label><input id="nt">' + hint('ছোট ও পরিষ্কার শিরোনাম। ইমোজি দিতে পারেন।') + '<label>বার্তা</label><textarea id="nb" rows="7"></textarea>' + hint('বিস্তারিত লিখুন। লাইন ভেঙে লিখলে যেমন লিখবেন তেমনই দেখাবে।') + '<button class="btn w" id="ns">📢 পোস্ট করুন</button>';
+        $('nib').onclick = () => $('nif').click();
+        $('nif').onchange = () => { const f = $('nif').files[0]; if (!f) return; const im = new Image(), u = URL.createObjectURL(f);
+            im.onload = () => { const W = 800, k = Math.min(1, W / im.width), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                img = c.toDataURL('image/jpeg', 0.62); URL.revokeObjectURL(u); $('nib').innerHTML = '<img src="' + img + '" alt="">'; };
+            im.src = u; };
+        $('ns').onclick = () => { const t = $('nt').value.trim(), b = $('nb').value.trim(); if (!t) return toast('শিরোনাম দিন'); const L = ls.g('moi_staff_notices', []); L.forEach(x => { if (x.img) x.keep = (x.keep || 0) + 1; }); const n = { id: 'sn' + Date.now(), title: t, body: b, ts: Date.now() }; if (img) n.img = img; L.unshift(n); let c = 0; L.forEach(x => { if (x.img && ++c > 5) delete x.img; });   /* ডকুমেন্টের সীমা: শুধু নতুন ৫টায় ছবি থাকে */
+            ls.s('moi_staff_notices', L.slice(0, 50)); audit('notice', t); try { var _P = (window.top && window.top.MOIPush) || window.MOIPush; if (_P) _P.broadcast(t, b.slice(0, 120)); } catch(e){} toast('✅ পোস্ট হয়েছে'); $('nt').value = $('nb').value = ''; img = ''; $('nib').innerHTML = '<div class="plus">＋<small>ছবি বসান</small></div>'; };
     },
+
     uinfo(el){
         el.innerHTML = inf('ইউজারের ID দিয়ে তার সব তথ্য দেখুন: নাম, ডায়মন্ড, লেভেল, রোল, ব্যাজ। এখান থেকে VIP দিতে বা সরাতেও পারবেন।') + '<div id="sb"></div><div id="ux"></div>';
         searchBox($('sb'), r => {

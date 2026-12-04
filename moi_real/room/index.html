@@ -48,7 +48,7 @@
             <div class="room-logo-circle" id="room-logo-preview"><span class="cassette-text">HOUR<br>FM</span></div>
             <div class="room-text">
                 <div class="room-title-row">
-                    <div class="room-title-top"><span id="room-name-display">Loading…</span><i class="fa-solid fa-music"></i></div>
+                    <div class="room-title-top"><span id="room-name-display" data-tr>Loading…</span><i class="fa-solid fa-music"></i></div>
                     <div class="join-btn" id="joinRoomBtn" onclick="event.stopPropagation();toggleJoinRoom()">
                         <i class="fa-solid fa-plus"></i><span id="joinBtnText">Join</span>
                     </div>
@@ -128,7 +128,7 @@
     </div>
 
     <div class="message-feed" id="messageFeed">
-        <div class="topic-row"><div class="topic-text" id="topicText">🎧FM 📻➡️SP ✨🎤Room 🎵</div><i class="fa-solid fa-pen topic-edit" onclick="editTopic()"></i><i class="fa-solid fa-broom topic-edit" id="chatClearBtn" onclick="chatClearHistory()" title="Clear history" style="display:none"></i></div>
+        <div class="topic-row"><div class="topic-text" id="topicText" data-tr>🎧FM 📻➡️SP ✨🎤Room 🎵</div><i class="fa-solid fa-pen topic-edit" onclick="editTopic()"></i><i class="fa-solid fa-broom topic-edit" id="chatClearBtn" onclick="chatClearHistory()" title="Clear history" style="display:none"></i></div>
         <div class="messages-list" id="messagesList"></div>
     </div>
 
@@ -313,7 +313,7 @@
         <div class="modal-header"><h3>Room Info</h3><i class="fa-solid fa-xmark close-btn" onclick="closeModal('memberModal')"></i></div>
         <div class="room-modal-top">
             <div class="room-logo-modal" id="room-logo-modal-container" onclick="openEditRoom()"><span class="cassette-text">HOUR<br>FM</span></div>
-            <div class="room-title-modal" id="room-name-modal-display">Loading…</div>
+            <div class="room-title-modal" id="room-name-modal-display" data-tr>Loading…</div>
             <div class="room-id-modal" id="room-id-modal">ID:---</div>
             <div class="owner-info-modal" id="owner-info-modal"></div>
         </div>
@@ -564,6 +564,7 @@
 <script src="../shared/broadcast/broadcast-core.js"></script>
 <script src="../shared/broadcast/broadcast-ui.js"></script>
 <script src="../shared/level/level-badge.js"></script>
+<script src="../shared/core/roomtime.js"></script>
 <script src="../shared/svip/crown.js"></script>
 <script src="../shared/store/store-data.js"></script>
 <script src="../shared/svip/perks.js"></script>
@@ -603,5 +604,7 @@
 <script src="social/moi-dm.js"></script>
 <script src="../vendor/livekit-client.umd.js"></script>
 <script src="voice/voice.js"></script>
+<script src="../shared/i18n/en-ui.js"></script>
+<script src="../shared/i18n/auto.js"></script>
 </body>
 </html>

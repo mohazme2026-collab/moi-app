@@ -57,3 +57,19 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 @media (max-height:700px){.vip-top{height:52px}.vip-title{font-size:26px}.vip-panel{margin-top:30px}}
 .vg.wide{grid-column:1/-1}
 .vg.wide .vg-art{width:62%}
+
+.vip-page.owned .vip-panel{filter:brightness(.42) saturate(.7);transition:filter .3s}
+.vip-page.owned .vip-panel{position:relative}
+.vip-page.owned .vip-panel::after{content:"✓  You have VIP1";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 22px;border-radius:30px;font-weight:800;font-size:17px;color:#f6dc9a;background:rgba(30,8,8,.92);border:1.5px solid #c9973f;white-space:nowrap;filter:brightness(2.4)}
+.vip-page.owned .vip-buy{filter:grayscale(.7) brightness(.7);opacity:.85}
+.vip-pop{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:26px;background:rgba(0,0,0,.66);opacity:0;transition:opacity .2s}
+.vip-pop.in{opacity:1}
+.vp-box{width:100%;max-width:330px;text-align:center;padding:24px 20px 18px;border-radius:22px;background:linear-gradient(180deg,#3a0d0d,#1a0505);border:1.5px solid #c9973f;box-shadow:0 0 26px rgba(255,120,40,.3),0 14px 40px rgba(0,0,0,.6);transform:scale(.92);transition:transform .2s}
+.vip-pop.in .vp-box{transform:none}
+.vp-t{display:block;font-size:19px;font-weight:800;color:#f6dc9a;margin-bottom:8px}
+.vp-box p{margin:0 0 6px;font-size:14.5px;line-height:1.55;color:#f1dcdc}.vp-g{font-weight:800;color:#ffd75e}.vp-box p b{color:#ffd75e}
+.vp-ok{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;color:#3a1500;background:linear-gradient(180deg,#ffe58a,#e9a21e)}
+.vp-r{display:flex;gap:10px;margin-top:14px}.vp-r button{flex:1;height:44px;border-radius:12px;font-weight:800;font-size:15px;border:1.5px solid #c9973f;color:#f6dc9a;background:#2a0808;font-family:inherit}
+.vp-r .vp-yes{color:#3a1500;background:linear-gradient(180deg,#fff0a8,#ffc83a 60%,#f0a21a)}
+.vip-price .vip-cost,#vipCost{font-size:26px}
+.vip-page.owned .vip-buy{font-size:20px;letter-spacing:0}

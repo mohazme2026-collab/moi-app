@@ -1,5 +1,5 @@
 /* me/visitor/visitor.js — Visitors / Viewed পেজ
-   ▸ Visitors = যারা আমার প্রোফাইলে টাচ করেছে  (ls_get('moi_visitors_<আমার uid>'))
+   ▸ Visitors = যারা আমার প্রোফাইলে টাচ করেছে  (Firestore visits/<আমার uid>/by/*)
    ▸ Viewed   = আমি যাদের প্রোফাইলে টাচ করেছি    (ls_get('moi_viewed_<আমার uid>'))
    প্রতিটা সারি: { uid, name, photo, gender, birthday, level, ts }  — লেখার কাজ room/moi-friend.js করে */
 (function(){
@@ -35,14 +35,19 @@
         return '<div class="vs-row"><img class="vs-av" src="' + esc(x.photo || ph(x.name)) + '" alt="" onerror="this.onerror=null;this.src=\'' + ph(x.name) + '\'">' +
                '<div class="vs-info"><div class="vs-name">' + esc(x.name || 'User') + '</div>' +
                '<div class="vs-meta">' + chip + '<span class="vs-lv" style="--bc:' + tint(lv) + '"><i></i><b>' + lv + '</b></span></div>' +
-               '<div class="vs-date">' + dateStr(x.ts) + '</div></div></div>';
+               (x.moiId ? '<div class="vs-date">ID: ' + esc(x.moiId) + '</div>' : '') + '<div class="vs-date">' + dateStr(x.ts) + '</div></div></div>';
     }
     function render(){
         const uid = myUid(); let list = [];
-        if (uid) { try { list = ls_get((tab === 'visitors' ? 'moi_visitors_' : 'moi_viewed_') + uid, []) || []; } catch(e){ list = []; } }
+        if (uid) {
+            if (tab === 'visitors') list = remote;
+            else { try { list = ls_get('moi_viewed_' + uid, []) || []; } catch(e){ list = []; } }
+        }
         list = list.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        $('vsList').innerHTML = list.map(rowHTML).join('');
-        $('vsEmpty').classList.toggle('show', !list.length);
+        /* ডাটাবেস থেকে প্রথমবার আসার আগে ঘুরন্ত চাকা (খালি পেজ দেখায় না) */
+        const wait = tab === 'visitors' && !loaded && !list.length && !!subUid;
+        $('vsList').innerHTML = wait && window.MOILoad ? MOILoad.html() : list.map(rowHTML).join('');
+        $('vsEmpty').classList.toggle('show', !list.length && !wait);
     }
 
     document.querySelectorAll('.vs-tab').forEach(t => t.addEventListener('click', () => {
@@ -51,11 +56,23 @@
         render();
     }));
 
+    let remote = [], subUid = '', loaded = false;
+    function subscribe(){
+        const uid = myUid(); if (!uid || subUid === uid) return;
+        const db = window.MOIFB && window.MOIFB.db; if (!db) return;
+        subUid = uid;
+        db.collection('visits/' + uid + '/by').onSnapshot(snap => {
+            loaded = true; remote = []; snap.forEach(d => { const x = d.data(); if (x && x.uid) remote.push(x); });
+            render();
+        }, e => { loaded = true; console.warn('[Visitor]', e); render(); });
+        setTimeout(() => { if (!loaded) { loaded = true; render(); } }, 6000);
+    }
     function init(){
-        render();
+        subscribe(); render();
         window.addEventListener('moi:sync', e => { const k = (e.detail && e.detail.key) || ''; if (/^moi_(visitors|viewed)_/.test(k)) render(); });
         window.addEventListener('storage', e => { if (e.key && /^moi_(visitors|viewed)_/.test(e.key)) render(); });
         document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
     }
+    window.addEventListener('moi:auth', subscribe);
     (window.MOIReady || Promise.resolve()).then(() => { try { init(); } catch(e){ console.error('[Visitor]', e); } });
 })();

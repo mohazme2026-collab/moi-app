@@ -26,7 +26,11 @@
         st_owner: { img: 'staff/ring_owner.webp', staff: 1, scale: 1.58, dx: 0, dy: 0.5, txt: 'MOI OWNER', ty: 81, tw: 40 },
         gold1: { vid: '../../store/rings/ring_gold.mp4', scale: 2.15, dx: 0.7, dy: -4.0 }
     };
-    const CSS = `.cv{position:absolute;left:50%;top:50%;pointer-events:none;z-index:7;transform:translate(-50%,-50%)}
+    const CSS = `.cr-st{position:relative;margin:0 auto}
+.cr-st .cr-av{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#2b4a48}
+.cr-st .cr-av img{width:100%;height:100%;object-fit:cover;display:block}
+.cr-st .cr-rg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cv{position:absolute;left:50%;top:50%;pointer-events:none;z-index:7;transform:translate(-50%,-50%)}
 .cv img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;visibility:hidden}
 .cv.on img{visibility:visible}
 .cv canvas{display:block;width:100%;height:100%;pointer-events:none;visibility:hidden}
@@ -106,6 +110,19 @@
         return null;
     }
     function attachUser(host, u){ const id = crownOf(u); if (id) return attach(host, id); detach(host); return null; }
-    window.MOICrown = { attach, attachUser, detach, crownOf, CROWNS };
+    /* ═══ স্থির ছবির রিংয়ে প্রোফাইল ছবি ঠিক বসানো (ব্যাগ/স্টোর/যেকোনো প্রিভিউ) ═══
+       ঘুরন্ত রিংয়ের একই সংখ্যা (scale, dx, dy, ar) থেকে হিসাব: রিংয়ের ফাঁকের মাপ ও কেন্দ্র রিং অনুযায়ী আলাদা, তাই ছবির মাপ/জায়গাও রিং অনুযায়ী বদলায়।
+       ছবির ব্যাস = রিংয়ের প্রস্থ ÷ scale; কেন্দ্র x = ৫০% − dx, y = ৫০% − dy ÷ ar */
+    function fit(id){
+        const c = CROWNS[id]; if (!c || !c.scale) return null;
+        const ar = c.ar || 1;
+        return { w: 100 / c.scale, l: 50 - (c.dx || 0), t: 100 * (0.5 - (c.dy || 0) / (100 * ar)), ar };
+    }
+    function staticHtml(id, ringSrc, photo, cls){
+        const f = fit(id); css();
+        if (!f) return '<div class="cr-st ' + (cls || '') + '"><span class="cr-av" style="left:50%;top:52%;width:49%"><img alt="" src="' + photo + '"></span><img class="cr-rg" alt="" src="' + ringSrc + '"></div>';
+        return '<div class="cr-st ' + (cls || '') + '" style="aspect-ratio:1/' + f.ar + ';width:' + (100 / Math.max(1, f.ar)).toFixed(2) + '%"><span class="cr-av" style="left:' + f.l.toFixed(2) + '%;top:' + f.t.toFixed(2) + '%;width:' + f.w.toFixed(2) + '%"><img alt="" src="' + photo + '"></span><img class="cr-rg" alt="" src="' + ringSrc + '"></div>';
+    }
+    window.MOICrown = { attach, attachUser, detach, crownOf, CROWNS, fit, staticHtml };
     css();
 })();

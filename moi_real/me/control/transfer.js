@@ -7,7 +7,7 @@
     /* ─── আসল তালিকা পরে এখানে বসবে ───
        DEMO = true থাকলে নিচের নমুনা সারি দেখায় (ডিজাইন দেখার জন্য)। আসল তালিকা বসালে DEMO = false করুন। */
     const DEMO = false;
-    let BALANCE = 0;
+    let BALANCE = 0, MIN = 200;
     let SELLERS = DEMO ? [
         { name: 'Seller One',   id: '1001', country: 'BD', wa: '+880 1XXXXXXXXX' },
         { name: 'Seller Two',   id: '1002', country: 'BD', wa: '+880 1XXXXXXXXX' },
@@ -22,23 +22,22 @@
 
     $('cBack').addEventListener('click', () => { if (document.referrer && history.length > 1) history.back(); else location.href = BACK; });
     const fmt = n => (Math.round(n * 100) / 100).toFixed(2);
-    async function loadBal(){ const r = await MOIEco.try('hostState', {}, false); if (r) BALANCE = (r.sellable !== undefined ? r.sellable : r.money); $('tBal').textContent = fmt(BALANCE); $('pBal').textContent = fmt(BALANCE); }
+    async function loadBal(){ const r = await MOIEco.try('hostState', {}, false); if (r){ BALANCE = (r.sellable !== undefined ? r.sellable : r.money); if (r.minSell) MIN = r.minSell; } $('tBal').textContent = fmt(BALANCE); $('pBal').textContent = fmt(BALANCE); }
     (window.MOIReady || Promise.resolve()).then(loadBal).catch(loadBal); loadBal();
 
     /* সেলার তালিকা */
     function renderSellers(list){
+        /* প্রতি সারি: ছবি, নাম ও ID — এক পাশে WhatsApp লোগো, অন্য পাশে Sell বাটন */
         $('sellerList').innerHTML = list.length ? list.map((s, i) =>
-            '<div class="t-seller"><div class="top"><img class="t-av" src="' + av(s) + '" alt=""><div class="t-info"><b><i data-ic="gem"></i>' + esc(s.name) + '</b><small>ID:' + esc(s.id) + '</small></div>' +
-            '<div class="t-flag">' + esc(s.country || '') + '<u></u></div></div>' +
-            '<div class="t-wa"><i data-ic="whatsapp"></i>' + esc(s.wa) + ' <button type="button" data-copy="' + esc(s.wa) + '" aria-label="Copy"><i data-ic="copy"></i></button></div>' +
-            '<div class="t-two"><button class="t-pill t-wab" type="button" data-wa="' + esc(s.wa) + '" data-link="' + esc(s.link || '') + '"><i data-ic="whatsapp"></i>WhatsApp</button>' +
-            '<button class="t-pill" type="button" data-s="' + i + '"><i data-ic="transfer"></i>Sell</button></div></div>'
-        ).join('') : '<div class="t-empty">List is empty</div>';
+            '<div class="t-seller row"><img class="t-av" src="' + av(s) + '" alt=""><div class="t-info"><b>' + esc(s.name) + '</b><small>ID:' + esc(s.id) + '</small></div>' +
+            '<button class="t-wal' + (s.wa || s.link ? '' : ' off') + '" type="button" aria-label="WhatsApp" data-wa="' + esc(s.wa) + '" data-link="' + esc(s.link || '') + '"><i data-ic="whatsapp"></i></button>' +
+            '<button class="t-pill" type="button" data-s="' + i + '">Sell</button></div>'
+        ).join('') : '<div class="t-empty">No sellers yet</div>';
         CTL.icons(document);
     }
     renderSellers(SELLERS); CTL.icons(document);
     function loadSellers(){
-        try { const L = (window.MOISync && MOISync.get('moi_staff_sellers', [])) || []; SELLERS = L.filter(s => s && s.status !== 'off' && (s.phone || s.link)).map(s => ({ name: s.name, id: s.id, photo: s.photo, country: 'BD', wa: s.phone || '', link: s.link })); renderSellers(SELLERS); } catch(e){}
+        try { const L = (window.MOISync && MOISync.get('moi_staff_sellers', [])) || []; SELLERS = L.filter(s => s && s.status !== 'off').map(s => ({ name: s.name, id: s.id, photo: s.photo, country: 'BD', wa: s.phone || '', link: s.link })); renderSellers(SELLERS); } catch(e){}
     }
     (window.MOIReady || Promise.resolve()).then(() => { loadSellers(); setTimeout(loadSellers, 1500); setTimeout(loadSellers, 4000); });
 
@@ -60,16 +59,33 @@
     function closePop(){ $('tMask').classList.remove('show'); }
     $('pCancel').addEventListener('click', closePop);
     $('tMask').addEventListener('click', e => { if (e.target === $('tMask')) closePop(); });
-    $('pOk').addEventListener('click', async () => {
+    /* ধাপ ২: পরিমাণ লিখে Confirm → নিশ্চিত করার পপআপ; সেখানে বোতাম চেপে ধরে রাখলে তবেই মানি কার্ড সেলারের কাছে যায় */
+    let AMT = 0, holdT = null;
+    $('pOk').addEventListener('click', () => {
         const v = Math.floor(parseFloat($('pAmt').value));
         if (!(v >= 1)) { toast('Enter an amount'); return; }
+        if (v < MIN) { toast('Minimum ' + MIN); return; }
         if (v > BALANCE) { toast('Not enough balance'); return; }
-        if (busy || !CUR) return; busy = true;
-        const r = await MOIEco.try('hostSell', { money: v, sellerId: CUR.id, sellerName: CUR.name });
-        busy = false;
-        if (!r) return;
-        closePop(); await loadBal(); toast('Sold ' + v + ' to ' + CUR.name);
+        if (!CUR) return;
+        AMT = v; closePop();
+        $('hAv').src = av(CUR); $('hTxt').innerHTML = 'আপনি কি <b>' + v + '</b> মানি কার্ড <b>' + esc(CUR.name) + '</b> (ID: ' + esc(CUR.id) + ') এর কাছে বিক্রি করবেন?';
+        $('hMask').classList.add('show');
     });
+    const hClose = () => { cancelHold(); $('hMask').classList.remove('show'); };
+    $('hCancel').addEventListener('click', hClose);
+    $('hMask').addEventListener('click', e => { if (e.target === $('hMask')) hClose(); });
+    function cancelHold(){ clearTimeout(holdT); holdT = null; $('hBtn').classList.remove('holding'); }
+    async function doSell(){
+        cancelHold(); if (busy || !CUR) return; busy = true;
+        const r = await MOIEco.try('hostSell', { money: AMT, sellerId: CUR.id, sellerName: CUR.name });
+        busy = false; hClose();
+        if (!r) return;
+        await loadBal(); toast('Sold ' + AMT + ' to ' + CUR.name);
+    }
+    const hb = $('hBtn');
+    hb.addEventListener('pointerdown', e => { e.preventDefault(); if (holdT || busy) return; hb.classList.add('holding'); holdT = setTimeout(doSell, 1200); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => hb.addEventListener(ev, cancelHold));
+    hb.addEventListener('contextmenu', e => e.preventDefault());
 
     /* বাটনের কাজ (ক্লিক ধরা) */
     document.addEventListener('click', e => {

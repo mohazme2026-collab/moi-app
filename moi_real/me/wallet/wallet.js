@@ -34,7 +34,21 @@
         return Number((u && u.diamonds) != null ? u.diamonds : p.diamonds) || 0;
     }
     function toast(m){ const t = $('.wl-toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 1800); }
-    const setBal = () => { if (!root) return; const t = balance().toLocaleString('en-US'), el = $('.wl-bal'); el.textContent = t; el.dataset.len = t.length > 9 ? 'xl' : t.length > 7 ? 'l' : ''; };
+    /* সংক্ষেপ: ১০,০০০ থেকে K, তারপর M, B, T (TikTok-এর মতো; নিচের দিকে কাটা, গোল নয়) */
+    function compact(n){
+        n = Math.floor(Number(n) || 0); const neg = n < 0; n = Math.abs(n);
+        if (n < 10000) return (neg ? '-' : '') + n.toLocaleString('en-US');
+        const U = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+        for (let i = 0; i < U.length; i++){
+            if (n >= U[i][0]){
+                let v = Math.floor(n / U[i][0] * 10) / 10;
+                if (v >= 1000 && i > 0){ v = Math.floor(n / U[i - 1][0] * 10) / 10; return (neg ? '-' : '') + String(v).replace(/\.0$/, '') + U[i - 1][1]; }
+                return (neg ? '-' : '') + String(v).replace(/\.0$/, '') + U[i][1];
+            }
+        }
+        return String(n);
+    }
+    const setBal = () => { if (!root) return; const full = balance(), t = compact(full), el = $('.wl-bal'); el.textContent = t; el.dataset.len = t.length > 8 ? 'xl' : t.length > 6 ? 'l' : ''; $('.wl-balbox').title = full.toLocaleString('en-US'); };
 
     function build(){
         root = document.createElement('div'); root.className = 'wl'; root.id = 'walletPage'; root.style.setProperty('--wl-art', 'url("' + ART + '")');
@@ -42,7 +56,7 @@
             '<div class="wl-sc"><div class="wl-stage">' +
             '<img class="wl-bg" src="' + ART + '" alt="" draggable="false">' +
             '<div class="wl-spot"></div><i class="wl-tgl"></i>' +
-            '<div class="wl-balbox"><b class="wl-bal">0</b></div><i class="wl-balglow"></i>' +
+            '<div class="wl-balbox" data-act="bal"><b class="wl-bal">0</b></div><i class="wl-balglow"></i>' +
             PAYS.map(p => '<button class="wl-row" data-act="pay" data-n="' + p[0] + '" style="top:' + (p[1] / 15.36).toFixed(2) + '%"><i class="wl-gl" style="animation-delay:' + p[2] + 's"></i></button>').join('') +
             '<button class="wl-sell2" data-act="seller" style="top:' + (1268 / 15.36).toFixed(2) + '%"><i class="wl-gl" style="animation-delay:2.4s"></i>' + SELLER_LOGO + '<span class="tx"><b>Official Seller</b><small>Buy diamonds from verified sellers</small></span>' + CHEV + '</button>' +
             SPARKS + '</div></div>' +
@@ -66,7 +80,8 @@
         if (a === 'back') close();
         else if (a === 'refresh'){ b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); setBal(); }
         else if (a === 'country') toast('More countries coming soon');
-        else if (a === 'pay') toast(b.dataset.n + ' — coming soon');
+        else if (a === 'bal') toast(balance().toLocaleString('en-US') + ' 💎');
+        else if (a === 'pay') openPayPop(b.dataset.n);
         else if (a === 'seller') openSellers();
         else if (a === 'sback'){ if (pushed > 1){ try { history.back(); return; } catch(x){} } closeSellers(); }
         else if (a === 'copy') copy(b.dataset.v);
@@ -87,11 +102,12 @@
     }
     function openSellers(){
         if (sellers) return;
+        loadReg();
         sellers = document.createElement('section'); sellers.className = 'wl-pg';
         sellers.innerHTML = '<header class="wl-top"><button class="wl-back" data-act="sback" aria-label="Back">' + BACK + '</button><div class="wl-title">Diamonds Service</div><span class="wl-sp"></span></header><div class="wl-sc">' +
             (SELLERS.length ? '' : '<div style="padding:40px 20px;text-align:center;opacity:.7">এখনো কোনো সেলার যোগ হয়নি</div>') + SELLERS.map((s, i) => '<div class="wl-sl"><div class="wl-sh"><img src="' + esc(avatar(s, i)) + '" onerror="this.onerror=null;this.src=\'' + PH(s.name) + '\'" alt=""><div class="in"><b>' + GEM + '<span>' + esc(s.name) + '</span></b><small>ID:' + esc(s.id) + '</small></div><span class="cc">' + esc(s.country || COUNTRY_CODE) + FLAG + '</span></div>' +
-                '<div class="wl-ph"><span>WhatsApp: ' + esc(s.phone) + '</span><button data-act="copy" data-v="' + esc(s.phone) + '" aria-label="Copy">' + COPY + '</button></div>' +
-                '<button class="wl-wa" data-act="wa" data-i="' + i + '">' + WA + 'WhatsApp</button></div>').join('') + '</div>';
+                (s.phone ? '<div class="wl-ph"><span>WhatsApp: ' + esc(s.phone) + '</span><button data-act="copy" data-v="' + esc(s.phone) + '" aria-label="Copy">' + COPY + '</button></div>' : '<div class="wl-ph"><span style="opacity:.7">যোগাযোগ নম্বর এখনো দেননি</span></div>') +
+                ((s.phone || s.link) ? '<button class="wl-wa" data-act="wa" data-i="' + i + '">' + WA + 'WhatsApp</button>' : '<button class="wl-wa off" disabled>' + WA + 'WhatsApp</button>') + '</div>').join('') + '</div>';
         root.appendChild(sellers);
         requestAnimationFrame(() => requestAnimationFrame(() => sellers && sellers.classList.add('in')));
         try { history.pushState({ moiWlS: 1 }, ''); pushed++; } catch(e){}
@@ -113,8 +129,19 @@
     function closeSheetUi(){ if (pushed > 1){ try { history.back(); return; } catch(e){} } closeSheet(); }
     function closeSheet(){ if (!sheet) return; const el = sheet; sheet = null; el.classList.remove('in'); setTimeout(() => el.remove(), 220); }
 
+    function openPayPop(name){
+        if (sheet) return;
+        sheet = document.createElement('div'); sheet.className = 'wl-sheet wl-mid';
+        sheet.innerHTML = '<div class="bx pp"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>' +
+            '<b class="t">এখন পাওয়া যাচ্ছে না</b><p><span class="nm">' + esc(name) + '</span> সহ এই পেমেন্টগুলো এখন চালু নেই। এগুলো পরে যোগ হবে।</p>' +
+            '<p class="h">এখন ডায়মন্ড কিনতে <b>Official Seller</b> ব্যবহার করুন।</p><button class="ok" data-act="sclose">ঠিক আছে</button></div>';
+        sheet.addEventListener('click', e => { if (e.target === sheet) closeSheetUi(); });
+        root.appendChild(sheet);
+        requestAnimationFrame(() => sheet && sheet.classList.add('in'));
+        try { history.pushState({ moiWlSheet: 1 }, ''); pushed++; } catch(e){}
+    }
     function loadReg(){
-        try { const L = (window.MOISync ? (MOISync.get('moi_staff_sellers', []) || []) : JSON.parse(localStorage.getItem('moi_staff_sellers') || '[]')).filter(x => x.status !== 'off' && (x.phone || x.link));
+        try { const L = (window.MOISync ? (MOISync.get('moi_staff_sellers', []) || []) : JSON.parse(localStorage.getItem('moi_staff_sellers') || '[]')).filter(x => x && x.status !== 'off');
               SELLERS.splice(0, SELLERS.length, ...L.map(x => ({ id: x.id, name: x.name, phone: x.phone, link: x.link, photo: x.photo, country: 'BD', reg: 1 }))); } catch(e){}
     }
     function open(){
@@ -125,7 +152,7 @@
         root.classList.add('show'); document.documentElement.classList.add('wl-lock');
         try { history.pushState({ moiWl: 1 }, ''); pushed = 1; } catch(e){ pushed = 0; }
     }
-    window.MOIWallet = { open, SELLERS };
+    window.MOIWallet = { open, SELLERS, compact };
 
     function init(){ document.addEventListener('click', e => { if (e.target.closest('.qk[data-k="wallet"]')) open(); }); }
     (window.MOIReady || Promise.resolve()).then(() => { try { init(); } catch(e){ console.error('[Wallet]', e); } });

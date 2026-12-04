@@ -15,8 +15,8 @@ console.log('[MOI] sync-routes.js loaded');
     const pick = (o, keys) => { const r = {}; keys.forEach(k => { if (o && o[k] !== undefined) r[k] = o[k]; }); return r; };
 
     /* ───────── ১) users ───────── */
-    const USER_WRITABLE = ['name','photo','photoWall','bio','country','gender','birthday','voice','lastSeen','lastActiveRoomId',
-        'fcmToken','profileComplete','prefs','theme'];
+    const USER_WRITABLE = ['name','photo','photoWall','photoWallN','bio','country','gender','birthday','voice','lastSeen','lastActiveRoomId',
+        'fcmToken','profileComplete','prefs','theme','svipHide','perkOff','equip'];
     const usersMap = {};
     const wanted = new Set();
     let wantTimer = null;
@@ -63,7 +63,7 @@ console.log('[MOI] sync-routes.js loaded');
     });
 
     /* ───────── স্টাফ রেজিস্ট্রি (সেলার/নোটিশ/রেট) — সবার জন্য একই, Firestore settings/staff_* ───────── */
-    const STAFF_KEY = /^moi_staff_(sellers|notices|reg|rate|app)$/;
+    const STAFF_KEY = /^moi_staff_(sellers|notices|recharges|reg|rate|app)$/;
     S.addRoute({
         match(k){ const m = STAFF_KEY.exec(k); return m ? { name: m[1] } : null; },
         sub(key, ctx, push){
@@ -189,8 +189,15 @@ console.log('[MOI] sync-routes.js loaded');
             match(k){ const m = re.exec(k); return m ? { id: m[1] } : null; },
             sub(key, ctx, push){
                 return db.collection(colPath(ctx.id)).orderBy('ts', 'desc').limit(limit).onSnapshot(snap => {
-                    const a = []; snap.forEach(d => a.push(Object.assign({ id: d.id }, norm(d.data()))));
-                    push(a.reverse());
+                    let a = []; snap.forEach(d => a.push(Object.assign({ id: d.id }, norm(d.data()))));
+                    a = a.reverse();
+                    /* "Clear Chat History" (শুধু আমার দিক): মোছার সময়ের আগের মেসেজ দেখাব না */
+                    if (re === CHAT_MSG && me()){
+                        let clr = 0; try { clr = Number(localStorage.getItem('moi_clr_' + me() + '_' + ctx.id)) || 0; } catch(e){}
+                        try { const other = ctx.id.split('__').find(x => x !== me()), cm = S.get('moi_chat_meta_' + me(), {}) || {}; clr = Math.max(clr, Number(cm[other] && cm[other].clearedAt) || 0); } catch(e){}
+                        if (clr) a = a.filter(m => (Number(m.ts) || Date.now()) > clr);
+                    }
+                    push(a);
                 }, warn('msgs'));
             },
             write(key, ctx, next, prev){
@@ -291,7 +298,7 @@ console.log('[MOI] sync-routes.js loaded');
 
     /* ───────── ৬) প্রাইভেট KV (ক্লায়েন্ট লিখতে পারে) ও সার্ভার-স্টেট (শুধু পড়া) ───────── */
     const KV_NAMES = ['prefs','stats','badges','welcomed','rooms_seen','followed_rooms','rating','support','visitors','bag','chatclr','achievements'];
-    const ST_NAMES = ['checkin','spin','frames','redeemed','invited','bag_daily'];
+    const ST_NAMES = ['checkin','spin','frames','redeemed','invited','bag_daily','store'];   /* store = কেনা জিনিস ও মেয়াদ (শুধু সার্ভার লেখে) */
     let kvStarted = false;
     function startKV(){
         if (kvStarted) return; kvStarted = true;
@@ -341,6 +348,17 @@ console.log('[MOI] sync-routes.js loaded');
             const nm = {}; (next || []).forEach(n => { nm[n.id] = n; });
             Object.keys(nm).forEach(k => { if (!same(nm[k], pm[k])){ const d = J(nm[k]); delete d.id; ref.child(k).set(d).catch(warn('notif set')); } });
             if (ctx.uid === me()) Object.keys(pm).forEach(k => { if (!(k in nm)) ref.child(k).remove().catch(warn('notif rm')); });
+        }
+    });
+
+    /* ───────── ৭ক) ফিড লাইক — কেউ আমার ব্যাকগ্রাউন্ড ছবিতে লাইক দিলে (Realtime DB, শুধু নিজের টা পড়া) ─────────
+       লেখা হয় shared/core/feedlike.js (MOIFeedLike) থেকে: moi-live/feedLikes/<মালিক uid>/<লাইকদাতা uid> */
+    S.addRoute({
+        match(k){ const m = /^moi_feedlikes_([A-Za-z0-9]+)$/.exec(k); return m && m[1] === me() ? { uid: m[1] } : null; },
+        sub(key, ctx, push){
+            const ref = rtdb.ref(LIVE + '/feedLikes/' + ctx.uid);
+            const cb = snap => { const v = snap.val() || {}; push(Object.keys(v).map(k => Object.assign({ uid: k }, v[k])).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100)); };
+            ref.on('value', cb, warn('feedlikes')); return () => ref.off('value', cb);
         }
     });
 

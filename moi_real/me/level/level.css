@@ -96,3 +96,4 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 /* পেছনের গ্রেডিয়েন্ট পুরো পেজে (উপরের বারসহ), যাতে একই রং */
 body{background:radial-gradient(90% 40% at 50% 0%,rgba(120,88,58,.55),transparent 70%),linear-gradient(180deg,#3b2d21 0%,#16100b 38%,#000 70%) fixed}
 .lv-page{background:none}
+

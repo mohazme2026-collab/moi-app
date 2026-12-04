@@ -1,13 +1,12 @@
 /* shared/theme.js — ব্যাকগ্রাউন্ড থিম (সব পেজে সবার আগে লোড হয়)
-   মাত্র ৩টা ব্যাকগ্রাউন্ড: White (ডিফল্ট) · Black · Pink
+   মাত্র ২টা থিম: White (ডিফল্ট) · Black — ব্যাকগ্রাউন্ড পুরো সাদা / পুরো কালো; বাটন সবসময় রঙিন (দেখা যায়)
    বাটন/অ্যাকসেন্ট রঙ (সোনালি-কোরাল) সব থিমে একই থাকে — শুধু ব্যাকগ্রাউন্ড বদলায়। */
 (function(){
     const THEMES = {
         light: { name:'White', desc:'সাদা ব্যাকগ্রাউন্ড (ডিফল্ট)', bg:'#f3f4f9', card:'#ffffff', ink:'#14172a', meta:'#f3f4f9' },
         black: { name:'Black', desc:'কালো ব্যাকগ্রাউন্ড',            bg:'#08080b', card:'#18181f', ink:'#f5f5f7', meta:'#08080b' },
-        pink:  { name:'Pink',  desc:'গোলাপি ব্যাকগ্রাউন্ড',           bg:'#ffe3ee', card:'#fff8fb', ink:'#3a1226', meta:'#ffe3ee' }
     };
-    const LEGACY = { golden:'black', lagoon:'black', orchid:'black', royal:'black' };   /* আগের থিমের নাম */
+    const LEGACY = { golden:'black', lagoon:'black', orchid:'black', royal:'black', pink:'light' };   /* আগের থিমের নাম */
     function current(){
         try {
             let t = localStorage.getItem('moi_theme');

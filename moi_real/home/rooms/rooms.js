@@ -157,8 +157,8 @@ function hotCardHTML(r, idx){
     <button class="hot${frm}" data-id="${esc(r.id)}">
       <div class="cov">${coverImg(r)}</div>
       <div class="hot-body">
-        <div class="l1"><div class="hn">${esc(r.name)}</div>${T ? '' : cntHTML}</div>
-        <div class="tp">${esc(topic)}</div>
+        <div class="l1"><div class="hn" data-tr>${esc(r.name)}</div>${T ? '' : cntHTML}</div>
+        <div class="tp" data-tr>${esc(topic)}</div>
         <div class="l3">
           <div class="stack">${users.map((uid, k) => avatarHTML(uid, uid === r.ownerUid && k === 0)).join('')}</div>
           <div class="chips">${r.pk ? '<span class="chip pk">PK</span>' : ''}<span class="chip cn" title="${esc(cname)}"><span class="fl">${flag}</span><span>${KIND_LABEL[kind]}</span></span></div>

@@ -73,7 +73,8 @@ document.querySelectorAll('.voice-btn').forEach(btn => btn.addEventListener('cli
 /* ═══ Google ═══ */
 $('googleBtn').addEventListener('click', async () => {
     const b = $('googleBtn'); busy(b, true, 'Connecting…');
-    try { afterLogin(await MOIAuth.google()); } catch(e){ alert(errText(e)); } finally { busy(b, false); }
+    let hint = ''; try { hint = localStorage.getItem('moi_switch_hint') || ''; } catch(e){}
+    try { const p = await MOIAuth.google({ hint }); try { localStorage.removeItem('moi_switch_hint'); } catch(e){} afterLogin(p); } catch(e){ alert(errText(e)); } finally { busy(b, false); }
 });
 
 /* ═══ Facebook ═══ */
@@ -164,4 +165,15 @@ $('saveProfileBtn').addEventListener('click', async () => {
         const u = await MOIReady;
         if (u){ const p = await MOIAuth.whenReady(); if (p) afterLogin(p); }
     } catch(e){ if (e && e.code === 'BANNED') alert(errText(e)); }
+})();
+
+
+/* অ্যাকাউন্ট বদলানোর সময়: কোন অ্যাকাউন্টে ঢুকতে চাইছি তা লগইন পেজে দেখানো */
+(function(){
+    let h = ''; try { h = localStorage.getItem('moi_switch_hint') || ''; } catch(e){}
+    const g = document.getElementById('googleBtn'); if (!h || !g) return;
+    const n = document.createElement('div');
+    n.style.cssText = 'margin:8px 4px 0;text-align:center;font-size:12.5px;opacity:.85';
+    n.textContent = 'এই অ্যাকাউন্টে ঢুকতে Google চাপুন: ' + h;
+    g.insertAdjacentElement('afterend', n);
 })();

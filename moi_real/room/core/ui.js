@@ -137,7 +137,7 @@ function recordGift(){ }
 /* স্টোর থেকে কেনা "Funny Face Pack" থাকলে Reactions-এর একদম শেষে Memes ক্যাটাগরি যোগ হয় */
 function emojiCats(){
     const c = EMOJI_CATEGORIES.slice();
-    try { if (window.MOIStore && myProfile && MOIStore.isOwned(myProfile.uid, 'emoji_memes')) c.push({ label: '😂 Memes', meme: true, items: MOIStore.MEMES }); } catch(e){}
+    try { if (window.MOIStore && myProfile && MOIStore.equipped(myProfile.uid, 'emoji')) c.push({ label: '😂 Memes', meme: true, items: MOIStore.MEMES }); } catch(e){}
     return c;
 }
 const isMeme = code => !!(window.MOIStore && MOIStore.MEMES.indexOf(code) >= 0);
@@ -425,6 +425,8 @@ window.openChatSheet = (uid, name) => {
 };
 
 /* ═══ Game sheet (iframe) ═══ */
+/* গেমের কী (g) বদলায়নি (ফোনের ইতিহাস ও আইকনের নাম একই থাকে); শুধু ফোল্ডার games/<নাম> */
+const GAME_DIR = { game:'diamond-orbit', game2:'spin-77', gedi:'gedi-food', rocket:'rocket-go', ludo:'ludo-spin', slot:'joker-win', jackpot:'jackpot-fruit', horse:'horse-racing' };
 window.openGameSheet = () => {
     closeSheet();
     /* নাম আর ছবি: shared/gameicons/<key>.webp */
@@ -466,7 +468,7 @@ window.openGameSheet = () => {
 function openGame(g) {
     const frame = $('gameFrame');
     const loading = $('gameLoading');
-    const gameUrl = '../' + g + '/index.html?room=' + encodeURIComponent(ROOM_ID);
+    const gameUrl = '../games/' + (GAME_DIR[g] || g) + '/index.html?room=' + encodeURIComponent(ROOM_ID);
     loading.classList.remove('hidden');
     frame.src = gameUrl;
     frame.onload = () => loading.classList.add('hidden');

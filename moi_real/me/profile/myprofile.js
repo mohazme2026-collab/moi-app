@@ -21,11 +21,13 @@
 
     function render(){
         const p = prof(); if (!p) return;
-        const avatar = p.photo || ph(p.name), wall = (Array.isArray(p.photoWall) ? p.photoWall : []).filter(Boolean);
+        const avatar = p.photo || ph(p.name), wall = (window.MOIWall ? MOIWall.cached(p.uid) : (Array.isArray(p.photoWall) ? p.photoWall : [])).filter(Boolean);
         $('pfAv').src = avatar; $('pfAv').onerror = function(){ this.onerror = null; this.src = ph(p.name); };
         const slides = wall.length ? wall : [avatar];
-        $('cvTrack').innerHTML = slides.map(s => '<div class="cv-slide" style="background-image:url(\'' + String(s).replace(/'/g, '%27') + '\')"></div>').join('');
-        $('cvDots').innerHTML = slides.length > 1 ? slides.map((_, i) => '<i class="' + (i ? '' : 'on') + '"></i>').join('') : '';
+        { const sig = slides.length + '|' + slides.map(s => String(s).length + String(s).slice(-24)).join(','); /* বদলালেই আঁকা — নইলে স্লাইড জায়গায় থাকে */
+          if (sig !== window.__wallSig){ window.__wallSig = sig;
+            $('cvTrack').innerHTML = slides.map(s => '<div class="cv-slide" style="background-image:url(\'' + String(s).replace(/'/g, '%27') + '\')"></div>').join('');
+            $('cvDots').innerHTML = slides.length > 1 ? slides.map((_, i) => '<i class="' + (i ? '' : 'on') + '"></i>').join('') : ''; } }
         $('pfName').textContent = p.name || 'User';
         /* লিঙ্গ + বয়স */
         const g = (p.gender || '').toLowerCase(), a = age(p.birthday);
@@ -42,9 +44,6 @@
         /* ফলো */
         $('nFollowing').textContent = cnt(S().get('moi_follow_' + p.uid + '_following', {}));
         $('nFollower').textContent = cnt(S().get('moi_follow_' + p.uid + '_followers', {}));
-        /* Today's visitors: Visitor পেজ যে তালিকা ('moi_visitors_<uid>') বানায়, তার থেকে আজকের জন */
-        { const vs = (window.ls_get ? ls_get('moi_visitors_' + p.uid, []) : S().get('moi_visitors_' + p.uid, [])) || [], t0 = new Date(); t0.setHours(0, 0, 0, 0);
-          $('visN').textContent = (Array.isArray(vs) ? vs : []).filter(v => v && Number(v.ts) >= t0.getTime()).length; }
         relations(p, avatar);
     }
 
@@ -85,6 +84,7 @@
 
     function init(){
         render(); supporters();
+        { const p0 = prof(); if (p0 && window.MOIWall) MOIWall.get(p0.uid, true).then(render); }
         [1200, 2600, 4500].forEach(t => setTimeout(() => { render(); supporters(); }, t));     /* ডেমো ডেটা বসার পরে আবার */
         $('cvTrack').addEventListener('scroll', () => {
             const t = $('cvTrack'), i = Math.round(t.scrollLeft / t.clientWidth);

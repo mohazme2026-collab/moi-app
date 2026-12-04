@@ -5,9 +5,8 @@ body{font-family:Poppins,"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans
 button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 .st-bg{position:fixed;inset:0;z-index:0;pointer-events:none}
-:root[data-theme="black"] .st-bg{background:radial-gradient(90% 55% at 15% 0%,rgba(30,170,130,.28),transparent 70%),radial-gradient(80% 50% at 100% 35%,rgba(20,120,110,.22),transparent 70%),linear-gradient(180deg,#06201e 0%,#06100f 55%,#050b0a 100%)}
-:root[data-theme="light"] .st-bg{background:radial-gradient(90% 45% at 10% 0%,rgba(80,210,160,.16),transparent 70%)}
-:root[data-theme="pink"] .st-bg{background:radial-gradient(90% 45% at 10% 0%,rgba(255,150,190,.3),transparent 70%)}
+:root[data-theme="black"] .st-bg{background:#050507}
+:root[data-theme="light"] .st-bg{background:#f4f5fa}
 
 .st-page{--ink:var(--ink-rgb,255,255,255);position:relative;z-index:1;max-width:520px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 
@@ -114,3 +113,5 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .sm-pv.ban .sc-poster{object-fit:contain}
 .sm-pv.emo{flex:0 0 96px;width:96px;height:64px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 .sm-pv.emo img{width:100%;aspect-ratio:1;object-fit:contain}
+
+.sm-pv .cr-st{width:100%}

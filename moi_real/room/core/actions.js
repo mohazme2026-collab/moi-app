@@ -437,7 +437,7 @@ window.openSeatSheet = (i) => {
 function svipBadgeHTML(uid){
     try {
         if (!window.MOIPerks || !MOIPerks.levelOf(uid)) return '';
-        if (JSON.parse(localStorage.getItem('moi_svip_hide_' + uid) || 'false')) return '';
+        if ((getUser(uid) || {}).svipHide) return '';
         return ' <img src="../me/svip/art/svip_emb1.webp" alt="SVIP" draggable="false" style="height:32px;width:auto;vertical-align:middle;margin-left:2px">';
     } catch(e){ return ''; }
 }

@@ -1570,11 +1570,34 @@ console.log('[MOI] economy.js loaded (client mode)');
     };
 
     /* ═══════════ আগের মতোই MOIEco.call / MOIEco.try ═══════════ */
+    /* ═══ সিস্টেম অ্যাসিস্ট্যান্ট মেসেজ (Chat › সিস্টেম অ্যাসিস্ট্যান্ট) ═══
+       ডায়মন্ড রিওয়ার্ড পেলে (ডেইলি লগইন/চেক-ইন, মিশন, ব্যাগ ডেইলি) এখানে একটা মেসেজ জমে।
+       নতুন ধরনের রিওয়ার্ড (যেমন ডেইলি সময় দেওয়ার ডায়মন্ড) হলে শুধু ডাকুন: MOISysMsg.add({ why: 'ডেইলি টাইম', amt: 50 })
+       ডেটা: moi_inbox_sys_<uid> (এই ফোনে)। পেজ: chat/inbox.js */
+    function sysAdd(uid, m){
+        try {
+            const k = 'moi_inbox_sys_' + uid;
+            const L = (window.MOISync ? MOISync.get(k, []) : JSON.parse(localStorage.getItem(k) || '[]')) || [];
+            L.push(Object.assign({ id: 'r' + Date.now() + Math.floor(Math.random() * 1000), title: 'টাস্ক রিওয়ার্ড পেয়েছেন', ts: Date.now(), seen: false }, m));
+            const out = L.slice(-200);
+            if (window.MOISync) MOISync.set(k, out); else localStorage.setItem(k, JSON.stringify(out));
+        } catch(e){}
+    }
+    const MISSION_WHY = { login: 'ডেইলি লগইন', name: 'প্রোফাইলে বায়ো লেখা', details: 'প্রোফাইলের তথ্য দেওয়া', friend: 'বন্ধু যোগ করা', follow: 'ফলো করা', rich: 'ডায়মন্ড মিশন' };
+    const REWARD_MSG = {
+        claimCheckin: r => ({ why: 'ডেইলি লগইন', amt: r.reward }),
+        claimMission: (r, d) => ({ why: MISSION_WHY[d.id] || 'মিশন সম্পন্ন', amt: r.dia }),
+        claimBagDaily: r => ({ why: 'ডেইলি ব্যাগ রিওয়ার্ড', amt: r.dia })
+    };
+    function sysReward(name, out, data){
+        try { const f = REWARD_MSG[name]; if (!f || !out) return; const m = f(out, data); if (m && m.amt > 0) sysAdd(uidNow(), m); } catch(e){}
+    }
+    window.MOISysMsg = { add(m){ try { sysAdd(uidNow(), m); } catch(e){} } };
     const MOIEco = {
         async call(name, data){
             if (!FB || !FB.db) throw friendly({ message: 'Firebase চালু নেই' });
             const fn = H[name]; if (!fn) throw friendly({ message: 'INVALID' });
-            try { return await fn(data || {}, uidNow()); }
+            try { const out = await fn(data || {}, uidNow()); sysReward(name, out, data || {}); return out; }
             catch(e){ console.warn('[eco]', name, e); throw friendly(e); }
         },
         async try(name, data, failToast){

@@ -103,7 +103,7 @@ function renderInfo(){
       '<div class="ri-lv" onclick="RoomInfo.levels()"><img class="ri-badge' + (tr ? '' : ' off') + '" src="' + AS + 'b' + (tr || 20) + '.webp" alt="">'
     +   '<div class="ri-lv-body"><div class="ri-lv-top"><b>Lv.' + lv + '</b><span>' + (lv >= MAXLV ? 'সর্বোচ্চ লেভেল' : fmt(x - lv * PER) + ' / ' + fmt(PER) + ' 💎') + '</span></div>'
     +   '<div class="ri-bar"><i style="width:' + pc + '%"></i></div><div class="ri-lv-hint">ফ্রেম ও লেভেলের তালিকা দেখুন ›</div></div></div>'
-    + '<div class="ri-card"><div class="ri-h">টপিক' + (canInfo ? '<button class="ri-edit" onclick="editTopic()"><i class="fa-solid fa-pen"></i></button>' : '') + '</div><div class="ri-t">' + E(state.topic || 'কোনো টপিক নেই') + '</div></div>'
+    + '<div class="ri-card"><div class="ri-h">টপিক' + (canInfo ? '<button class="ri-edit" onclick="editTopic()"><i class="fa-solid fa-pen"></i></button>' : '') + '</div><div class="ri-t" data-tr>' + E(state.topic || 'কোনো টপিক নেই') + '</div></div>'
     + '<div class="ri-card"><div class="ri-h">নিয়ম' + (canInfo ? '<button class="ri-edit" onclick="RXLive.editRules()"><i class="fa-solid fa-pen"></i></button>' : '') + '</div><div class="ri-t">' + rulesText().slice(0, 4).map(function(x, i){ return (i + 1) + '. ' + E(x); }).join('<br>') + '</div></div>'
     + '<div class="ri-stats"><div><b>' + members + '</b><span>মেম্বার</span></div><div><b>' + E(r === 'owner' ? 'মালিক' : r === 'admin' ? 'অ্যাডমিন' : 'ইউজার') + '</b><span>আপনি</span></div></div>'
     + (staff() ? '<button class="ri-btn" onclick="RoomInfo.settings()"><i class="fa-solid fa-gear"></i> Settings</button>' : '')

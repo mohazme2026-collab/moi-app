@@ -35,7 +35,11 @@ room/             ভয়েস রুম
   social/         বন্ধু, সম্পর্ক, DM, রিপোর্ট
   seats/          সিটের মুকুট দেখানো (seat-crowns.js)
 
-chat/  game/  admin/   আলাদা ফিচার (যেমন ছিল)
+games/            সব গেম — এক গেম = এক ফোল্ডার (ফোল্ডারের নাম = অ্যাপে দেখানো নাম)
+  diamond-orbit/ (আগে game)   spin-77/ (আগে game2; horse-racing ও jackpot-fruit এর ছবি এখান থেকে নেয়)
+  gedi-food/ (gedi)  rocket-go/ (rocket)  ludo-spin/ (ludo)  joker-win/ (slot)  jackpot-fruit/ (jackpot)  horse-racing/ (horse)
+  ⚠ রুমের গেম-মেনুর কী (game, game2, gedi…) আর লাইভ ডাটাবেসের পথ (moi-live/gedi/…) বদলায়নি — শুধু ফোল্ডার। ম্যাপ: room/core/ui.js → GAME_DIR
+chat/  admin/   আলাদা ফিচার (যেমন ছিল)
 
 shared/           সবার কাজে লাগে এমন জিনিস
   core/           Firebase (mock), auth, sync, economy

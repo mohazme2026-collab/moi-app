@@ -17,7 +17,18 @@
         { code: 'bn', name: 'বাংলা' },
         { code: 'hi', name: 'हिन्दी' },
         { code: 'ru', name: 'Русский' },
-        { code: 'es', name: 'Español' }
+        { code: 'es', name: 'Español' },
+        /* নিচের ভাষাগুলোর অনুবাদ সার্ভার থেকে স্বয়ংক্রিয় আসে (shared/i18n/auto.js) */
+        { code: 'ur', name: 'اردو', rtl: true },
+        { code: 'ne', name: 'नेपाली' },
+        { code: 'ms', name: 'Bahasa Melayu' },
+        { code: 'fil', name: 'Filipino' },
+        { code: 'zh', name: '中文' },
+        { code: 'ja', name: '日本語' },
+        { code: 'ko', name: '한국어' },
+        { code: 'fr', name: 'Français' },
+        { code: 'de', name: 'Deutsch' },
+        { code: 'fa', name: 'فارسی', rtl: true }
     ];
     const KEYS = ['settings', 'blacklist', 'language', 'clearChat', 'clearCache', 'deleteAccount', 'about', 'privacy', 'switching', 'signOut', 'theme',
         'save', 'cancel', 'confirm', 'unblock', 'noBlocked', 'confirmClearChat', 'chatCleared', 'cacheCleared', 'switchTitle', 'currentUse', 'addAccount',
@@ -58,7 +69,7 @@
             'Información de cancelación de cuenta', 'Apodo', 'Entiendo los riesgos, solicitar la cancelación', '¿Eliminar tu cuenta de forma permanente?', 'Versión', 'Idioma guardado', 'Desbloqueado', 'Blanco', 'Negro', 'Rosa']
     };
 
-    const get = () => { try { const l = localStorage.getItem('moi_lang'); if (l && D[l]) return l; } catch(e){} return 'en'; };
+    const get = () => { try { const l = localStorage.getItem('moi_lang'); if (l && LANGS.some(x => x.code === l)) return l; } catch(e){} return 'bn'; };
     const I18N = {
         LANGS, KEYS,
         get lang(){ return get(); },
@@ -70,7 +81,7 @@
             return L[i] || D.en[i] || key;
         },
         set(code){
-            if (!D[code]) return false;
+            if (!LANGS.some(x => x.code === code)) return false;
             try { localStorage.setItem('moi_lang', code); } catch(e){}
             document.documentElement.setAttribute('lang', code);
             window.dispatchEvent(new CustomEvent('moi:lang', { detail: { lang: code } }));

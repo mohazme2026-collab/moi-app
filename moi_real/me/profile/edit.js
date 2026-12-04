@@ -33,9 +33,9 @@
     function closeAll(){ ['shPhoto', 'shBirth', 'gdGender'].forEach(i => $(i).classList.remove('on')); $('bd').classList.remove('on'); }
     async function picked(file){
         closeAll(); if (!file) return;
-        const out = await MoiCrop.open(file, { out: photoTarget === 'avatar' ? 512 : 800 });
+        let out = await MoiCrop.open(file, { out: photoTarget === 'avatar' ? 512 : 800 });
         if (!out) return;
-        try { if (window.MOIStorage) out = await MOIStorage.fit(out, photoTarget === 'avatar' ? 480 : 720, photoTarget === 'avatar' ? 70000 : 110000); } catch(e){}
+        try { if (window.MOIStorage) out = await MOIStorage.fit(out, photoTarget === 'avatar' ? 480 : 640, photoTarget === 'avatar' ? 70000 : 48000); } catch(e){}
         if (photoTarget === 'avatar') d.photo = out; else if (d.photoWall.length < 8) d.photoWall.push(out);
         refresh();
     }
@@ -74,10 +74,13 @@
     function openBio(){ $('bioIn').value = d.bio || ''; $('bioN').textContent = ($('bioIn').value || '').length; $('pgBio').classList.add('on'); setTimeout(() => $('bioIn').focus(), 300); }
 
     /* ── সেভ ── */
-    function save(){
+    async function save(){
         const p = prof(); if (!p || !isDirty()) return;
+        $('bSave').disabled = true;
         d.name = (d.name || '').trim() || p.name;
-        const patch = { name: d.name, birthday: d.birthday, gender: d.gender, country: d.country, bio: d.bio, photo: d.photo, photoWall: d.photoWall };
+        /* ৮টা ছবি আলাদা ডকে (userWall); ইউজার ডকে শুধু প্রথম ছবি + সংখ্যা */
+        try { if (window.MOIWall) await MOIWall.set(p.uid, d.photoWall); } catch(e){ console.error(e); toast('ছবি সেভ হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন'); $('bSave').disabled = false; return; }
+        const patch = { name: d.name, birthday: d.birthday, gender: d.gender, country: d.country, bio: d.bio, photo: d.photo, photoWall: d.photoWall.slice(0, 1), photoWallN: d.photoWall.length };
         try { saveUser(p.uid, patch); const cur = getCurrentUser && getCurrentUser(); if (cur && setCurrentUser) setCurrentUser(Object.assign({}, cur, { name: d.name, photo: d.photo })); } catch(e){ console.error(e); toast('সেভ হয়নি'); return; }
         toast('সেভ হয়েছে ✓'); orig = JSON.parse(JSON.stringify(d)); $('bSave').disabled = true;
         setTimeout(() => { location.href = 'myprofile.html'; }, 700);
@@ -88,6 +91,8 @@
         const p = prof(); if (!p) return;
         d = { name: p.name || '', birthday: p.birthday || '', gender: norm(p.gender), country: p.country || '', bio: p.bio || '', photo: p.photo || '', photoWall: Array.isArray(p.photoWall) ? p.photoWall.slice(0, 8) : [] };
         orig = JSON.parse(JSON.stringify(d)); refresh();
+        /* পুরো ৮টা ছবি আলাদা ডক থেকে এনে বসানো (বদলানো শুরু না হলে) */
+        if (window.MOIWall) MOIWall.get(p.uid, true).then(w => { if (!w.length || isDirty()) return; d.photoWall = w.slice(0, 8); orig = JSON.parse(JSON.stringify(d)); refresh(); });
         $('avBtn').onclick = () => askPhoto('avatar');
         $('pCam').onclick = () => $('fCam').click(); $('pGal').onclick = () => $('fGal').click(); $('pCancel').onclick = closeAll; $('bd').onclick = closeAll;
         ['fGal', 'fCam'].forEach(id => $(id).addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; picked(f); }));

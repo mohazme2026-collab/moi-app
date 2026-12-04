@@ -6,6 +6,7 @@
 <title>MOI — Host</title>
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
 <link rel="stylesheet" href="ctl.css">
+<script src="../../shared/theme/subskin.js"></script>
 </head>
 <body>
 <div class="c-bg"></div>
@@ -30,7 +31,7 @@
     <!-- Targets & Rewards -->
     <button class="c-row" id="goTargets" type="button">
       <span class="c-row-ic"><i data-ic="target"></i></span>
-      <span class="c-row-t"><b>Targets &amp; Rewards</b><small id="rowSub">0 / 10 done</small></span>
+      <span class="c-row-t"><b>Targets &amp; Rewards</b><small id="rowSub">Reach diamonds, earn money</small></span>
       <i data-ic="chev"></i>
     </button>
 
@@ -44,7 +45,7 @@
 
     <!-- নিচে: Targets done + Money earned -->
     <div class="c-cards2">
-      <div class="c-card2 k-a"><i data-ic="target"></i><div><small>Targets done</small><b id="dDone">0/10</b></div></div>
+      <div class="c-card2 k-a"><i data-ic="target"></i><div><small>Targets done</small><b id="dDone">0</b></div></div>
       <div class="c-card2 k-b"><i data-ic="ticket"></i><div><small>Money earned</small><b id="dEarn">0.00</b></div></div>
     </div>
     <p class="c-month" id="dMonth"></p>
@@ -62,7 +63,7 @@
   <div class="c-scroll">
     <div class="c-tsum">
       <div><small>This month</small><b><i data-ic="gem"></i><span id="tDia">0</span></b></div>
-      <div><small>Done</small><b id="tDone">0/10</b></div>
+      <div><small>Done</small><b id="tDone">0</b></div>
       <div><small>Earned</small><b><i data-ic="ticket"></i><span id="tEarn">0.00</span></b></div>
     </div>
     <p class="c-sub">Every 💎 gift you receive fills your targets. A target's reward is added to your balance the moment it is complete.</p>
@@ -101,6 +102,7 @@
     <span class="c-title">Records</span>
     <span class="c-top-sp"></span>
   </header>
+  <div class="r-tabs" id="recTabs"><button class="on" data-f="all" type="button">All</button><button data-f="sell" type="button">Sold</button><button data-f="target" type="button">Targets</button><button data-f="exchange" type="button">Exchange</button></div>
   <div class="c-scroll"><div class="r-list" id="recList"></div></div>
 </div>
 
@@ -116,5 +118,7 @@
 <script src="../../shared/core/auth.js"></script>
 <script src="icons.js"></script>
 <script src="host.js"></script>
+<script src="../../shared/i18n/en-ui.js"></script>
+<script src="../../shared/i18n/auto.js"></script>
 </body>
 </html>

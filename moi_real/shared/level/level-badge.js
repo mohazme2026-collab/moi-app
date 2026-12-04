@@ -39,12 +39,17 @@ function badge(n, o){
 }
 
 /* ইউজারের লেভেল ও পরের লেভেলের প্রোগ্রেস (Level পেজের সূত্র: লেভেল n = ১০০·n·(n−1) কয়েন) */
+/* লেভেল n পূর্ণ করতে পুরো cost(n) ডায়মন্ড গিফট লাগে (শেয়ার্ড/core/economy.js এর levelCost এর কপি — একসাথে বদলাবেন) */
+function lvCost(n){
+  n = Math.max(1, Math.min(100, Math.floor(n) || 1));
+  if (n <= 10) return 200 * n;
+  const x = 2000 * Math.pow(n / 10, 3.326), st = x < 20000 ? 100 : x < 500000 ? 1000 : 10000;
+  return Math.round(x / st) * st;
+}
 function info(u){
   u = u || {};
-  const lv = clampLv(u.level), cur = 100 * lv * (lv - 1), nxt = 100 * (lv + 1) * lv;
-  const used = Math.max(0, Number(u.giftsSent) || 0, (Number(u.xp) || 0) * 2, cur);
-  const pct = lv >= 100 ? 100 : Math.max(0, Math.min(100, Math.round((used - cur) / (nxt - cur) * 100)));
-  return { lv, pct, left: lv >= 100 ? 0 : Math.max(0, nxt - used) };
+  const lv = clampLv(u.level), c = lvCost(lv), prog = Math.max(0, Math.min(c, Number(u.lvProg) || 0));
+  return { lv, pct: lv >= 100 ? 100 : Math.max(0, Math.min(100, Math.round(prog / c * 100))), left: lv >= 100 ? 0 : Math.max(0, c - prog) };
 }
 function plate(u){
   const i = info(u), t = tierOf(i.lv), c = TIERS[t];
@@ -64,5 +69,5 @@ const css = `.moilv{display:inline-flex;vertical-align:middle;position:relative;
 .mp-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.35);margin-top:7px;overflow:hidden}
 .mp-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--lc),#fff);box-shadow:0 0 8px var(--lg)}`;
 (function(){ try { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); } catch(e){} })();
-window.MOILv = { badge, plate, info, tierOf, TIERS };
+window.MOILv = { badge, plate, info, tierOf, TIERS, cost: lvCost };
 })();

@@ -7,13 +7,14 @@
 
     /* ═══ ⚙️ সেটিংস (এখান থেকে বদলান) ═══ */
     const APP_NAME = 'MOI';                    /* অ্যাপের নাম — About, ডায়ালগ ও পলিসিতে বসে */
-    const APP_VERSION = '1.0.0';               /* অ্যাপের ভার্সন — About পেজে দেখায় */
-    const CONTACT_EMAIL = 'support@example.com';   /* ⚠️ প্রাইভেসি পলিসির যোগাযোগের ইমেইল — আপনার আসল ইমেইল বসান */
+    let APP_VERSION = '1.0';                   /* About পেজে দেখায়; আসল ভার্সন নিচে verInfo() নিজে এনে বসায় */
+    const CONTACT_EMAIL = 'mohazme2026@gmail.com';   /* সাপোর্ট / প্রাইভেসি পলিসির যোগাযোগের ইমেইল */
     const DELETE_WAIT_SEC = 30;                /* অ্যাকাউন্ট ডিলিটের বাটন কত সেকেন্ড পর চালু হবে */
 
     const T = k => (window.MOII18N ? MOII18N.t(k) : k);
     const S = () => window.MOISync;
     const AUTH_KEY = 'moi_demo_auth_v1';       /* ডেমো লগইনের সেশন (অ্যাকাউন্ট বদলাতে লাগে) */
+    const MAX_ACC = 5;                           /* সর্বোচ্চ ৫টা অ্যাকাউন্ট রাখা যায় */
     const ACC_KEY = 'moi_accounts';            /* এই ফোনে মনে রাখা অ্যাকাউন্টের তালিকা */
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const PH = n => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#2d6a63"/><text x="50" y="66" text-anchor="middle" font-family="sans-serif" font-size="46" font-weight="700" fill="#fff">' + esc(String(n || 'U').charAt(0).toUpperCase()) + '</text></svg>');
@@ -39,12 +40,15 @@
     function recordCurrent(){
         const p = profile(); if (!p) return;
         let auth = null; try { auth = localStorage.getItem(AUTH_KEY); } catch(e){}
-        const list = accounts().filter(a => a.uid !== p.uid);
-        list.unshift({ uid: p.uid, name: p.name || 'User', photo: p.photo || '', moiId: p.moiId || '', auth });
-        saveAccounts(list.slice(0, 8));
+        const list = accounts(), i = list.findIndex(a => a.uid === p.uid);
+        const u = window.MOIAuth && MOIAuth.user, e = { uid: p.uid, name: p.name || 'User', photo: p.photo || '', moiId: p.moiId || '', auth };
+        if (u && u.email) e.email = u.email;
+        if (i >= 0) list[i] = Object.assign({}, list[i], e);          /* আগে থেকে থাকলে জায়গা বদলায় না */
+        else if (list.length < MAX_ACC) list.push(e);                  /* নতুন হলে সবার নিচে */
+        saveAccounts(list.slice(0, MAX_ACC));
     }
     const fmtBytes = b => b < 1024 ? '0 K' : (b < 1048576 ? (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' K' : (b / 1048576).toFixed(1) + ' M');
-    const CACHE_KEY_RE = /^(moi_cache_|moi_tmp_|moi_img_|moi_lottie_)|_cache$/;
+    const CACHE_KEY_RE = /^(moi_cache_|moi_tmp_|moi_img_|moi_lottie_|moi_tr_)|_cache$/;   /* moi_tr_ = জমানো অনুবাদ (আবার দরকার হলে নিজে নামে) */
     /* ক্যাশের সাইজ: ব্রাউজার ক্যাশ স্টোরেজ + সেশন ডেটা + অস্থায়ী কী। (ডেমো ডেটাবেস, লগইন ও আপনার সেটিংস এর মধ্যে পড়ে না) */
     async function cacheBytes(){
         let b = 0;
@@ -60,15 +64,19 @@
         try { Object.keys(localStorage).forEach(k => { if (CACHE_KEY_RE.test(k)) localStorage.removeItem(k); }); } catch(e){}
         return before;
     }
-    /* চ্যাট হিস্টরি: আমার সব কথোপকথনের মেসেজ মোছে; বন্ধু তালিকা ও ফলো যেমন আছে তেমন থাকে */
+    /* চ্যাট হিস্টরি: শুধু আমার দিক থেকে মোছে (অন্যজন আগের চ্যাট দেখবে)। প্রতি কথোপকথনে "clearedAt" সময় বসে;
+       এর আগের মেসেজ আর দেখায় না (sync-routes.js ফিল্টার করে) — অন্য ফোনেও কাজ করে (chatMeta সিঙ্ক হয়) */
     function clearChatNow(){
         const p = profile(); if (!p) return;
-        Object.keys(localStorage).forEach(k => {
-            if (/^moi_chat_/.test(k) && !/^moi_chat_meta_/.test(k) && k.indexOf(p.uid) >= 0) localStorage.removeItem(k);
+        const now = Date.now(), meta = S().get('moi_chat_meta_' + p.uid, {}) || {};
+        Object.keys(meta).forEach(k => {
+            if (!meta[k] || typeof meta[k] !== 'object') return;
+            meta[k].lastMessage = ''; meta[k].lastTime = 0; meta[k].unread = 0; meta[k].clearedAt = now;
+            const id = [p.uid, k].sort().join('__');
+            try { localStorage.setItem('moi_clr_' + p.uid + '_' + id, String(now)); } catch(e){}
+            try { S().set('moi_chat_' + id, []); } catch(e){}
         });
-        localStorage.removeItem('moi_chat_hidden_' + p.uid);
-        const meta = S().get('moi_chat_meta_' + p.uid, {}) || {};
-        Object.keys(meta).forEach(k => { if (meta[k] && typeof meta[k] === 'object'){ meta[k].lastMessage = ''; meta[k].lastTime = 0; meta[k].unread = 0; } });
+        try { localStorage.removeItem('moi_chat_hidden_' + p.uid); } catch(e){}
         S().set('moi_chat_meta_' + p.uid, meta);
     }
 
@@ -120,11 +128,11 @@
 
     /* ═══ প্রধান সেটিংস পেজ ═══ */
     function row(act, label, value){
-        return '<button class="st-row" data-act="' + act + '"><span class="st-lb">' + esc(label) + '</span><span class="st-val">' + (value ? esc(value) : '') + '</span>' + CHEV + '</button>';
+        return '<button class="st-row" data-act="' + act + '"><span class="st-lb">' + esc(label) + '</span><span class="st-val"' + (act === 'language' ? ' data-notr' : '') + '>' + (value ? esc(value) : '') + '</span>' + CHEV + '</button>';
     }
     function themeCards(){
         const cur = window.getTheme ? getTheme() : 'light', TH = window.MOI_THEMES || {};
-        const nm = { light: T('themeLight'), black: T('themeBlack'), pink: T('themePink') };
+        const nm = { light: T('themeLight'), black: T('themeBlack') };
         return Object.keys(TH).map(k => '<button class="st-th' + (k === cur ? ' on' : '') + '" data-act="theme" data-k="' + k + '"><i style="background:' + TH[k].bg + ';border-color:' + (k === 'black' ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.18)') + '"><b style="background:' + TH[k].card + '"></b></i><span>' + esc(nm[k] || TH[k].name) + '</span></button>').join('');
     }
     function renderMain(){
@@ -200,7 +208,7 @@
         const el = newPage('', 'sub'); push(el);
         const draw = () => {
             el.innerHTML = head(T('language'), '<button class="st-save" data-act="savelang">' + esc(T('save')) + '</button>') + '<div class="st-scroll">' +
-                MOII18N.LANGS.map(l => '<button class="st-lang" data-l="' + l.code + '"><span>' + esc(l.name) + '</span>' + (l.code === pick ? '<i class="st-ck"><svg viewBox="0 0 24 24" fill="none" stroke="#08331f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>' : '') + '</button>').join('') + '</div>';
+                MOII18N.LANGS.map(l => '<button class="st-lang" data-l="' + l.code + '"><span data-notr>' + esc(l.name) + '</span>' + (l.code === pick ? '<i class="st-ck"><svg viewBox="0 0 24 24" fill="none" stroke="#08331f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>' : '') + '</button>').join('') + '</div>';
         };
         draw();
         el.addEventListener('click', ev => {
@@ -244,27 +252,73 @@
         el._leave = () => { clearInterval(delTimer); delTimer = null; };
         btn.onclick = () => { if (btn.disabled) return; modal(APP_NAME, T('confirmDelete'), deleteAccountNow); };
     }
+    /* অ্যাকাউন্ট পুরোপুরি মোছা: ইউজার, ID, ছবি, ব্যক্তিগত ডেটা, বন্ধু/ফলো, নিজের রুম — সব। একই Google দিয়ে আবার ঢুকলে নতুন ID বসে।
+       (লেনদেনের হিসাব — transactions/sellerLog — হিসাব মেলানোর জন্য থাকে; সেখানে নাম মুছে যায় কারণ ইউজার ডক নেই) */
+    async function delCol(db, path){
+        for (let k = 0; k < 20; k++){
+            const snap = await db.collection(path).limit(400).get(); if (snap.empty) return;
+            const b = db.batch(); snap.forEach(d => b.delete(db.collection(path).doc(d.id))); await b.commit();
+            if (snap.size < 400) return;
+        }
+    }
+    async function wipeAccount(uid, moiId){
+        const F = window.MOIFB; if (!F || !F.db) return;
+        const db = F.db, safe = f => f().catch(e => console.warn('[delete]', e && (e.code || e.message)));
+        const ids = async path => { try { const s = await db.collection(path).get(); return s.docs.map(d => d.id); } catch(e){ return []; } };
+        /* অন্যদের তালিকায় আমার ছায়া */
+        const friends = await ids('friends/' + uid + '/list'), following = await ids('follows/' + uid + '/following'), followers = await ids('follows/' + uid + '/followers'), chats = await ids('chatMeta/' + uid + '/with');
+        const one = (path, doc) => safe(() => db.collection(path).doc(doc).delete());
+        await Promise.all([].concat(
+            friends.map(u => one('friends/' + u + '/list', uid)),
+            following.map(u => one('follows/' + u + '/followers', uid)),
+            followers.map(u => one('follows/' + u + '/following', uid)),
+            chats.map(u => one('chatMeta/' + u + '/with', uid))
+        ));
+        /* আমার নিজের সাবকালেকশন */
+        for (const path of ['friends/' + uid + '/list', 'friendRequests/' + uid + '/incoming', 'sentRequests/' + uid + '/list', 'follows/' + uid + '/following', 'follows/' + uid + '/followers',
+            'chatMeta/' + uid + '/with', 'blocked/' + uid + '/list', 'userKV/' + uid + '/items', 'userState/' + uid + '/items']) await safe(() => delCol(db, path));
+        /* আমার রুম (ও তাদের মেসেজ) */
+        try {
+            const rs = await db.collection('rooms').where('ownerUid', '==', uid).get();
+            for (const r of rs.docs){
+                await safe(() => delCol(db, 'rooms/' + r.id + '/messages'));
+                await one('rooms', r.id);
+                try { await F.rtdb.ref(F.LIVE + '/rooms/' + r.id).remove(); await F.rtdb.ref(F.LIVE + '/roomMeta/' + r.id).remove(); } catch(e){}
+            }
+        } catch(e){}
+        /* লাইভ ডেটাবেস (RTDB) */
+        for (const pth of ['/pushTokens/' + uid, '/notifications/' + uid, '/supporters/' + uid, '/presence/' + uid]) { try { await F.rtdb.ref(F.LIVE + pth).remove(); } catch(e){} }
+        await one('userWall', uid);
+        if (moiId) await one('moiIds', String(moiId));
+        await one('users', uid);
+    }
     async function deleteAccountNow(){
         const p = profile(); if (!p) return;
         const uid = p.uid, moiId = p.moiId;
-        try {
-            const d = window.MOIFB && MOIFB.db;
-            if (d){ await d.collection('users').doc(uid).delete(); if (moiId) await d.collection('moiIds').doc(String(moiId)).delete().catch(() => {}); }
-        } catch(e){ console.warn('[settings] delete', e); }
+        try { await wipeAccount(uid, moiId); } catch(e){ console.warn('[settings] delete', e); }
+        try { const u = window.MOIFB && MOIFB.auth && MOIFB.auth.currentUser; if (u && u.delete) await u.delete(); } catch(e){ console.warn('[settings] auth delete', e && e.code); }
         saveAccounts(accounts().filter(a => a.uid !== uid));                       /* অ্যাকাউন্ট তালিকা থেকেও বাদ */
         try { Object.keys(localStorage).forEach(k => { if (k !== AUTH_KEY && k !== ACC_KEY && k !== 'moi_lang' && k !== 'moi_theme' && k !== 'moi_demo_db_v2' && k.indexOf(uid) >= 0) localStorage.removeItem(k); }); } catch(e){}
         try { await MOIAuth.signOut(); } catch(e){ location.href = '../login/index.html'; }
     }
 
     /* ═══ About ═══ */
+    /* আসল ভার্সন: ফোনে বসানো APK-র ভার্সন (Capacitor App) + লাইভ আপডেটের বিল্ড নম্বর (/build.json, প্রতি বিল্ডে CI বানায়) */
+    async function verInfo(){
+        let native = '', build = '';
+        try { const A = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App; if (A && A.getInfo){ const i = await A.getInfo(); native = (i && i.version) || ''; } } catch(e){}
+        try { const r = await fetch('/build.json?t=' + Date.now()); const j = await r.json(); build = String((j && j.v) || '').replace(/^build-/, ''); } catch(e){}
+        return { native, build };
+    }
     function pageAbout(){
-        push(newPage(head(T('about')) + '<div class="st-scroll st-about"><div class="st-logo">' + esc(APP_NAME.charAt(0)) + '</div><h2>' + esc(APP_NAME) + '</h2><p>' + esc(T('version')) + ' ' + esc(APP_VERSION) + '</p></div>', 'sub'));
+        push(newPage(head(T('about')) + '<div class="st-scroll st-about"><div class="st-logo">' + esc(APP_NAME.charAt(0)) + '</div><h2>' + esc(APP_NAME) + '</h2><p>' + esc(T('version')) + ' <span id="stVer">' + esc(APP_VERSION) + '</span></p><p class="st-sub" style="margin-top:10px;font-size:13px;opacity:.7">' + esc(CONTACT_EMAIL) + '</p></div>', 'sub'));
+        verInfo().then(v => { const e = root.querySelector('#stVer'); if (e) e.textContent = (v.native || APP_VERSION) + (v.build ? ' (build ' + v.build + ')' : ''); });
     }
 
     /* ═══ Privacy Policy (আপনার আসল পলিসি এলে নিচের লেখা বদলে দিন) ═══ */
     function pagePrivacy(){
         const A = esc(APP_NAME), M = esc(CONTACT_EMAIL);
-        push(newPage(head(T('privacy')) + '<div class="st-scroll st-doc st-policy">' +
+        push(newPage(head(T('privacy')) + '<div class="st-scroll st-doc st-policy" data-tr>' +
             '<p>This Privacy Policy explains how ' + A + ' (“we”, “us”, “our”) collects, uses and protects your personal information when you use the ' + A + ' app and related services (the “Platform”). Please read it carefully. If you have any questions, comments or suggestions, contact us at <a href="mailto:' + M + '">' + M + '</a>.</p>' +
             '<p>This Policy provides information about:</p><ol><li>How we collect and use personal information</li><li>How we use cookies and similar technologies</li><li>Analytics information</li><li>How we share your information</li><li>Your rights</li><li>The security of your information</li><li>Children’s privacy</li><li>Changes to this Policy</li><li>Contact us</li></ol>' +
             '<h3>1. How we collect and use personal information</h3><p>When you sign in with a phone number, Google or Facebook, we receive basic details such as your name, profile picture, email or phone number. We also store what you add to your profile (bio, country, gender, birthday), your activity on the Platform (rooms you join, gifts you send, chats, follows) and your in-app balances. We use this information to create and run your account, show your profile to other users, deliver messages and gifts, prevent fraud and abuse, and improve the Platform.</p>' +
@@ -283,22 +337,32 @@
         recordCurrent();
         const p = profile(), el = newPage('', 'sub'); push(el);
         const draw = () => {
+            const list = accounts();
             el.innerHTML = head(T('switching')) + '<div class="st-scroll st-sw"><h2>' + esc(T('switchTitle')) + '</h2>' +
-                accounts().map(a => '<button class="st-acc" data-uid="' + esc(a.uid) + '"><img src="' + esc(a.photo || PH(a.name)) + '" onerror="this.onerror=null;this.src=\'' + PH(a.name) + '\'" alt=""><div class="tx"><b>' + esc(a.name) + '</b><span>Id: ' + esc(a.moiId || a.uid) + '</span></div>' + (p && a.uid === p.uid ? '<em>' + esc(T('currentUse')) + ' <i></i></em>' : '') + '</button>').join('') +
-                '<button class="st-acc add" data-act="addacc"><span class="plus">+</span><div class="tx"><b>' + esc(T('addAccount')) + '</b></div></button></div>';
+                list.map(a => { const cur = p && a.uid === p.uid;
+                    return '<div class="st-acc" role="button" data-uid="' + esc(a.uid) + '"><img src="' + esc(a.photo || PH(a.name)) + '" onerror="this.onerror=null;this.src=\'' + PH(a.name) + '\'" alt=""><div class="tx"><b>' + esc(a.name) + '</b><span>Id: ' + esc(a.moiId || a.uid) + '</span></div>' +
+                        (cur ? '<em>' + esc(T('currentUse')) + ' <i></i></em>' : '<button class="st-rm" data-rm="' + esc(a.uid) + '" aria-label="Remove">✕</button>') + '</div>'; }).join('') +
+                (list.length < MAX_ACC ? '<button class="st-acc add" data-act="addacc"><span class="plus">+</span><div class="tx"><b>' + esc(T('addAccount')) + '</b></div></button>' : '<p class="st-note" style="text-align:center;opacity:.7;font-size:12.5px;margin-top:8px">সর্বোচ্চ ' + MAX_ACC + 'টা অ্যাকাউন্ট রাখা যায়। নতুন যোগ করতে আগে একটা সরান (✕)।</p>') + '</div>';
         };
         draw();
+        /* লগইন পেজে যাওয়া: বর্তমানটা তালিকায় থাকে, Google-এ আবার অ্যাকাউন্ট বাছার তালিকা আসে */
+        const toLogin = hint => {
+            recordCurrent();
+            try { if (hint) localStorage.setItem('moi_switch_hint', hint); else localStorage.removeItem('moi_switch_hint'); } catch(e){}
+            Promise.resolve(MOIAuth.signOut(true)).finally(() => { location.href = '../login/index.html'; });
+        };
         el.addEventListener('click', ev => {
             if (ev.target.closest('[data-act="back"]')) return;
-            if (ev.target.closest('[data-act="addacc"]')){            /* নতুন অ্যাকাউন্টে ঢুকতে বর্তমানটা রেখে লগইন পেজে যায় */
-                recordCurrent(); Promise.resolve(MOIAuth.signOut(true)).finally(() => { location.href = '../login/index.html'; }); return;
-            }
+            const rm = ev.target.closest('[data-rm]');
+            if (rm){ ev.stopPropagation(); const uid = rm.dataset.rm;       /* তালিকা থেকে বাদ (অ্যাকাউন্ট মোছে না) */
+                saveAccounts(accounts().filter(x => x.uid !== uid)); draw(); toast('তালিকা থেকে সরানো হয়েছে'); return; }
+            if (ev.target.closest('[data-act="addacc"]')){ if (accounts().length >= MAX_ACC) return toast('সর্বোচ্চ ' + MAX_ACC + 'টা অ্যাকাউন্ট'); return toLogin(''); }
             const a = ev.target.closest('.st-acc[data-uid]'); if (!a) return;
             const acc = accounts().find(x => x.uid === a.dataset.uid); if (!acc || (p && acc.uid === p.uid)) return;
             if (acc.auth){                                              /* ডেমো: ওই অ্যাকাউন্টের সেশন ফিরিয়ে হোমে যায় */
                 try { localStorage.setItem(AUTH_KEY, acc.auth); localStorage.removeItem('moi_user'); } catch(e){}
                 location.href = '../home/index.html';
-            } else { MOIAuth.signOut(); }                               /* সেশন নেই → আবার লগইন করতে হবে */
+            } else toLogin(acc.email || '');                            /* আসল অ্যাকাউন্ট: ওই ইমেইলে আবার লগইন (Google বাছাই পাতা আসে) */
         });
     }
 

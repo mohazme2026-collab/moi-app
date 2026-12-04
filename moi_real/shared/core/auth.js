@@ -17,8 +17,22 @@ console.log('[MOI] auth.js loaded');
     let resolveFirst; const first = new Promise(r => { resolveFirst = r; });
     const profileOf = uid => ((S && S.peek('moi_demo_users')) || {})[uid] || null;
 
+    /* এই ফোনে মনে রাখা অ্যাকাউন্ট (Settings → Account Switching): লগইন হলেই নিচে যোগ হয়, সর্বোচ্চ ৫টা */
+    const ACC_KEY = 'moi_accounts', MAX_ACC = 5;
+    function recordAccount(p, u){
+        try {
+            if (!p || !u || u.isAnonymous || p.role === 'guest') return;
+            const list = JSON.parse(localStorage.getItem(ACC_KEY) || '[]') || [];
+            const prov = (u.providerData && u.providerData[0] && u.providerData[0].providerId) || '';
+            const e = { uid: p.uid, name: p.name || 'User', photo: p.photo || '', moiId: p.moiId || '', email: u.email || '', provider: prov };
+            const i = list.findIndex(a => a.uid === p.uid);
+            if (i >= 0) list[i] = Object.assign({}, list[i], e); else if (list.length < MAX_ACC) list.push(Object.assign(e, { auth: null }));
+            localStorage.setItem(ACC_KEY, JSON.stringify(list));
+        } catch(e){}
+    }
     function writeSession(p, fbUser){
         if (!p) return;
+        recordAccount(p, fbUser);
         const cur = readUser() || {};
         putUser(Object.assign({}, cur, {
             uid: p.uid || fbUser.uid, name: p.name || 'User', photo: p.photo || '', email: '',
@@ -136,10 +150,14 @@ console.log('[MOI] auth.js loaded');
             if (!u){ location.replace(LOGIN_URL); return new Promise(() => {}); }
             return u;
         },
-        async google(){
+        /* opts.hint = যে Google ইমেইলে ঢুকতে চাই (অ্যাকাউন্ট বদলানোর সময়) */
+        async google(opts){
+            opts = opts || {};
             /* APK (Android অ্যাপ): নেটিভ Google লগইন — ব্রাউজার রিডাইরেক্ট চলে না */
             const C = window.Capacitor || (function(){ try { return window.top.Capacitor; } catch(e){ return null; } })(), NP = C && C.Plugins && C.Plugins.FirebaseAuthentication;
             if (C && C.isNativePlatform && C.isNativePlatform() && NP){
+                /* আগের Google অ্যাকাউন্ট নিজে বেছে নেওয়া বন্ধ: আগে নেটিভ অবস্থা মুছে দিই, তাহলে ফোনের সব Google অ্যাকাউন্টের তালিকা আসে */
+                try { await NP.signOut(); } catch(e){}
                 const r = await NP.signInWithGoogle({ skipNativeAuth: true });
                 const tok = r && r.credential && r.credential.idToken;
                 if (!tok){ const er = new Error('Google টোকেন পাওয়া যায়নি'); er.code = 'auth/internal-error'; throw er; }
@@ -147,6 +165,7 @@ console.log('[MOI] auth.js loaded');
                 return this.whenReady();
             }
             const prov = new firebase.auth.GoogleAuthProvider();
+            prov.setCustomParameters(Object.assign({ prompt: 'select_account' }, opts.hint ? { login_hint: opts.hint } : {}));   /* সবসময় অ্যাকাউন্ট বাছার তালিকা */
             try { await FB.auth.signInWithPopup(prov); }
             catch(e){
                 if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment'){ await FB.auth.signInWithRedirect(prov); return; }
@@ -190,6 +209,8 @@ console.log('[MOI] auth.js loaded');
             try { const u = FB.auth.currentUser; if (u) await FB.rtdb.ref(LIVE + '/presence/' + u.uid).update({ online: false, lastSeen: FB.RTS() }); } catch(e){}
             S.stop(); dropUser();
             await FB.auth.signOut();
+            /* APK: ফোনের নেটিভ Google লগইনও মুছি — নইলে আবার Google চাপলে আগের আইডিতে নিজে ঢুকে যায় */
+            try { const C = window.Capacitor || (function(){ try { return window.top.Capacitor; } catch(e){ return null; } })(), NP = C && C.Plugins && C.Plugins.FirebaseAuthentication; if (C && C.isNativePlatform && C.isNativePlatform() && NP) await NP.signOut(); } catch(e){}
             if (!silent) location.href = LOGIN_URL;
         }
     };

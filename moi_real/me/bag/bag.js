@@ -33,13 +33,15 @@
     const ph = n => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#2d6a63"/><text x="50" y="66" text-anchor="middle" font-family="sans-serif" font-size="46" font-weight="700" fill="#fff">' + String(n || 'U').charAt(0).toUpperCase() + '</text></svg>');
     const me = () => { const p = window.MOIAuth && MOIAuth.profile; return p && p.uid ? p : null; };
     let tt; function toast(m){ const t = $('bgToast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2400); }
-    const pv = (it, p) => it.slot === 'bubble'
+    const pv = (it, p) => it.slot === 'emoji'
+        ? '<div class="bi-pv emo">' + MOIStore.MEMES.slice(0, 4).map(m => '<img alt="" src="' + esc(MOIStore.memeSrc(m)) + '">').join('') + '</div>'
+        : it.slot === 'bubble'
         ? '<div class="bi-pv ban"><img class="bi-poster" alt="" src="' + esc(MOIStore.img(it)) + '"></div>'
         : it.slot === 'entry'
         ? '<div class="bi-pv ent"><img class="bi-poster" alt="" src="' + esc(MOIStore.img(it)) + '"></div>'
-        : '<div class="bi-pv"><span class="bi-av"><img alt="" src="' + esc(p.photo || ph(p.name)) + '"></span><img class="bi-ring" alt="" src="' + esc(MOIStore.img(it)) + '"></div>';
-    const left = (p, it) => { const d = MOIStore.daysLeft(p.uid, it.id); return d + (d === 1 ? ' day' : ' days') + ' left'; };
-    const WHERE = { frame: 'your profile', entry: 'when you enter a room', bubble: 'in room chat' };
+        : '<div class="bi-pv">' + MOICrown.staticHtml(it.crown, esc(MOIStore.img(it)), esc(p.photo || ph(p.name))) + '</div>';
+    const left = (p, it) => MOIStore.timeLeft(p.uid, it.id);   /* চিরস্থায়ী হলে খালি */
+    const WHERE = { frame: 'your profile', entry: 'when you enter a room', bubble: 'in room chat', emoji: 'in room reactions' };
 
     function renderSlot(slot){
         const p = me(), pane = $('list-' + slot); if (!p || !window.MOIStore) return;
@@ -47,35 +49,36 @@
         const on = MOIStore.equipped(p.uid, slot);
         pane.innerHTML = mine.length ? '<div class="bi-grid">' + mine.map(it =>
             '<button type="button" class="bi' + (on === it.id ? ' worn' : '') + '" data-id="' + it.id + '">' + pv(it, p) +
-            '<b>' + esc(it.name) + '</b><small>' + left(p, it) + '</small>' + (on === it.id ? '<i class="bi-tag">In use</i>' : '') + '</button>').join('') + '</div>' : '';
+            '<b>' + esc(it.name) + '</b><small>' + (left(p, it) || 'Forever') + '</small>' + (on === it.id ? '<i class="bi-tag">In use</i>' : '') + '</button>').join('') + '</div>' : '';
     }
-    const renderFrames = () => { renderSlot('frame'); renderSlot('entry'); renderSlot('bubble'); };
+    const renderFrames = () => { renderSlot('frame'); renderSlot('entry'); renderSlot('bubble'); renderSlot('emoji'); };
 
+    /* ছুঁলে পপআপ: "ইউজ করবেন?" — হ্যাঁ দিলে চালু ("In use" লেখা আসে), চালু জিনিস ছুঁলে "বন্ধ করবেন?" — হ্যাঁ দিলে আগের অবস্থায় ফিরে */
+    function confirmPop(o){
+        const back = document.createElement('div'); back.className = 'bs-back bp';
+        back.innerHTML = '<div class="bp-box">' + o.pv + '<b class="bp-nm">' + esc(o.name) + '</b>' + (o.sub ? '<small class="bp-sub">' + esc(o.sub) + '</small>' : '') +
+            '<p>' + o.q + '</p>' + (o.play ? '<button type="button" class="bp-play">▶ Preview</button>' : '') +
+            '<div class="bp-r"><button type="button" class="bp-no">না</button><button type="button" class="bp-yes">' + o.yes + '</button></div></div>';
+        document.body.appendChild(back);
+        const close = () => { back.classList.remove('on'); setTimeout(() => back.remove(), 200); };
+        back.querySelector('.bp-no').onclick = close;
+        back.querySelector('.bp-yes').onclick = () => { close(); o.ok(); };
+        const pl = back.querySelector('.bp-play'); if (pl) pl.onclick = () => { close(); o.play(); };
+        back.addEventListener('click', e => { if (e.target === back) close(); });
+        requestAnimationFrame(() => back.classList.add('on'));
+    }
     function openSheet(id){
         const p = me(), it = MOIStore.get(id); if (!p || !it) return;
-        const slot = it.slot;
-        const back = document.createElement('div'); back.className = 'bs-back';
-        back.innerHTML = '<div class="bs" role="dialog"><div class="bs-grab"></div>' + pv(it, p) + (slot === 'entry' ? '<button type="button" class="bs-play">▶ Preview</button>' : '') + '<b class="bs-nm">' + esc(it.name) + '</b><small class="bs-sub" id="bsSub"></small><button type="button" class="bs-btn" id="bsBtn"></button></div>';
-        document.body.appendChild(back);
-        const btn = back.querySelector('#bsBtn');
-        const upd = () => {
-            const worn = MOIStore.equipped(p.uid, slot) === it.id;
-            btn.className = 'bs-btn ' + (worn ? 'worn' : 'use'); btn.textContent = worn ? '✓ In use — tap to remove' : 'Use';
-            back.querySelector('#bsSub').textContent = left(p, it) + (worn ? ' · active ' + (slot === 'entry' ? 'on room entry' : slot === 'bubble' ? 'in room chat' : 'on your profile') : '');
-        };
-        const close = () => { back.classList.remove('on'); setTimeout(() => back.remove(), 200); };
-        btn.addEventListener('click', () => {
-            const worn = MOIStore.equipped(p.uid, slot) === it.id;
-            MOIStore.setEquip(p.uid, slot, worn ? null : it.id);
-            toast(worn ? 'Removed' : 'Now active ' + WHERE[slot]);
-            upd(); renderFrames();
+        const slot = it.slot, worn = MOIStore.equipped(p.uid, slot) === it.id;
+        confirmPop({
+            pv: pv(it, p), name: it.name, sub: left(p, it),
+            q: worn ? 'এটা এখন ইউজ হচ্ছে। ইউজ বন্ধ করবেন?' : 'আপনি কি এটা ইউজ করবেন?',
+            yes: worn ? 'হ্যাঁ, বন্ধ করুন' : 'হ্যাঁ, ইউজ করব',
+            play: slot === 'entry' && window.MOIEntry && it.entry ? () => MOIEntry.test(p, it.entry) : null,
+            ok: () => { MOIStore.setEquip(p.uid, slot, worn ? null : it.id); toast(worn ? 'Removed' : 'Now active ' + WHERE[slot]); renderFrames(); }
         });
-        const pl = back.querySelector('.bs-play');
-        if (pl) pl.addEventListener('click', () => { if (window.MOIEntry && it.entry){ close(); MOIEntry.test(p, it.entry); } });
-        back.addEventListener('click', e => { if (e.target === back) close(); });
-        upd(); requestAnimationFrame(() => back.classList.add('on'));
     }
-    ['frame', 'entry', 'bubble'].forEach(k => $('list-' + k).addEventListener('click', e => { const b = e.target.closest('.bi'); if (b) openSheet(b.dataset.id); }));
+    ['frame', 'entry', 'bubble', 'emoji'].forEach(k => $('list-' + k).addEventListener('click', e => { const b = e.target.closest('.bi'); if (b) openSheet(b.dataset.id); }));
 
     /* ═══ VIP / SVIP ট্যাব: কিনলে বা লেভেল পূরণ হলে সুবিধার জিনিসগুলো এখানে আসে; প্রতিটা চালু/বন্ধ করা যায় ═══ */
     const SV = '../../shared/svip/levels/', RG = '../../shared/store/rings/';
@@ -85,11 +88,12 @@
     };
     const KINDS = [['crown', 'Ring'], ['chat', 'Comment'], ['entry', 'Entry'], ['card', 'Card']];
     function perkPv(t, kind, p){
-        if (kind === 'crown') return '<div class="bi-pv"><span class="bi-av"><img alt="" src="' + esc(p.photo || ph(p.name)) + '"></span><img class="bi-ring" alt="" src="' + t.ring + '"></div>';
+        if (kind === 'crown') return '<div class="bi-pv">' + MOICrown.staticHtml(t.chat, t.ring, esc(p.photo || ph(p.name))) + '</div>';
         if (kind === 'chat') return '<div class="bi-pv pk-c">' + (window.MOIChatFx ? MOIChatFx.preview(t.chat, 'Hello 🔥') : '') + '</div>';
         if (kind === 'entry') return '<div class="bi-pv pk-e"><img alt="" src="' + t.entry + '"></div>';
         return '<div class="bi-pv pk-k"><img alt="" src="' + t.card + '"></div>';
     }
+    const perkLeft = (tier, uid) => { const d = (window.getUser && getUser(uid)) || {}, a = tier === 'vip' ? d.vip : d.svip; if (!a || !a.until) return ''; const ms = a.until - Date.now(); if (ms <= 0) return ''; if (ms >= 86400000){ const n = Math.ceil(ms / 86400000); return n + (n === 1 ? ' day left' : ' days left'); } const h = Math.max(1, Math.ceil(ms / 3600000)); return h + (h === 1 ? ' hour left' : ' hours left'); };
     function renderPerks(){
         const p = me(); if (!p || !window.MOIPerks) return;
         Object.keys(TIERS).forEach(tier => {
@@ -97,17 +101,21 @@
             if (!t.lv(p.uid)){ pane.innerHTML = '<div class="pk-none">' + t.empty + '</div>'; return; }
             pane.innerHTML = '<div class="bi-grid pk-grid">' + KINDS.map(k => {
                 const off = MOIPerks.isOff(p.uid, tier, k[0]);
-                return '<button type="button" class="bi' + (off ? '' : ' worn') + '" data-tier="' + tier + '" data-kind="' + k[0] + '">' + perkPv(t, k[0], p) + '<b>' + t.name + ' ' + k[1] + '</b><small>' + (off ? 'Tap to use' : 'In use · tap to remove') + '</small>' + (off ? '' : '<i class="bi-tag">In use</i>') + '</button>';
+                return '<button type="button" class="bi' + (off ? '' : ' worn') + '" data-tier="' + tier + '" data-kind="' + k[0] + '">' + perkPv(t, k[0], p) + '<b>' + t.name + ' ' + k[1] + '</b><small>' + (perkLeft(tier, p.uid) || '') + '</small>' + (off ? '' : '<i class="bi-tag">In use</i>') + '</button>';
             }).join('') + '</div>';
         });
     }
     ['vip', 'svip'].forEach(k => $('list-' + k).addEventListener('click', e => {
         const b = e.target.closest('.bi'); if (!b) return; const p = me(); if (!p) return;
-        const off = MOIPerks.isOff(p.uid, b.dataset.tier, b.dataset.kind);
-        MOIPerks.setOff(p.uid, b.dataset.tier, b.dataset.kind, !off);
-        toast(off ? 'Now active' : 'Removed'); renderPerks();
+        const tier = b.dataset.tier, kind = b.dataset.kind, t = TIERS[tier], off = MOIPerks.isOff(p.uid, tier, kind);
+        confirmPop({
+            pv: perkPv(t, kind, p), name: t.name + ' ' + KINDS.find(x => x[0] === kind)[1], sub: perkLeft(tier, p.uid),
+            q: off ? 'আপনি কি এটা ইউজ করবেন?' : 'এটা এখন ইউজ হচ্ছে। ইউজ বন্ধ করবেন?', yes: off ? 'হ্যাঁ, ইউজ করব' : 'হ্যাঁ, বন্ধ করুন',
+            ok: () => { MOIPerks.setOff(p.uid, tier, kind, !off); toast(off ? 'Now active' : 'Removed'); renderPerks(); }
+        });
     }));
     window.addEventListener('moi:perks', renderPerks);
-    window.addEventListener('moi:store', renderFrames);
+    window.addEventListener('moi:store', () => { renderFrames(); renderPerks(); });
+    setInterval(() => { try { renderFrames(); renderPerks(); } catch(e){} }, 60000);   /* মেয়াদ কমা দেখানো ও শেষ হলে সরানো */
     (window.MOIReady || Promise.resolve()).then(() => { try { renderFrames(); renderPerks(); } catch(e){ console.error('[Bag]', e); } });
 })();

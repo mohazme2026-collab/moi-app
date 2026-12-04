@@ -29,3 +29,48 @@
 .mbd{font-size:12px;line-height:20px}
 .sp-btn.no{background:rgba(var(--ink-rgb),.1)}.mr-leave{color:var(--h-ink)}
 .sp-post .pimg{display:block;width:100%;height:auto}.sp-post .b{white-space:pre-wrap;line-height:1.6}
+/* ফিড মেসেজ (ব্যাকগ্রাউন্ড ছবিতে লাইক) */
+.fl-sum{margin:12px 16px 0;font-size:12.5px;font-weight:600;color:rgba(var(--ink-rgb),.7)}
+.fl-row.new{border-color:rgba(255,61,90,.45);background:rgba(255,61,90,.08)}
+.fl-av{position:relative;width:54px;height:54px;flex-shrink:0}
+.fl-av img.av{width:54px;height:54px;border-radius:50%;object-fit:cover;display:block}
+.fl-heart{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#ff3d5a;color:#fff;font-style:normal;font-size:12px;line-height:22px;text-align:center;border:2px solid #fff;box-sizing:border-box}
+.empty .fl-hint{font-size:12px;opacity:.65;margin-top:6px;font-weight:500}
+/* ফ্রেন্ড রিকোয়েস্ট কার্ড */
+.fr-item{display:flex;gap:10px;align-items:flex-start;margin:14px 14px 0}
+.fr-av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid rgba(var(--c1-rgb),.35)}
+.fr-card{flex:1;min-width:0;padding:12px 12px 12px;border-radius:18px;background:rgba(var(--c1-rgb),.1);border:1px solid rgba(var(--c1-rgb),.2)}
+.fr-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fr-nm{font-weight:700;font-size:16px;color:var(--tx);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-ct{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;background:rgba(var(--ink-rgb),.08);font-size:11.5px;font-weight:700;color:rgba(var(--ink-rgb),.75)}
+.fr-lv{display:inline-flex;align-items:center}
+.fr-msg{margin:10px 0 12px;font-size:14px;color:rgba(var(--ink-rgb),.78)}
+.fr-btns{display:flex;gap:10px}
+.fr-b{flex:1;height:40px;border-radius:20px;font:700 14.5px inherit;font-family:inherit;cursor:pointer;border:1.5px solid rgba(var(--c1-rgb),.55);background:transparent;color:var(--tx)}
+.fr-b.ok{border:0;color:#fff;background:linear-gradient(180deg,#8be68a,#3fb95a);box-shadow:0 3px 8px rgba(63,185,90,.35)}
+.fr-b.done{border:0;background:rgba(var(--ink-rgb),.06);color:rgba(var(--ink-rgb),.45);cursor:default}
+.fr-b.gone{background:transparent;border-color:rgba(var(--ink-rgb),.2);color:rgba(var(--ink-rgb),.45);cursor:default}
+/* সিস্টেম অ্যাসিস্ট্যান্ট: রিওয়ার্ড কার্ড */
+.sp-card.sa .h{font-size:17px;font-weight:700}
+.sp-card.sa .b{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:14px;font-size:15px}
+.sa-gem{width:22px;height:22px;object-fit:contain;vertical-align:middle}
+.sa-amt{color:#17b26a}
+/* সিস্টেম নোটিফিকেশন: অফিসিয়াল পোস্টার/ইভেন্ট কার্ড + রিচার্জ কার্ড */
+.nt-card{margin:12px 14px 0;border-radius:22px;overflow:hidden;background:rgba(var(--c1-rgb),.1);border:1px solid rgba(var(--c1-rgb),.2);color:var(--tx)}
+.nt-post{padding:10px 10px 4px}
+.nt-img{display:block;width:100%;height:auto;border-radius:16px}
+.nt-body{padding:12px 6px 10px;min-width:0}
+.nt-h{font-weight:700;font-size:17px;line-height:1.45}
+.nt-b{font-size:15px;line-height:1.75;margin-top:8px;white-space:pre-wrap;word-break:break-word;color:rgba(var(--ink-rgb),.85)}
+.nt-foot{display:flex;justify-content:flex-end;margin-top:12px}
+.nt-go{font-weight:700;font-size:15px;color:rgba(var(--ink-rgb),.55);cursor:pointer;padding:2px 2px 0 12px}
+.nt-plain{display:flex;gap:12px;align-items:flex-start;padding:14px}
+.nt-plain .nt-body{padding:0;flex:1}
+.nt-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex-shrink:0;background:linear-gradient(135deg,#ff7a59,#a855f7)}
+.nt-rc{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.nt-rc .nt-body{padding:0;flex:1}
+.nt-rc .nt-h{font-size:16px}
+.nt-rc .nt-b{font-size:13px;margin-top:3px;line-height:1.4}
+.nt-rt{font-size:11.5px;font-weight:800;color:#e0a100;letter-spacing:.2px;margin-bottom:2px}
+.nt-av{width:54px;height:54px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid #f5c542;box-shadow:0 0 10px rgba(245,197,66,.45)}
+.nt-amt{display:flex;align-items:center;gap:5px;font-weight:800;font-size:15px;color:#17b26a;flex-shrink:0}

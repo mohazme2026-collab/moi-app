@@ -6,11 +6,10 @@ body{font-family:Poppins,"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans
 button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 .me-page{--ink:var(--ink-rgb,255,255,255);position:relative;z-index:1;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(130px + env(safe-area-inset-bottom,0px))}
-/* কালো থিমে হালকা সবুজাভ আভা (ছবির মতো) */
+/* কালো থিম = পুরো কালো · সাদা থিম = পুরো সাদা (কোনো রঙিন আভা নেই) */
 .me-bg{position:fixed;inset:0;z-index:0;pointer-events:none}
-:root[data-theme="black"] .me-bg{background:radial-gradient(90% 55% at 15% 0%,rgba(30,170,130,.28),transparent 70%),radial-gradient(80% 50% at 100% 35%,rgba(20,120,110,.22),transparent 70%),linear-gradient(180deg,#06201e 0%,#06100f 55%,#050b0a 100%)}
-:root[data-theme="light"] .me-bg{background:radial-gradient(90% 45% at 10% 0%,rgba(80,210,160,.16),transparent 70%)}
-:root[data-theme="pink"] .me-bg{background:radial-gradient(90% 45% at 10% 0%,rgba(255,150,190,.3),transparent 70%)}
+:root[data-theme="black"] .me-bg{background:#050507}
+:root[data-theme="light"] .me-bg{background:#f4f5fa}
 
 /* উপরের বার */
 .me-top{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:6px}
@@ -60,7 +59,6 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .quick{display:flex;justify-content:space-around;padding:12px 8px 11px;margin-bottom:10px;border-radius:24px;
   background:linear-gradient(135deg,rgba(60,210,170,.2),rgba(30,120,110,.1));border:1px solid rgba(110,230,190,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 :root[data-theme="light"] .quick{background:linear-gradient(135deg,rgba(60,210,170,.16),rgba(255,255,255,.7));box-shadow:0 8px 24px rgba(20,23,42,.08)}
-:root[data-theme="pink"] .quick{background:linear-gradient(135deg,rgba(60,210,170,.14),rgba(255,255,255,.72));box-shadow:0 8px 24px rgba(58,18,38,.08)}
 .qk{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:78px;padding:3px 6px;font-size:14px;font-weight:500;transition:transform .15s}
 .qk .ico{width:38px;height:38px;filter:drop-shadow(0 3px 6px rgba(30,200,150,.35))}
 .qk:active{transform:scale(.9)}
@@ -85,10 +83,9 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 @keyframes meUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* আইকনের রঙ: হালকা থিমে একটু গাঢ় সবুজ-টিল (পড়তে সহজ), কালোতে উজ্জ্বল মিন্ট */
-:root[data-theme="light"] #meG stop:nth-child(1),:root[data-theme="pink"] #meG stop:nth-child(1){stop-color:#27c47c}
-:root[data-theme="light"] #meG stop:nth-child(2),:root[data-theme="pink"] #meG stop:nth-child(2){stop-color:#0e98a6}
+:root[data-theme="light"] #meG stop:nth-child(1){stop-color:#27c47c}
+:root[data-theme="light"] #meG stop:nth-child(2){stop-color:#0e98a6}
 :root[data-theme="light"] .quick{background:linear-gradient(135deg,rgba(40,200,140,.2),rgba(255,255,255,.85) 65%);border-color:rgba(40,190,140,.45)}
-:root[data-theme="pink"] .quick{background:linear-gradient(135deg,rgba(40,200,140,.17),rgba(255,255,255,.86) 65%);border-color:rgba(40,190,140,.4)}
 .me-av{background:conic-gradient(from 200deg,#fff3b8,#34c9a3,#e2b13a,#9cf0b4,#fff3b8);box-shadow:0 6px 22px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.2)}
 
 /* ছোট ফোনে (৩৭০px-এর কম) SVIP লেখা আর প্রতীক একটু ছোট, যেন একে অপরের উপর না পড়ে */

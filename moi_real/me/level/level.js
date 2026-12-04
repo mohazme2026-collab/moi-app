@@ -7,13 +7,7 @@
     const ME = '../index.html';   /* level ফোল্ডার me-এর ভিতরে, তাই এক ধাপ উপরে = Me পেজ */
     const MAXLV = 100;
 
-    /* ─── কোন লেভেলে পৌঁছাতে মোট কত কয়েন লাগে ───
-       LEVEL_COINS[n] = লেভেল n-এ উঠতে মোট কয়েন। এখন সব ০ — হিসাবটা পরে এখানে বসবে।
-       (To upgrade = পরের লেভেলের কয়েন − আপনার Consumption, প্রোগ্রেস বার = Consumption ÷ পরের লেভেলের কয়েন) */
-    const LEVEL_COINS = {};
-    /* অ্যাপের আসল লেভেল-হিসাবের সাথে মিল: লেভেল n = xp ≥ 50·n·(n−1); গিফটে খরচের অর্ধেক xp হয় → কয়েন ≈ 100·n·(n−1) */
-    for (let i = 1; i <= MAXLV + 1; i++) LEVEL_COINS[i] = 100 * i * (i - 1);
-
+    /* লেভেল n পূর্ণ করতে পুরো MOILv.cost(n) ডায়মন্ড গিফট লাগে; আগের জমা ধরা হয় না। ডেটা: users/<uid>.level, lvProg, lvDays, rtMs, rtOk */
     const cardsEl = $('lvCards');
     let cards = [], cur = 1, toastT = null;
 
@@ -39,12 +33,8 @@
         const p = window.MOIAuth && MOIAuth.profile; if (p && p.uid) return p;
         try { return JSON.parse(localStorage.getItem('moi_user')) || null; } catch(e){ return null; }
     }
-    /* Consumption = গিফটে খরচ আর xp (মিশন ইত্যাদি) — যেটা বেশি; এতে আপনার আসল লেভেলের সাথে এই পেজ সবসময় মিলে থাকে */
-    const consumption = () => {
-        const p = me(); if (!p) return 0;
-        const lv = Math.max(1, Math.min(MAXLV, Number(p.level) || 1));
-        return Math.max(0, Number(p.giftsSent) || 0, (Number(p.xp) || 0) * 2, LEVEL_COINS[lv]);
-    };
+    const udoc = () => { const p = me(); try { return p ? Object.assign({}, p, (window.getUser && getUser(p.uid)) || {}) : {}; } catch(e){ return p || {}; } };
+    const myLevel = () => Math.max(1, Math.min(MAXLV, Number(udoc().level) || 1));
 
     /* ১–১০০ কার্ড বানানো */
     function build(){
@@ -59,24 +49,20 @@
     }
 
     const fmt = v => Math.floor(v).toString();
-    function renderNumbers(){
-        if (!$('lvCons')) return;
-        const c = consumption(), next = LEVEL_COINS[Math.min(cur + 1, MAXLV + 1)] || 0;
-        $('lvCons').textContent = fmt(c);
-        $('lvUp').textContent = Math.max(0, next - c).toFixed(2);
-    }
-    /* প্রতিটা কার্ডের বার: বাঁয়ে = এই লেভেলে এখন পর্যন্ত কত ডায়মন্ড জমেছে, ডানে = পূর্ণ হতে আর কত লাগবে।
-       আগের লেভেলের কার্ড = পূর্ণ, পরের লেভেলের কার্ড = ফাঁকা (পুরো দাম দেখায়) */
+    const short = n => { n = Math.floor(Number(n) || 0); if (n < 10000) return n.toLocaleString('en'); const U = [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']]; for (const u of U) if (n >= u[0]) return String(Math.floor(n / u[0] * 10) / 10).replace(/\.0$/, '') + u[1]; return String(n); };
+    function renderNumbers(){}
+    /* প্রতিটা কার্ডের বার: আগের লেভেল = পূর্ণ, এখনকার লেভেল = এ পর্যন্ত জমা, পরের লেভেল = ফাঁকা (পুরো দাম) */
     function renderBars(){
-        const c = consumption(), f = v => Math.floor(v).toLocaleString('en');
+        const U = udoc(), my = myLevel(), prog = Number(U.lvProg) || 0;
         cards.forEach((card, i) => {
-            const n = i + 1, lo = LEVEL_COINS[n] || 0, hi = LEVEL_COINS[Math.min(n + 1, MAXLV + 1)] || lo, span = Math.max(1, hi - lo);
-            const done = Math.max(0, Math.min(span, c - lo)), need = span - done;
-            card.querySelector('.fill').style.width = (done / span * 100) + '%';
-            card.querySelector('.tl').textContent = '💎 ' + f(done);
-            card.querySelector('.tr').textContent = n >= MAXLV ? 'MAX' : f(need) + ' বাকি';
+            const n = i + 1, cost = MOILv.cost(n);
+            const done = n < my ? cost : n === my ? Math.min(cost, prog) : 0, need = cost - done;
+            card.querySelector('.fill').style.width = (done / cost * 100) + '%';
+            card.querySelector('.tl').textContent = '💎 ' + short(done);
+            card.querySelector('.tr').textContent = n >= MAXLV && n <= my ? 'MAX' : short(need) + ' বাকি';
         });
     }
+    /* রুমে সময়ের হিসাব (৪ ঘণ্টা/দিন, ৫ দিনে +১ লেভেল) পেজে দেখানো হয় না — চুপচাপ কোডে চলে: shared/core/roomtime.js + economy H.roomTime */
     function renderUser(){
         const p = me(); if (!p) return;
         const name = p.name || 'User', photo = p.photo || ph(name);
@@ -104,9 +90,9 @@
 
     function init(){
         build(); renderUser(); renderBars();
-        const p = me(), start = Math.max(1, Math.min(MAXLV, Number(p && p.level) || 1));   /* শুরুতে আপনার নিজের লেভেলের কার্ড */
+        const start = myLevel();   /* শুরুতে আপনার নিজের লেভেলের কার্ড */
         setLevel(start); requestAnimationFrame(() => goTo(start, false));
-        window.addEventListener('moi:sync', e => { const k = (e.detail && e.detail.key) || ''; if (k === 'moi_demo_users' || k === 'moi_user'){ renderUser(); renderBars(); renderNumbers(); } });
+        window.addEventListener('moi:sync', e => { const k = (e.detail && e.detail.key) || ''; if (k === 'moi_demo_users' || k === 'moi_user'){ renderUser(); renderBars(); } });
     }
     (window.MOIReady || Promise.resolve()).then(() => { try { init(); } catch(e){ console.error('[Level]', e); } });
 })();

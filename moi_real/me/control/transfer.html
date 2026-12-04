@@ -6,6 +6,7 @@
 <title>MOI — Sell</title>
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
 <link rel="stylesheet" href="ctl.css">
+<script src="../../shared/theme/subskin.js"></script>
 </head>
 <body>
 <div class="c-bg"></div>
@@ -42,6 +43,18 @@
   </div>
 </div>
 
+<!-- বিক্রির নিশ্চিতকরণ: বোতাম চেপে ধরে রাখতে হয় -->
+<div class="t-mask" id="hMask">
+  <div class="t-pop">
+    <h2>Confirm sale</h2>
+    <div class="who"><img id="hAv" alt=""></div>
+    <p class="h-txt" id="hTxt"></p>
+    <p class="h-note">টাকা আপনার ব্যালান্স থেকে কেটে সেলারকে যাবে। এটা ফেরত হয় না।</p>
+    <button class="h-btn" id="hBtn" type="button"><u></u><span>Hold to confirm</span></button>
+    <button class="t-cancel h-cancel" id="hCancel" type="button">Cancel</button>
+  </div>
+</div>
+
 <div class="c-toast" id="cToast"></div>
 
 <script src="../../shared/config.js"></script>
@@ -54,5 +67,7 @@
 <script src="../../shared/core/auth.js"></script>
 <script src="icons.js"></script>
 <script src="transfer.js"></script>
+<script src="../../shared/i18n/en-ui.js"></script>
+<script src="../../shared/i18n/auto.js"></script>
 </body>
 </html>

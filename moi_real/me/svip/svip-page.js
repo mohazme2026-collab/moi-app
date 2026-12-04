@@ -3,16 +3,15 @@
    ───────── সেটিংস (দরকার হলে এখানেই বদলান) ───────── */
 (function(){
     'use strict';
-    const DEMO_RECHARGE = 3500;      /* ডেমোতে প্রথমবার যে পরিমাণ রিচার্জ ধরা হবে। আসল হলে 0 করে দিন */
     const VALID_DAYS = 90;              /* SVIP কতদিন চলবে */
     const LEVELS = [                    /* need = এই লেভেল চালু করতে কত ডায়মন্ড রিচার্জ লাগবে (পরে আরও লেভেল এখানে যোগ হবে) */
-        { n: 1, need: 10000, c1: '#b46bff', c2: '#4a1a8a', bg: '#1a0b33', tt: ['#fff3b0', '#f2b92e'] }
+        { n: 1, need: 500000, c1: '#b46bff', c2: '#4a1a8a', bg: '#1a0b33', tt: ['#fff3b0', '#f2b92e'] }
     ];
     const EMB = n => 'svip/art/svip_emb' + n + '.webp', PLATE = 'svip/art/svip_plate.webp';
     
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmt = n => Math.round(Number(n) || 0).toLocaleString('en-US');
-    const short = n => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : fmt(n));
+    const short = n => { n = Math.floor(Number(n) || 0); const U = [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']]; if (n < 1e4) return n.toLocaleString('en-US'); for (const u of U) if (n >= u[0]) return String(Math.floor(n / u[0] * 10) / 10).replace(/\.0$/, '') + u[1]; return String(n); };
     const PH = n => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#4a3a2a"/><text x="50" y="66" text-anchor="middle" font-family="sans-serif" font-size="46" font-weight="700" fill="#f3d27a">' + esc((n || 'U').charAt(0)) + '</text></svg>');
     const GEM = '<svg class="sv-gem" viewBox="0 0 512 512" aria-hidden="true"><path fill="url(#svGemG)" d="M116.7 33.8c4.5-6.1 11.7-9.8 19.3-9.8h240c7.6 0 14.8 3.6 19.3 9.8l112 152c6.8 9.2 6.1 21.9-1.5 30.4l-232 256c-4.5 5-11 7.9-17.8 7.9s-13.2-2.9-17.8-7.9l-232-256c-7.7-8.5-8.3-21.2-1.5-30.4zm38.5 39.8c-3.3 2.5-4.2 7-2.1 10.5l57.4 95.7L63.3 192c-4.1.3-7.3 3.8-7.3 8s3.2 7.6 7.3 8l192 16h1.3l192-16c4.1-.3 7.3-3.8 7.3-8s-3.2-7.6-7.3-8l-147.2-12.3 57.4-95.6c2.1-3.5 1.2-8.1-2.1-10.5s-7.9-2-10.7 1l-90 97.6-90.1-97.6c-2.8-3-7.4-3.4-10.7-1"/></svg>';
     const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -21,24 +20,17 @@
 
     /* ═══ ডেটা: রিচার্জ, লেভেল, ব্যাজ লুকানো ═══ */
     const prof = () => { const p = window.MOIAuth && MOIAuth.profile; return p && p.uid ? p : null; };
-    const K = { rc: u => 'moi_svip_points_' + u, lv: u => 'moi_svip_level_' + u, hide: u => 'moi_svip_hide_' + u };
-    const rd = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } };
-    const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
-
-    function points(){
-        const p = prof(); if (!p) return 0;
-        let v = rd(K.rc(p.uid), null);
-        if (v == null){ v = DEMO_RECHARGE; wr(K.rc(p.uid), v); }
-        return Number(v) || 0;
-    }
-    function addPoints(n){ const p = prof(); if (!p) return; wr(K.rc(p.uid), points() + (Number(n) || 0)); }
+    /* ডেটাবেস: users/<uid> → svipPts (মিটার), rechargeTotal (মোট রিচার্জ), svip {level,since,until}, svipHide.
+       svipPts/rechargeTotal শুধু ইকোনমি (সেলার রিচার্জ + মানি কার্ড এক্সচেঞ্জ) বাড়ায়; চালু করা economy.svipActivate */
+    const udoc = uid => { try { return (window.getUser && getUser(uid)) || {}; } catch(e){ return {}; } };
+    function points(){ const p = prof(); return p ? (Number(udoc(p.uid).svipPts) || 0) : 0; }
+    function addPoints(){ /* এখন আর ফোনে বাড়ানো যায় না — সার্ভারে বাড়ে */ }
     function active(){                       /* এখন যে SVIP চালু আছে: {level, until} বা null */
         const p = prof(); if (!p) return null;
-        const a = rd(K.lv(p.uid), null);
-        if (a && a.until && a.until < Date.now()){ try { localStorage.removeItem(K.lv(p.uid)); } catch(e){} return null; }
-        return a;
+        const a = udoc(p.uid).svip;
+        return a && a.level && (!a.until || a.until > Date.now()) ? a : null;
     }
-    const isHidden = uid => { const p = uid || (prof() && prof().uid); return !!rd(K.hide(p), false); };
+    const isHidden = uid => { const p = uid || (prof() && prof().uid); return !!udoc(p).svipHide; };
 
     /* ═══ ছোট SVIP পিল (লিস্টে নামের নিচে) ═══ */
     function pillLevel(pts){ let n = 0; LEVELS.forEach(L => { if (pts >= L.need) n = L.n; }); return n || 1; }
@@ -50,14 +42,15 @@
     function toast(m){ const t = $('.sv-toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 1900); }
 
     function cardHtml(L){
-        const pts = points(), a = active();
+        const a = active(), isCur = a && a.level === L.n;
+        const pts = isCur ? points() + L.need : points();          /* চালু থাকলে দাগ পূর্ণ, মেয়াদ শেষ না হওয়া পর্যন্ত খালি হয় না */
         const pc = Math.max(0, Math.min(100, (pts / L.need) * 100));
-        const left = Math.max(0, L.need - pts), isCur = a && a.level === L.n;
+        const left = Math.max(0, L.need - pts);
         return '<div class="sv-slide" data-n="' + L.n + '"><div class="sv-plate"><img class="pl-bg" src="' + PLATE + '" alt="" draggable="false">' +
             '<i class="pl-glint"></i><img class="pl-emb" src="' + EMB(L.n) + '" alt="SVIP' + L.n + '" draggable="false">' +
-            '<div class="pl-info"><div class="pl-rc">Recharged: ' + fmt(pts) + ' ' + GEM + '</div>' +
+            '<div class="pl-info"><div class="pl-rc">Recharged: ' + short(pts) + ' ' + GEM + '</div>' +
             '<div class="pl-row"><div class="pl-bar"><i style="width:' + pc.toFixed(1) + '%"></i></div><span class="pl-n">SVIP' + L.n + '</span>' +
-            '<span class="pl-left">' + fmt(left) + '</span>' + GEM + '<button class="pl-act' + (isCur ? ' on' : '') + '" data-act="activate" data-n="' + L.n + '">' + (isCur ? 'Activated' : 'Activate') + '</button></div></div></div></div>';
+            (left > 0 ? '<span class="pl-left">' + short(left) + '</span>' + GEM : '') + (isCur ? '<span class="pl-left">Until ' + new Date(a.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }) + '</span><button class="pl-act on" disabled>Activated</button>' : left <= 0 ? '<button class="pl-act" data-act="activate" data-n="' + L.n + '">Activate</button>' : '') + '</div></div></div></div>';
     }
     function slidesHtml(){
         return LEVELS.map(cardHtml).join('') + '<div class="sv-slide" data-n="2"><div class="sv-plate tuned"><img class="pl-bg" src="' + PLATE + '" alt="" draggable="false"><div class="pl-st">Stay Tuned</div></div></div>';
@@ -104,14 +97,18 @@
         if (t) t.textContent = 'SVIP' + (a ? a.level : 1);
     }
 
-    function activate(n){
+    let busy = false;
+    async function activate(n){
         const L = LEVELS[n - 1], pts = points(), a = active();
+        if (busy) return;
         if (a && a.level === n){ toast('SVIP' + n + ' is already active'); return; }
         if (pts < L.need){ toast('Recharge ' + fmt(L.need - pts) + ' more to activate SVIP' + n); return; }
-        const p = prof(); if (!p) return;
-        wr(K.rc(p.uid), 0);                                  /* আপগ্রেড হলে পয়েন্ট শূন্য হয় (নিয়মে লেখা) */
-        wr(K.lv(p.uid), { level: n, until: Date.now() + VALID_DAYS * 86400000 });
-        refreshCards(); toast('SVIP' + n + ' activated for ' + VALID_DAYS + ' days');
+        busy = true;
+        try {
+            const r = await MOIEco.try('svipActivate', { level: n });
+            if (r && r.ok){ saveUser(prof().uid, { svip: r.svip, svipPts: Math.max(0, points() - L.need) }); refreshCards(); toast('SVIP' + n + ' activated for ' + VALID_DAYS + ' days'); }
+        } catch(e){ toast('Try again'); }
+        busy = false;
     }
 
     function build(){
@@ -137,7 +134,7 @@
                 if (best !== idx) setIndex(best, true);
             }, 70);
         });
-        $('.sv-hide input').addEventListener('change', e => { const p = prof(); if (p) wr(K.hide(p.uid), e.target.checked); toast(e.target.checked ? 'SVIP badge hidden in rooms' : 'SVIP badge visible in rooms'); });
+        $('.sv-hide input').addEventListener('change', e => { const p = prof(); if (p && window.saveUser) saveUser(p.uid, { svipHide: !!e.target.checked }); toast(e.target.checked ? 'SVIP badge hidden in rooms' : 'SVIP badge visible in rooms'); });
         window.addEventListener('popstate', () => {
             if (!root || !root.classList.contains('show')) return;
             if (pushed > 0) pushed--;
@@ -163,7 +160,7 @@
         if (helpEl) return;
         helpEl = document.createElement('div'); helpEl.className = 'sv-help';
         helpEl.innerHTML = '<div class="sv-hb"><p><b>1、SVIP Points</b><br>Charge 1 diamond to get 1 point</p>' +
-            '<p><b>2、SVIP upgrade</b><br>SVIP points will be upgraded immediately after reaching a new level. After upgrading, the points will be cleared. SVIP is valid for ' + VALID_DAYS + ' days.</p>' +
+            '<p><b>2、SVIP upgrade</b><br>SVIP points will be upgraded immediately after reaching a new level. The bar stays full while SVIP is active. SVIP is valid for ' + VALID_DAYS + ' days.</p>' +
             '<p><b>3、SVIP downgrade</b><br>After SVIP expires, the experience points between the current level and the previous level will be deducted, and the remaining total experience will determine the new SVIP level.</p></div>';
         helpEl.addEventListener('click', e => { if (e.target === helpEl) closeHelpUi(); });
         root.appendChild(helpEl);
@@ -173,31 +170,27 @@
     function closeHelp(){ if (helpEl){ helpEl.remove(); helpEl = null; } }
 
     /* ═══ SVIP List (ট্রফি) ═══ */
-    function ranking(){
-        const p = prof(), rows = [], U = (window.DEMO && DEMO.USERS) || {};
-        const uids = Object.keys(U).filter(u => U[u] && U[u].name && (!p || u !== p.uid));
-        uids.forEach((u, i) => {
-            const h = ((i * 2654435761) >>> 0) % 1000;                          /* সবসময় একই সংখ্যা */
-            const v = Math.round(3.3e6 * Math.pow(0.86, i) * (0.9 + h / 5000));
-            rows.push({ uid: u, name: U[u].name, photo: U[u].photo, pts: v });
-        });
-        const mine = { uid: p ? p.uid : '', name: p ? p.name : 'You', photo: p ? p.photo : '', pts: points(), me: true };
+    function ranking(){                       /* আসল: users.rechargeTotal অনুযায়ী (শূন্য যাদের তারা তালিকায় আসে না) */
+        const p = prof(), rows = []; let all = {}; try { all = window.getAllUsers ? getAllUsers() : {}; } catch(e){}
+        Object.keys(all).forEach(u => { const x = all[u]; const t = Number(x && x.rechargeTotal) || 0; if (x && x.name && t > 0 && (!p || u !== p.uid)) rows.push({ uid: u, name: x.name, photo: x.photo, pts: t, lv: x.svip && x.svip.level }); });
+        const my = p ? udoc(p.uid) : {};
+        const mine = { uid: p ? p.uid : '', name: p ? p.name : 'You', photo: p ? p.photo : '', pts: Number(my.rechargeTotal) || 0, me: true, lv: my.svip && my.svip.level };
         rows.push(mine);
         rows.sort((a, b) => b.pts - a.pts);
         rows.forEach((r, i) => { r.rank = i + 1; });
-        return { rows: rows.slice(0, 50), mine, all: rows };
+        return { rows: rows.filter(r => r.pts > 0 || r.me).slice(0, 50), mine, all: rows };
     }
     const av = r => '<img src="' + esc(r.photo || PH(r.name)) + '" onerror="this.onerror=null;this.src=\'' + PH(r.name) + '\'" alt="">';
     function openList(){
         if (listEl) return;
         const R = ranking(), top = R.rows.slice(0, 3), rest = R.rows.slice(3);
-        const slot = (r, k, crown) => r ? '<div class="sv-pd p' + k + '"><div class="sv-pa">' + CROWN(crown) + av(r) + '</div>' + pill(pillLevel(r.pts)) + '<b class="sv-pn2">' + esc(r.name) + '</b><span class="sv-pv2">' + fmt(r.pts) + ' ' + GEM + '</span></div>' : '';
+        const slot = (r, k, crown) => r ? '<div class="sv-pd p' + k + '"><div class="sv-pa">' + CROWN(crown) + av(r) + '</div>' + pill(r.lv || 1) + '<b class="sv-pn2">' + esc(r.name) + '</b><span class="sv-pv2">' + fmt(r.pts) + ' ' + GEM + '</span></div>' : '';
         const idxMine = R.all.indexOf(R.mine), above = idxMine > 0 ? R.all[idxMine - 1] : null;
         listEl = document.createElement('section'); listEl.className = 'sv-list';
         listEl.innerHTML = '<div class="sv-fx"></div><header class="sv-top"><button class="sv-back" data-act="listback" aria-label="Back">' + BACK + '</button><div class="sv-title">SVIPList</div><span class="sv-sp"></span></header>' +
             '<div class="sv-ls"><div class="sv-podium"><i class="sv-tri"></i>' + slot(top[1], 2, '#cfe3ff') + slot(top[0], 1, '#ffd34a') + slot(top[2], 3, '#ff9a5c') +
             '<span class="sv-n n2">2</span><span class="sv-n n1">1</span><span class="sv-n n3">3</span></div>' +
-            '<div class="sv-rows">' + rest.map(r => '<div class="sv-row' + (r.me ? ' me' : '') + '"><span class="rk">' + r.rank + '</span><span class="ra">' + av(r) + '</span><div class="rt"><b>' + esc(r.name) + '</b>' + pill(pillLevel(r.pts)) + '</div><span class="rv">' + fmt(r.pts) + ' ' + GEM + '</span></div>').join('') + '</div></div>' +
+            '<div class="sv-rows">' + rest.map(r => '<div class="sv-row' + (r.me ? ' me' : '') + '"><span class="rk">' + r.rank + '</span><span class="ra">' + av(r) + '</span><div class="rt"><b>' + esc(r.name) + '</b>' + pill(r.lv || 1) + '</div><span class="rv">' + fmt(r.pts) + ' ' + GEM + '</span></div>').join('') + '</div></div>' +
             '<div class="sv-mine"><span class="rk">' + (R.mine.rank <= 50 ? R.mine.rank : '-') + '</span><span class="ra">' + av(R.mine) + '</span><b class="mn">' + esc(R.mine.name) + '</b>' +
             '<div class="mv"><span>' + fmt(R.mine.pts) + ' ' + GEM + '</span><em>To previous place: ' + (above ? fmt(above.pts - R.mine.pts) : 0) + '</em></div></div>';
         root.appendChild(listEl);
@@ -218,6 +211,7 @@
         try { history.pushState({ moiSvip: 1 }, ''); pushed = 1; } catch(e){ pushed = 0; }
     }
 
+    window.addEventListener('moi:sync', e => { try { const k = e.detail && e.detail.key; if (root && root.classList.contains('show') && (!k || /demo_users/.test(k))) refreshCards(); } catch(x){} });
     window.MOISvip = { open, addPoints, points, active, isHidden, pill, LEVELS };
 
     function init(){

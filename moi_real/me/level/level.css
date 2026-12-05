@@ -19,7 +19,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 /* কার্ড */
 .lv-cards{position:relative;display:flex;gap:8px;overflow-x:auto;padding:0 5.5%;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .lv-cards::-webkit-scrollbar{display:none}
-.lv-card{position:relative;flex:0 0 100%;scroll-snap-align:center;height:156px;border-radius:22px;overflow:hidden;
+.lv-card{content-visibility:auto;contain-intrinsic-height:156px;position:relative;flex:0 0 100%;scroll-snap-align:center;height:156px;border-radius:22px;overflow:hidden;
   background:linear-gradient(135deg,#c8a16a 0%,#d9bb86 48%,#b98f58 100%);border:1px solid rgba(255,235,190,.35);box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3)}
 .lv-card .wm{position:absolute;left:34%;top:14%;font-size:62px;font-weight:800;letter-spacing:8px;color:rgba(255,255,255,.1);pointer-events:none}
 .lv-card .lvn{position:absolute;left:5%;top:14px;font-size:56px;font-weight:700;line-height:1.25;color:#fff;text-shadow:0 2px 8px rgba(120,70,10,.25)}

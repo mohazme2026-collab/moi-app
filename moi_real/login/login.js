@@ -36,7 +36,7 @@ function redirectFor(p){
     $('redirectWho').textContent = 'স্বাগতম, ' + (p.name || 'User') + '! নিয়ে যাওয়া হচ্ছে…';
     $('redirectCounter').textContent = '';
     const url = '../shell.html';   /* প্যানেল এখন Me পেজের বাটনে */
-    setTimeout(() => location.replace(url), 700);
+    setTimeout(() => location.replace(url), 250);   /* স্বাগতম লেখাটা দেখার মতো সময় — আগে ৭০০ms ছিল */
 }
 
 /* লগইনের পর: প্রোফাইল অসম্পূর্ণ হলে সেটআপ, নইলে সরাসরি */

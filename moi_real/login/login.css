@@ -23,12 +23,13 @@ body{
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
 
 .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;mix-blend-mode:screen;
+.blob{position:absolute;border-radius:50%;opacity:.55;mix-blend-mode:screen;
   transform:translate3d(calc(var(--px)*-46px),calc(var(--py)*-46px),0);
   transition:transform .6s cubic-bezier(.2,.8,.2,1);will-change:transform;}
 .b1{width:520px;height:520px;left:-140px;top:-120px;background:radial-gradient(circle,var(--c1) 0%,rgba(var(--c1-rgb),0) 68%);animation:drift1 16s ease-in-out infinite alternate;}
 .b2{width:560px;height:560px;right:-160px;bottom:-160px;background:radial-gradient(circle,var(--c2) 0%,rgba(var(--c2-rgb),0) 68%);animation:drift2 19s ease-in-out infinite alternate;}
 .b3{width:440px;height:440px;left:38%;top:34%;background:radial-gradient(circle,var(--c1) 0%,rgba(var(--c1-rgb),0) 70%);animation:drift3 22s ease-in-out infinite alternate;opacity:.45;}
+/* blur(90px) हटানো: গ্রেডিয়েন্ট নিজেই নরম; এই ফিল্টারটা প্রতি ফ্রেমে পুরো স্ক্রিন ঝাপসা করত (ফ্রেম ~৮৮ms → ~২৭ms, ৪× ধীর CPU) */
 @keyframes drift1{to{transform:translate(70px,60px) scale(1.18)}}
 @keyframes drift2{to{transform:translate(-60px,-70px) scale(1.22)}}
 @keyframes drift3{to{transform:translate(-50px,50px) scale(1.15)}}

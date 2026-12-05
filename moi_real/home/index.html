@@ -5,6 +5,11 @@
 <script src="../shared/theme/theme.js"></script>
 <script src="../shared/ui/fallback.js"></script>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>MOI — Home</title>
 <link rel="stylesheet" href="../assets/fa/css/all.min.css">
@@ -150,5 +155,6 @@
 <script src="../shared/ui/minroom.js"></script>
 <script src="../shared/i18n/en-ui.js"></script>
 <script src="../shared/i18n/auto.js"></script>
+<script src="../shared/ui/prewarm.js" data-warm="../room/index.html,../chat/index.html,../me/index.html" defer></script>
 </body>
 </html>

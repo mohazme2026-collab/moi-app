@@ -27,7 +27,7 @@ console.log('[MOI] particles.js loaded');
 
     const seed = () => {
         P.length = 0;
-        const n = window.innerWidth < 640 ? 34 : 62;
+        const n = window.innerWidth < 640 ? 22 : 40;
         for (let i = 0; i < n; i++){
             P.push({
                 x: Math.random() * W, y: Math.random() * H,
@@ -42,7 +42,7 @@ console.log('[MOI] particles.js loaded');
     };
 
     const resize = () => {
-        DPR = Math.min(devicePixelRatio || 1, 2);
+        DPR = 1;   /* নরম আলোর বিন্দু — ১x এ চোখে পার্থক্য নেই, GPU/ব্যাটারি অর্ধেকেরও কম */
         W = innerWidth; H = innerHeight;
         cv.width = W * DPR; cv.height = H * DPR;
         cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -50,7 +50,12 @@ console.log('[MOI] particles.js loaded');
         seed();
     };
 
-    const frame = () => {
+    let last = 0;
+    const frame = (now) => {
+        requestAnimationFrame(frame);
+        if (document.hidden) return;                          /* ব্যাকগ্রাউন্ডে আঁকা বন্ধ */
+        if (now - last < 33) return;                          /* ৩০ ফ্রেম/সেকেন্ড-ই যথেষ্ট; বাটনের জন্য মেইন থ্রেড ফাঁকা থাকে */
+        last = now;
         ctx.clearRect(0,0,W,H);
         ctx.globalCompositeOperation = 'lighter';
         for (const p of P){
@@ -66,7 +71,6 @@ console.log('[MOI] particles.js loaded');
         }
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
-        requestAnimationFrame(frame);
     };
 
     addEventListener('resize', resize, { passive:true });

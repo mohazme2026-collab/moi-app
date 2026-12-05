@@ -90,7 +90,7 @@ function initModal(){
                 saveRoom(id, { logo: url });
             }
             document.getElementById('roomModal').classList.remove('show');
-            setTimeout(() => { (window.top !== window && window.top.MOIShell) ? window.top.MOIShell.openRoom(id) : (location.href = window.LINKS.room + '?room=' + encodeURIComponent(id)); }, 300);
+            setTimeout(() => { (window.top !== window && window.top.MOIShell) ? window.top.MOIShell.openRoom(id) : (location.href = window.LINKS.room + '?room=' + encodeURIComponent(id)); }, 100);
         } catch(err){
             alert('রুম বানানো যায়নি: ' + (err.userMsg || err.message));
             btn.innerHTML = oldTxt;

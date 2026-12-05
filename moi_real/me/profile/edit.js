@@ -83,7 +83,7 @@
         const patch = { name: d.name, birthday: d.birthday, gender: d.gender, country: d.country, bio: d.bio, photo: d.photo, photoWall: d.photoWall.slice(0, 1), photoWallN: d.photoWall.length };
         try { saveUser(p.uid, patch); const cur = getCurrentUser && getCurrentUser(); if (cur && setCurrentUser) setCurrentUser(Object.assign({}, cur, { name: d.name, photo: d.photo })); } catch(e){ console.error(e); toast('সেভ হয়নি'); return; }
         toast('সেভ হয়েছে ✓'); orig = JSON.parse(JSON.stringify(d)); $('bSave').disabled = true;
-        setTimeout(() => { location.href = 'myprofile.html'; }, 700);
+        setTimeout(() => { location.href = 'myprofile.html'; }, 400);
     }
     function back(){ if (isDirty() && !confirm('সেভ না করে বের হবেন?')) return; location.href = 'myprofile.html'; }
 

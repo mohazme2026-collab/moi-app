@@ -45,11 +45,23 @@ console.log('[MOI] sync-routes.js loaded');
                 if (d.exists){ usersMap[me()] = norm(d.data()); pushUsers(); }
                 else { usersMap[me()] = usersMap[me()] || undefined; pushUsers(); }
             }, warn('own user')));
-            /* সাম্প্রতিক সক্রিয় ইউজার (লিডারবোর্ড, Discover) */
-            stops.push(db.collection('users').orderBy('lastSeen', 'desc').limit(120).onSnapshot(snap => {
-                snap.forEach(d => { if (d.id !== me()) usersMap[d.id] = norm(d.data()); });
-                pushUsers();
-            }, warn('users list')));
+            /* সাম্প্রতিক সক্রিয় ইউজার (লিডারবোর্ড, Discover)।
+               ⚠ আগে এটা লাইভ listener ছিল। প্রতিটা ইউজার প্রতি ২ মিনিটে lastSeen লেখে, আর লাইভ listener মানে সেই প্রতিটা লেখা
+               প্রতিটা অনলাইন ইউজারের ফোনে পৌঁছায় — N জন ইউজারে প্রতি সেকেন্ডে প্রায় N×N/১২০ রিড (১,০০০ জনে ~৮,৩০০; ১০,০০০ জনে ~৮,৩০,০০০)।
+               এখন: পেজ খোলার সময় একবার + পেজ দেখা গেলে প্রতি ২ মিনিটে একবার টানা (N×১২০/১২০ = প্রায় N রিড/সেকেন্ড)। নিজের ডক ওপরে লাইভই আছে। */
+            let timer = null, last = 0, busy = false;
+            const pull = () => {
+                if (busy) return; busy = true; last = Date.now();
+                db.collection('users').orderBy('lastSeen', 'desc').limit(120).get().then(snap => {
+                    snap.forEach(d => { if (d.id !== me()) usersMap[d.id] = norm(d.data()); });
+                    pushUsers();
+                }).catch(warn('users list')).then(() => { busy = false; });
+            };
+            const onVis = () => { if (!document.hidden && Date.now() - last > 60000) pull(); };
+            pull();
+            timer = setInterval(() => { if (!document.hidden) pull(); }, 120000);
+            document.addEventListener('visibilitychange', onVis);
+            stops.push(() => { clearInterval(timer); document.removeEventListener('visibilitychange', onVis); });
             return () => stops.forEach(f => f());
         },
         write(key, ctx, next, prev){
@@ -376,13 +388,26 @@ console.log('[MOI] sync-routes.js loaded');
         }
     });
 
-    /* ───────── ৯) কোন রুমে কতজন (লাইভ উপস্থিতি) ───────── */
+    /* ───────── ৯) কোন রুমে কতজন (লাইভ উপস্থিতি) ─────────
+       রুম-কাউন্ট ও রুমের-ছবি দুই কী-ই একই roomPresence নোড দেখে — আগে প্রতিটা আলাদা listener খুলত (একই ডাটা দুইবার প্রসেস)।
+       এখন একটাই listener; দুই কী তার ডাটা ভাগ করে নেয়। শেষ গ্রাহক চলে গেলে listener বন্ধ। */
+    const PRES = { ref: null, cb: null, fns: new Set(), last: null };
+    function presenceSub(fn){
+        PRES.fns.add(fn);
+        if (!PRES.ref){
+            PRES.ref = rtdb.ref(LIVE + '/roomPresence');
+            PRES.cb = snap => { PRES.last = snap.val() || {}; PRES.fns.forEach(f => { try { f(PRES.last); } catch(e){} }); };
+            PRES.ref.on('value', PRES.cb, warn('presence'));
+        } else if (PRES.last){ const v = PRES.last; setTimeout(() => { if (PRES.fns.has(fn)) { try { fn(v); } catch(e){} } }, 0); }
+        return () => {
+            PRES.fns.delete(fn);
+            if (!PRES.fns.size && PRES.ref){ PRES.ref.off('value', PRES.cb); PRES.ref = null; PRES.cb = null; PRES.last = null; }
+        };
+    }
     S.addRoute({
         match: k => k === 'moi_room_counts' ? {} : null,
         sub(key, ctx, push){
-            const ref = rtdb.ref(LIVE + '/roomPresence');
-            const cb = snap => { const v = snap.val() || {}; const c = {}; Object.keys(v).forEach(r => { c[r] = Object.keys(v[r] || {}).length; }); push(c); };
-            ref.on('value', cb, warn('presence')); return () => ref.off('value', cb);
+            return presenceSub(v => { const c = {}; Object.keys(v).forEach(r => { c[r] = Object.keys(v[r] || {}).length; }); push(c); });
         }
     });
 
@@ -390,9 +415,7 @@ console.log('[MOI] sync-routes.js loaded');
     S.addRoute({
         match: k => k === 'moi_room_users' ? {} : null,
         sub(key, ctx, push){
-            const ref = rtdb.ref(LIVE + '/roomPresence');
-            const cb = snap => { const v = snap.val() || {}; const c = {}; Object.keys(v).forEach(r => { c[r] = Object.keys(v[r] || {}).slice(0, 12); }); push(c); };
-            ref.on('value', cb, warn('presence users')); return () => ref.off('value', cb);
+            return presenceSub(v => { const c = {}; Object.keys(v).forEach(r => { c[r] = Object.keys(v[r] || {}).slice(0, 12); }); push(c); });
         }
     });
     S.roomCount = id => (S.get('moi_room_counts', {}) || {})[id] || 0;

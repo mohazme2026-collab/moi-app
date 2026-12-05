@@ -1,0 +1,75 @@
+/* me/vip/vip.css — VIP পেজ (ড্রাগন থিম): ড্রাগন ব্যাকগ্রাউন্ড, ওপরে কার্ড, সুবিধার বক্স, নিচে ডায়মন্ডের দাম */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Poppins,"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;background:#0a0204;color:#fff;overflow:hidden}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+.vip-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:#0a0204 url(art/bg.webp) center/cover no-repeat}
+.vip-page{position:relative;z-index:1;max-width:520px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+
+.vip-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;height:62px;padding:8px 18px 0}
+.vip-back,.vip-top-space{width:42px;height:42px}
+.vip-back{display:grid;place-items:center;border-radius:50%;color:#f6dc9a;background:rgba(30,8,8,.72);border:1.5px solid #c9a24a;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.vip-back svg{width:22px;height:22px}
+.vip-back:active{transform:scale(.9)}
+.vip-title{font-family:"Playfair Display",Georgia,serif;font-size:32px;font-weight:700;letter-spacing:1px;color:#e9b46a;text-shadow:0 0 18px rgba(255,120,40,.6),0 2px 6px #000}
+
+/* ওপরের ড্রাগন কার্ড */
+.vip-head{flex:0 0 auto;padding:14px 12px 0;display:flex;flex-direction:column;align-items:center}
+.vh{position:relative;width:100%;max-width:480px}
+.vh-bg{display:block;width:100%;height:auto;position:relative;pointer-events:none}
+/* ছবির গোল ঘর ও নামের ঘর: ছবির মাপের শতকরা হারে (1079×351) */
+.vh-av{position:absolute;left:7.7%;top:37.9%;width:15.3%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#2a1010}
+.vh-nm{position:absolute;left:26.7%;width:51.2%;top:53.6%;height:24.2%;display:flex;align-items:center;justify-content:center;padding:0 12px;font-size:clamp(15px,4.6vw,22px);font-weight:800;color:#fff;text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.vip-left{margin-top:4px;font-size:12px;font-weight:700;color:#ffd9a0;text-shadow:0 1px 4px #000;min-height:16px}
+
+/* সুবিধার বক্স */
+.vip-panel{position:relative;flex:1 1 auto;min-height:150px;margin:38px 16px 0;border-radius:26px 26px 0 0;
+  background:linear-gradient(180deg,rgba(18,6,8,.88),rgba(8,3,5,.94));border:1.5px solid rgba(190,120,50,.7);border-bottom:0;
+  box-shadow:inset 0 1px 0 rgba(255,200,120,.15),0 -6px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;min-height:0}
+.vip-ribbon{position:absolute;left:50%;top:-30px;transform:translateX(-50%);z-index:3;padding:9px 44px 11px;white-space:nowrap;
+  background:linear-gradient(180deg,#5a1010,#2a0606);border:2px solid #c9a24a;border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.vip-ribbon span{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:800;font-size:28px;letter-spacing:.5px;
+  background:linear-gradient(180deg,#fff0c4,#e7b64e 55%,#b9780b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.vip-grid{flex:1 1 auto;min-height:0;overflow-y:auto;padding:46px 14px 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:26px 10px;align-content:start;-webkit-overflow-scrolling:touch}
+.vg{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.vg-art{position:relative;width:100%;aspect-ratio:4/3;display:grid;place-items:center}
+.vg-n{font-size:14px;font-weight:700;color:#f6e7bf;margin-top:6px}
+.vg-av{position:relative;width:52%;aspect-ratio:1;border-radius:50%;background:#1b0a0a}
+.vg-av>img:first-child{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.vg-strip{position:relative;width:96%}
+.vg-strip .bg{display:block;width:100%;height:auto;position:relative}
+.vg-strip .av{position:absolute;border-radius:50%;object-fit:cover}
+
+/* নিচের বার */
+.vip-bar{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,#0c0405,#050203);border-top:1.5px solid rgba(201,162,74,.5)}
+.vip-price{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:800;color:#fff;white-space:nowrap}
+.vip-price .gem{width:30px;height:30px}
+.vip-price small{font-size:12px;font-weight:600;color:rgba(255,255,255,.65);margin-left:2px}
+.vip-buy{flex:0 0 42%;height:52px;border-radius:14px;font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:27px;letter-spacing:1px;color:#f6dc9a;
+  background:linear-gradient(180deg,#7a1414,#3a0808);border:2.5px solid #d4aa4e;box-shadow:0 0 0 1.5px rgba(0,0,0,.7),0 6px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2);text-shadow:0 2px 4px rgba(0,0,0,.7);transition:transform .15s}
+.vip-buy:active{transform:scale(.95)}
+.vip-buy:disabled{opacity:.6}
+
+.vip-toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,16px);padding:10px 16px;border-radius:14px;background:rgba(30,8,8,.95);color:#fff;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+.vip-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-height:700px){.vip-top{height:52px}.vip-title{font-size:26px}.vip-panel{margin-top:30px}}
+.vg.wide{grid-column:1/-1}
+.vg.wide .vg-art{width:62%}
+
+.vip-page.owned .vip-panel{filter:brightness(.42) saturate(.7);transition:filter .3s}
+.vip-page.owned .vip-panel{position:relative}
+.vip-page.owned .vip-panel::after{content:"✓  You have VIP1";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 22px;border-radius:30px;font-weight:800;font-size:17px;color:#f6dc9a;background:rgba(30,8,8,.92);border:1.5px solid #c9973f;white-space:nowrap;filter:brightness(2.4)}
+.vip-page.owned .vip-buy{filter:grayscale(.7) brightness(.7);opacity:.85}
+.vip-pop{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:26px;background:rgba(0,0,0,.66);opacity:0;transition:opacity .2s}
+.vip-pop.in{opacity:1}
+.vp-box{width:100%;max-width:330px;text-align:center;padding:24px 20px 18px;border-radius:22px;background:linear-gradient(180deg,#3a0d0d,#1a0505);border:1.5px solid #c9973f;box-shadow:0 0 26px rgba(255,120,40,.3),0 14px 40px rgba(0,0,0,.6);transform:scale(.92);transition:transform .2s}
+.vip-pop.in .vp-box{transform:none}
+.vp-t{display:block;font-size:19px;font-weight:800;color:#f6dc9a;margin-bottom:8px}
+.vp-box p{margin:0 0 6px;font-size:14.5px;line-height:1.55;color:#f1dcdc}.vp-g{font-weight:800;color:#ffd75e}.vp-box p b{color:#ffd75e}
+.vp-ok{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;color:#3a1500;background:linear-gradient(180deg,#ffe58a,#e9a21e)}
+.vp-r{display:flex;gap:10px;margin-top:14px}.vp-r button{flex:1;height:44px;border-radius:12px;font-weight:800;font-size:15px;border:1.5px solid #c9973f;color:#f6dc9a;background:#2a0808;font-family:inherit}
+.vp-r .vp-yes{color:#3a1500;background:linear-gradient(180deg,#fff0a8,#ffc83a 60%,#f0a21a)}
+.vip-price .vip-cost,#vipCost{font-size:26px}
+.vip-page.owned .vip-buy{font-size:20px;letter-spacing:0}

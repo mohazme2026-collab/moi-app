@@ -1,0 +1,39 @@
+/* splash/splash.css — শুরুর পর্দা ও বিজ্ঞাপন পর্দা */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0620;overflow:hidden}
+.view{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease;overflow:hidden;background:#0b0620}
+.view.show{opacity:1;visibility:visible}
+.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 40%;animation:zoom 3.2s ease-out both}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.05)}}
+
+/* আলোর ঝিলিক: তির্যক সাদা-সোনালি আলো ছবির ওপর দিয়ে যায় */
+.shine{position:absolute;inset:-20% -60%;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent 42%,rgba(255,236,170,.0) 44%,rgba(255,244,200,.75) 50%,rgba(255,236,170,.0) 56%,transparent 58%);
+  transform:translateX(-70%);animation:sweep 1.5s ease-in-out .35s infinite}
+@keyframes sweep{0%{transform:translateX(-70%)}60%,100%{transform:translateX(70%)}}
+
+/* লেখার জায়গায় সোনালি আলোর ঝলক */
+.flash{position:absolute;left:50%;top:21%;width:90%;height:14%;transform:translate(-50%,-50%);pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(closest-side,rgba(255,226,120,.85),rgba(255,200,60,.25) 55%,transparent 75%);
+  opacity:0;animation:flash 1.5s ease-in-out .5s infinite}
+@keyframes flash{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.85)}45%{opacity:.9;transform:translate(-50%,-50%) scale(1.08)}}
+
+/* মিটমিট তারা */
+.stars{position:absolute;inset:0;pointer-events:none}
+.stars i{position:absolute;width:16px;height:16px;opacity:0;animation:tw 1.6s ease-in-out infinite;
+  background:radial-gradient(closest-side,#fff,rgba(255,225,130,.9) 40%,transparent 70%);
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+
+/* বিজ্ঞাপন: ঝাপসা ব্যাকগ্রাউন্ড + পুরো ছবি (কিছু কাটে না) + এড়ানোর বোতাম */
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.15)}
+.adpic{position:absolute;left:0;right:0;top:50%;width:100%;height:auto;max-height:100%;transform:translateY(-50%);object-fit:contain}
+.skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;height:42px;padding:0 12px 0 6px;border-radius:21px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(0,0,0,.5);display:flex;align-items:center;gap:6px;backdrop-filter:blur(6px);cursor:pointer;color:#fff}
+.skip:active{transform:scale(.94)}
+.ring{position:relative;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.ring svg{position:absolute;inset:0}
+.ring b{position:relative;font:800 14px system-ui,"Noto Sans Bengali",sans-serif;color:#fff}
+.lbl{font:700 14px system-ui,"Noto Sans Bengali",sans-serif;color:#fff}
+#prog{transition:stroke-dashoffset 3s linear}
+@media (prefers-reduced-motion:reduce){.shine,.flash,.stars i,.pic{animation:none}}

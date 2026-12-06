@@ -23,10 +23,11 @@
         const p = prof(); if (!p) return;
         const avatar = p.photo || ph(p.name), wall = (window.MOIWall ? MOIWall.cached(p.uid) : (Array.isArray(p.photoWall) ? p.photoWall : [])).filter(Boolean);
         $('pfAv').src = avatar; $('pfAv').onerror = function(){ this.onerror = null; this.src = ph(p.name); };
-        const slides = wall.length ? wall : [avatar];
+        /* ছবি-দেয়াল না থাকলে (শুধু ডিফল্ট অক্ষর-অ্যাভাটার) অ্যাভাটার টেনে বড় করে ঝাপসা বানাই না — পরিষ্কার রঙিন ব্যানার */
+        const slides = wall.length ? wall : (p.photo ? [avatar] : [null]);
         { const sig = slides.length + '|' + slides.map(s => String(s).length + String(s).slice(-24)).join(','); /* বদলালেই আঁকা — নইলে স্লাইড জায়গায় থাকে */
           if (sig !== window.__wallSig){ window.__wallSig = sig;
-            $('cvTrack').innerHTML = slides.map(s => '<div class="cv-slide" style="background-image:url(\'' + String(s).replace(/'/g, '%27') + '\')"></div>').join('');
+            $('cvTrack').innerHTML = slides.map(s => s ? '<div class="cv-slide" style="background-image:url(\'' + String(s).replace(/'/g, '%27') + '\')"></div>' : '<div class="cv-slide def"></div>').join('');
             $('cvDots').innerHTML = slides.length > 1 ? slides.map((_, i) => '<i class="' + (i ? '' : 'on') + '"></i>').join('') : ''; } }
         $('pfName').textContent = p.name || 'User';
         /* লিঙ্গ + বয়স */

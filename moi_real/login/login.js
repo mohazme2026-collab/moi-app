@@ -41,6 +41,7 @@ function redirectFor(p){
 
 /* লগইনের পর: প্রোফাইল অসম্পূর্ণ হলে সেটআপ, নইলে সরাসরি */
 function afterLogin(p){
+    try { localStorage.removeItem('moi_add_acc'); } catch(e){}
     if (!p){ alert('প্রোফাইল লোড হয়নি। আবার চেষ্টা করুন।'); return; }
     currentProfile = p;
     if (!p.profileComplete && p.role !== 'guest'){
@@ -163,6 +164,9 @@ $('saveProfileBtn').addEventListener('click', async () => {
 (async () => {
     try {
         const u = await MOIReady;
+        /* Settings → "+ অ্যাকাউন্ট যোগ" থেকে এলে: আগের লগইন তখনো থাকলে ভেতরে পাঠিয়ো না — আগে বের করে নতুন লগইনের জন্য দাঁড়াও */
+        let adding = false; try { adding = Date.now() - Number(localStorage.getItem('moi_add_acc') || 0) < 120000; } catch(e){}
+        if (u && adding){ try { await MOIAuth.signOut(true); } catch(e){} try { localStorage.removeItem('moi_add_acc'); } catch(e){} return; }
         if (u){ const p = await MOIAuth.whenReady(); if (p) afterLogin(p); }
     } catch(e){ if (e && e.code === 'BANNED') alert(errText(e)); }
 })();

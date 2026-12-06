@@ -208,3 +208,4 @@ body{background:var(--bg0);display:flex;justify-content:center;align-items:cente
 .call-btn{width:64px;height:64px;border-radius:50%;border:none;color:#fff;font-size:24px;cursor:pointer;display:grid;place-items:center;transition:.22s;box-shadow:0 12px 28px rgba(0,0,0,.5);}
 .call-btn.reject{background:linear-gradient(135deg,#ef4444,#dc2626);}
 .call-btn.accept{background:linear-gradient(135deg,#22c55e,#16a34a);}
+:root[data-theme="light"] .empty{color:rgba(20,23,42,.68)!important}

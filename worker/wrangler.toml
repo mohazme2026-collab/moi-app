@@ -8,5 +8,8 @@ FIREBASE_PROJECT_ID = "moi-app-810b0"
 LIVEKIT_URL = "wss://moi-voice-60056iya.livekit.cloud"
 LIVEKIT_API_KEY = "APIE4sufQUiGZa9"
 
+[ai]
+binding = "AI"
+
 [triggers]
 crons = ["17 */3 * * *"]

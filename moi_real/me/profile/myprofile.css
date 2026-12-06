@@ -2,6 +2,7 @@
 .pf-cover{position:relative;height:min(84vw,350px)}
 .cv-track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:0 0 46% 46% / 0 0 34px 34px}
 .cv-track::-webkit-scrollbar{display:none}
+.cv-slide.def{background:linear-gradient(160deg,#16807a 0%,#0d5a57 55%,#0b3d52 100%)}
 .cv-slide{flex:0 0 100%;scroll-snap-align:center;background:#0a3a3a center/cover no-repeat}
 .cv-fade{position:absolute;inset:auto 0 0 0;height:46%;border-radius:0 0 46% 46% / 0 0 34px 34px;background:linear-gradient(180deg,transparent,rgba(4,38,40,.55) 55%,#05393a);pointer-events:none}
 .cv-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0;z-index:3}
@@ -73,3 +74,23 @@
 .pf-lv{display:inline-flex;margin-left:6px}
 .lv-row{display:block;margin-top:14px}
 .lv-row .moilv-plate{max-width:100%}
+
+/* ═══ সাদা থিম (subskin.js এই পেজ উল্টায় না — রঙ এখানে স্পষ্ট করে দেওয়া) ═══ */
+html[data-theme="light"] body{background:#f4f5fa;color:#16182a}
+html[data-theme="light"] :root,html[data-theme="light"]{--bg0:#f4f5fa;--bg2:#ffffff;--tx:#16182a;--mute:#5b6075;--ink-rgb:22,24,42}
+html[data-theme="light"] .cv-fade{background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.28))}
+html[data-theme="light"] .cv-slide.def{background:linear-gradient(160deg,#2ea392 0%,#157a74 55%,#1b4f86 100%)}
+html[data-theme="light"] .nm-row h1,html[data-theme="light"] .ctry{color:#16182a}
+html[data-theme="light"] .gbadge{background:#e4ecff;color:#1a2b55}
+html[data-theme="light"] .onl{color:#0a7a3d;border-color:#25a860}
+html[data-theme="light"] .cpy{color:#3b4252}
+html[data-theme="light"] .fbox,html[data-theme="light"] .card{background:#fff;border:1px solid #dbe5ea;box-shadow:0 2px 12px rgba(20,30,60,.07)}
+html[data-theme="light"] .fst span{color:#4b5568}
+html[data-theme="light"] .fst b{color:#16182a}
+html[data-theme="light"] .fbox .sep{background:#dfe5ec}
+html[data-theme="light"] .ttl{color:#7a4f00}
+html[data-theme="light"] .ttl i{color:#b8860b}
+html[data-theme="light"] .more{color:#3b4252}
+html[data-theme="light"] .tile img{background:#d9e8e6}
+html[data-theme="light"] .id-pill{color:#fff}
+html[data-theme="light"] .nm-row .onl{background:#eafaf1}

@@ -12,6 +12,7 @@
     const BN = /[ঀ-৿]/, LET = /[A-Za-zঀ-৿]/, NUM = /[0-9০-৯]+(?:[.,][0-9০-৯]+)?/g;
     const BNDIG = { '০': 0, '১': 1, '২': 2, '৩': 3, '৪': 4, '৫': 5, '৬': 6, '৭': 7, '৮': 8, '৯': 9 };
     const EN = new Set(window.MOI_EN_UI || []);
+    const ENT = new Set(); EN.forEach(s => { try { ENT.add(String(s).replace(NUM, '#')); } catch(e){} });   /* সংখ্যা বাদে ছাঁচ: "with 10 times" ও "with 5 times" একই */
     const EXCL = 'script,style,textarea,input,select,code,pre,svg,noscript,[data-notr],[contenteditable="true"]';
     const ATTRS = ['placeholder', 'title', 'aria-label'];
     let L = 'bn', cache = {}, bad = {}, failUntil = 0;
@@ -48,7 +49,7 @@
         if (!t || t.length > 700 || !LET.test(t)) return false;
         if (BN.test(t)) return L !== 'bn';
         if (L === 'en') return false;
-        return scoped || EN.has(t);
+        return scoped || EN.has(t) || ENT.has(t.replace(NUM, '#'));
     }
     /* ৩০০ অক্ষরের বেশি লেখা বাক্য ধরে ভাগ করা */
     function parts(t){

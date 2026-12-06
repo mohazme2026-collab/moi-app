@@ -2,6 +2,7 @@
    /health               → চালু আছে কিনা
    /api/time             → সার্ভারের আসল সময় (র‍্যাংকের কাউন্টডাউনের জন্য)
    /api/voice-selftest   → LiveKit-এর চাবি ঠিক আছে কিনা (কোনো গোপন তথ্য দেখায় না)
+   /api/translate        → অ্যাপের লেখা অনুবাদ (Workers AI, ক্যাশসহ)
    /api/livekit-token    → লগইন করা ইউজারকে ভয়েস রুমের টোকেন দেয়
    গোপন চাবি LIVEKIT_API_SECRET শুধু Cloudflare Secret-এ থাকে। */
 
@@ -69,6 +70,38 @@ function limited(uid){
     return n > 30;
 }
 
+
+/* ── অনুবাদ (Workers AI) — /api/translate: { to:'en', texts:[...] } → { tr:[...] } ──
+   অ্যাপের স্বয়ংক্রিয় ভাষা-বদল (shared/i18n/auto.js) এটা ডাকে। একই লেখা একই ভাষায় আবার এলে Cloudflare ক্যাশ থেকে আসে (AI খরচ হয় না)। */
+const TR_LANG = { en:'en', ar:'ar', id:'id', th:'th', vi:'vi', tr:'tr', pt:'pt', bn:'bn', hi:'hi', ru:'ru', es:'es', ur:'ur', ne:'ne', ms:'ms', fil:'tl', zh:'zh', ja:'ja', ko:'ko', fr:'fr', de:'de', fa:'fa' };
+async function handleTranslate(req, env, ctx){
+    if (!env.AI) return json({ error: 'AI_NOT_READY' }, 503);
+    let b = {};
+    if (req.method === 'GET'){ const q = new URL(req.url).searchParams; b = { to: q.get('to'), texts: [q.get('t') || ''] }; }     /* ব্রাউজারে পরীক্ষা: /api/translate?to=en&t=হ্যালো */
+    else if (req.method === 'POST'){ try { b = await req.json(); } catch (e){} }
+    else return json({ error: 'METHOD' }, 405);
+    const to = TR_LANG[String(b.to || '')]; if (!to) return json({ error: 'BAD_LANG' }, 400);
+    const texts = Array.isArray(b.texts) ? b.texts.slice(0, 30).map(x => String(x == null ? '' : x).slice(0, 320)) : [];
+    if (!texts.length) return json({ tr: [] });
+    const ip = req.headers.get('cf-connecting-ip') || 'x';
+    if (limited('tr:' + ip)) return json({ error: 'RATE_LIMIT' }, 429);   /* প্রতি ব্যাচে ৩০টা লেখা, মিনিটে ৩০ ব্যাচ পর্যন্ত */
+    const cache = caches.default;
+    const out = await Promise.all(texts.map(async t => {
+        if (!t.trim()) return t;
+        const from = /[ঀ-৿]/.test(t) ? 'bn' : 'en';
+        if (from === to) return t;
+        const key = new Request('https://moi-tr.cache/' + to + '/' + encodeURIComponent(t));
+        try { const hit = await cache.match(key); if (hit) return await hit.text(); } catch (e){}
+        try {
+            const r = await env.AI.run('@cf/meta/m2m100-1.2b', { text: t, source_lang: from, target_lang: to });
+            const v = r && typeof r.translated_text === 'string' ? r.translated_text : '';
+            if (!v) return '';
+            try { ctx.waitUntil(cache.put(key, new Response(v, { headers: { 'cache-control': 'public, max-age=2592000' } }))); } catch (e){}
+            return v;
+        } catch (e){ return ''; }
+    }));
+    return json({ tr: out });
+}
 
 /* ── ডাটা অটো-ডিলিট (Cron — প্রতি ৩ ঘণ্টায়) ──
    সার্ভিস অ্যাকাউন্ট (FIREBASE_SA সিক্রেট) দিয়ে Realtime DB-র পুরোনো অস্থায়ী তথ্য মোছে।
@@ -204,7 +237,7 @@ async function handlePush(req, env){
 }
 
 export default {
-    async fetch(req, env){
+    async fetch(req, env, ctx){
         const url = new URL(req.url);
         if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors() });
 
@@ -212,6 +245,8 @@ export default {
         if (url.pathname === '/health') return json({ ok: true, service: 'moi-api', time: Date.now() });
         if (url.pathname === '/api/time') return json({ now: Date.now() });
         if (url.pathname === '/api/push'){ try { return await handlePush(req, env); } catch (e){ return json({ error: 'PUSH_FAILED', why: String(e && e.message).slice(0, 80) }, 500); } }
+
+        if (url.pathname === '/api/translate'){ try { return await handleTranslate(req, env, ctx); } catch (e){ return json({ error: 'TRANSLATE_FAILED' }, 500); } }
 
         /* LiveKit-এর চাবি ঠিক আছে কিনা: রুমের তালিকা চেয়ে দেখা */
         if (url.pathname === '/api/voice-selftest'){

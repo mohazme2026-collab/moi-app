@@ -21,7 +21,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 /* ট্যাব বার (আঙুল দিয়ে সরানো যায়) */
 .st-tabs{flex:0 0 auto;display:flex;gap:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:0 8px;border-bottom:1px solid rgba(var(--ink),.1);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .st-tabs::-webkit-scrollbar{display:none}
-.st-tab{position:relative;flex:0 0 auto;padding:14px 16px 16px;font-size:17px;font-weight:500;color:rgba(var(--ink),.5);transition:color .2s}
+.st-tab{position:relative;flex:0 0 auto;padding:14px 16px 16px;font-size:17px;font-weight:500;color:rgba(var(--ink),.7);transition:color .2s}
 .st-tab.on{color:var(--tx);font-size:19px;font-weight:600}
 .st-tab::after{content:"";position:absolute;left:50%;bottom:6px;width:0;height:3px;border-radius:2px;background:#f6c445;transform:translateX(-50%);transition:width .25s cubic-bezier(.2,.9,.3,1.2)}
 .st-tab.on::after{width:26px}
@@ -46,17 +46,17 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .sc-pv .sc-av img{width:100%;height:100%;object-fit:cover;display:block}
 .sc-pv .sc-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sc-nm{position:relative;margin-top:2px;font-size:15px;font-weight:700;letter-spacing:.2px}
-.sc small{position:relative;font-size:11.5px;color:rgba(var(--ink),.55);margin-top:1px}
+.sc small{position:relative;font-size:11.5px;color:rgba(var(--ink),.72);margin-top:1px}
 .sc-pr{position:relative;display:flex;gap:6px;margin:9px 0 10px;flex-wrap:wrap;justify-content:center}
 .sc-pr span{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:12px;background:rgba(0,0,0,.28);font-size:12.5px;font-weight:700}
-.sc-pr em{font-style:normal;font-weight:500;font-size:10.5px;color:rgba(var(--ink),.6)}
+.sc-pr em{font-style:normal;font-weight:500;font-size:10.5px;color:rgba(var(--ink),.74)}
 .sc-pr .gem{width:14px;height:14px}
 .sc-buy{position:relative;width:100%;padding:10px 0;border-radius:14px;font-size:15px;font-weight:800;color:#4a2600;background:linear-gradient(#ffe27a,#f2a516);box-shadow:0 4px 14px rgba(242,165,22,.4),inset 0 1px 0 rgba(255,255,255,.6);overflow:hidden}
 .sc-buy::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);animation:scGl 3.2s ease-in-out infinite}
 @keyframes scGl{0%,55%{left:-60%}100%{left:130%}}
 .sc-buy:active{transform:scale(.96)}
 .sc-own{position:relative;width:100%;padding:9px 0;border-radius:14px;font-size:13.5px;font-weight:700;color:#0a7d58;background:rgba(40,200,150,.14);border:1px solid rgba(80,230,180,.4);display:flex;flex-direction:column;align-items:center;gap:1px}
-.sc-own small{margin:0;color:rgba(var(--ink),.6)}
+.sc-own small{margin:0;color:rgba(var(--ink),.74)}
 .st-soon{padding:60px 20px;text-align:center;color:rgba(var(--ink),.45);font-size:15px}
 
 /* ═══ কেনার পপ-আপ ═══ */
@@ -71,7 +71,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .sm-pv .sc-av img{width:100%;height:100%;object-fit:cover}
 .sm-pv .sc-ring{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px)}
 .sm-t b{display:block;font-size:17px;font-weight:700}
-.sm-t span{font-size:12.5px;color:rgba(var(--ink),.6)}
+.sm-t span{font-size:12.5px;color:rgba(var(--ink),.74)}
 .sm-q{margin:16px 0 10px;font-size:15px;font-weight:600;line-height:1.4}
 .sm-opts{display:flex;flex-direction:column;gap:9px}
 .sm-opt{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:15px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);text-align:left;transition:border-color .2s,background .2s,transform .12s}

@@ -182,7 +182,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 
 /* ═══ Daylight (সাদা) থিম — নতুন ইউজারের ডিফল্ট; Me পেজ থেকে অন্য থিমে যাওয়া যায় ═══ */
-:root[data-theme="light"]{--h-bg:#f3f4f9;--h-bg2:#ffffff;--h-surface:#ffffff;--h-surface2:#eceef6;--h-ink:#14172a;--h-muted:#6b7088;
+:root[data-theme="light"]{--h-bg:#f3f4f9;--h-bg2:#ffffff;--h-surface:#ffffff;--h-surface2:#eceef6;--h-ink:#14172a;--h-muted:#565b73;
   --h-line:rgba(20,23,42,.16);--h-chip:rgba(20,23,42,.08);--h-gold1:#f6c453;--h-gold2:#d4901a;--h-goldtext:#a56a0a;--h-on-gold:#2a1c00;
   --h-teal:#0b9c8c;--h-pink:#e6396f;--h-glow:rgba(212,144,26,.22);--h-outer:#e3e5ee;--h-shade:rgba(20,23,42,.25)}
 .ib .mx-dot{border-color:var(--h-bg)}
@@ -528,3 +528,5 @@ body.chat-conv #chatOverlay{padding-bottom:env(safe-area-inset-bottom,0px)}
 .mr-empty{text-align:center;padding:40px;opacity:.6}
 
 .rc-ban{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(10,0,0,.68);color:#ff8a94;font-size:22px;z-index:3}.rc-ban b{font:800 10.5px var(--h-font-num,sans-serif);color:#fff}
+
+:root[data-theme="light"] .sec .link,:root[data-theme="light"] .rc-name.hint{color:#7a4f00}

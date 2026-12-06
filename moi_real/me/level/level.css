@@ -22,7 +22,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .lv-card{content-visibility:auto;contain-intrinsic-height:156px;position:relative;flex:0 0 100%;scroll-snap-align:center;height:156px;border-radius:22px;overflow:hidden;
   background:linear-gradient(135deg,#c8a16a 0%,#d9bb86 48%,#b98f58 100%);border:1px solid rgba(255,235,190,.35);box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3)}
 .lv-card .wm{position:absolute;left:34%;top:14%;font-size:62px;font-weight:800;letter-spacing:8px;color:rgba(255,255,255,.1);pointer-events:none}
-.lv-card .lvn{position:absolute;left:5%;top:14px;font-size:56px;font-weight:700;line-height:1.25;color:#fff;text-shadow:0 2px 8px rgba(120,70,10,.25)}
+.lv-card .lvn{position:absolute;left:5%;top:14px;font-size:56px;font-weight:700;line-height:1.25;color:#fff;text-shadow:0 2px 8px rgba(90,50,0,.6),0 1px 2px rgba(90,50,0,.5)}
 .lv-card .lvn small{font-size:56px;font-weight:700}
 .lv-card .av{position:absolute;right:5%;top:12px;width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#8b6a3a;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .lv-card .bar{position:absolute;left:4.5%;right:4.5%;bottom:14px;height:34px;display:flex;align-items:center;gap:6px}
@@ -68,7 +68,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .pkg-item span{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:12px;line-height:1.2;color:#fff;padding:0 3px}
 
 /* Go To upgrade */
-.lv-go{display:block;width:calc(100% - 28px);margin:30px 14px 0;height:58px;border-radius:30px;font-size:19px;font-weight:500;color:#8a6a10;
+.lv-go{display:block;width:calc(100% - 28px);margin:30px 14px 0;height:58px;border-radius:30px;font-size:19px;font-weight:600;color:#5a3d00;
   background:linear-gradient(180deg,#ffe74a,#ffc800);box-shadow:0 6px 22px rgba(255,200,0,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .15s}
 .lv-go:active{transform:scale(.96)}
 .lv-end{height:34px}

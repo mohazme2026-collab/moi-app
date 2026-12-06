@@ -13,12 +13,15 @@
         light: 'html{background:#000!important;filter:' + FLIP + '}html body{background:#000!important}[class$="-bg"],[class*="-bg "]{background:none!important}' +
                'img,video,canvas,picture,[style*="background-image"],.av,.cov,.ph,.avatar,svg image,.lvb,.rbtn svg,.mx-dot,.lv-go,.a-sell span,.x-max,.t-wal,.h-btn u{filter:' + FLIP + '}'
     };
+    /* এই পেজগুলোর নিজস্ব গাঢ়-সোনালি/টিল ডিজাইন আছে — উল্টে দিলে লেখা-রঙ মেলে না (কালো লেখা বাদামি কার্ডে)।
+       তাই সাদা থিমেও আসল ডিজাইন থাকে; প্রোফাইল পেজ নিজের সাদা-থিম রঙ নিজের CSS থেকে নেয় (myprofile.css [data-theme=light])। */
+    const OWN = /\/me\/(level\/|profile\/(contrib|myprofile))/.test(location.pathname);
     function apply(){
         const t = current(), de = document.documentElement;
         de.setAttribute('data-theme', t);
         let st = document.getElementById('moiSubSkin');
         if (!st){ st = document.createElement('style'); st.id = 'moiSubSkin'; (document.head || de).appendChild(st); }
-        st.textContent = CSS[t];
+        st.textContent = (OWN && t === 'light') ? '' : CSS[t];
         let m = document.querySelector('meta[name="theme-color"]');
         if (!m){ m = document.createElement('meta'); m.name = 'theme-color'; (document.head || de).appendChild(m); }
         m.content = t === 'black' ? '#050507' : '#f4f5fa';

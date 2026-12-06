@@ -28,7 +28,7 @@
 /* ═══ ব্যাকগ্রাউন্ড থিম (শুধু ব্যাকগ্রাউন্ড/লেখার রঙ বদলায় — বাটন/অ্যাকসেন্ট --c1/--c2/--c3 একই থাকে) ═══ */
 :root[data-theme="black"]{--mute:#9a9aa8;--mute2:#6f6f7d;--mute3:#c4c4d0;--tx:#f5f5f7;
   --bg0:#08080b;--bg0-rgb:8,8,11;--bg1:#101015;--bg1-rgb:16,16,21;--bg2:#18181f;--bg2-rgb:24,24,31;--bg3:#22222b;--bg3-rgb:34,34,43}
-:root[data-theme="light"]{--ink-rgb:20,23,42;--c1:#e6396f;--c1-rgb:230,57,111;--c2:#d4901a;--c2-rgb:212,144,26;--c3:#f6c453;--c3-rgb:246,196,83;--c2d:#a56a0a;--c2d-rgb:165,106,10;--on:#2a1c00;--on-rgb:42,28,0;--live:#0b9c8c;--gold-1:#b87a0e;--gold-2:#a56a0a;--mute:#6b7088;--mute2:#8a8fa6;--mute3:#4d526b;--tx:#14172a;
+:root[data-theme="light"]{--ink-rgb:20,23,42;--c1:#e6396f;--c1-rgb:230,57,111;--c2:#d4901a;--c2-rgb:212,144,26;--c3:#f6c453;--c3-rgb:246,196,83;--c2d:#a56a0a;--c2d-rgb:165,106,10;--on:#2a1c00;--on-rgb:42,28,0;--live:#0b9c8c;--gold-1:#b87a0e;--gold-2:#a56a0a;--mute:#565b73;--mute2:#8a8fa6;--mute3:#4d526b;--tx:#14172a;
   --bg0:#f3f4f9;--bg0-rgb:243,244,249;--bg1:#ffffff;--bg1-rgb:255,255,255;--bg2:#ffffff;--bg2-rgb:255,255,255;--bg3:#eceef6;--bg3-rgb:236,238,246}
 
 html{background:var(--bg0);-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}

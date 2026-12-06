@@ -69,6 +69,12 @@
             'Información de cancelación de cuenta', 'Apodo', 'Entiendo los riesgos, solicitar la cancelación', '¿Eliminar tu cuenta de forma permanente?', 'Versión', 'Idioma guardado', 'Desbloqueado', 'Blanco', 'Negro', 'Rosa']
     };
 
+    /* নতুন লেখা (ভাষা-তালিকায় না থাকলে ইংরেজি) */
+    const EXTRA = { switchAsk: {
+        en: 'Do you want to log in to this account?', bn: 'আপনি কি এই আইডিতে লগইন করতে চান?', ar: 'هل تريد تسجيل الدخول إلى هذا الحساب؟',
+        hi: 'क्या आप इस अकाउंट में लॉगिन करना चाहते हैं?', id: 'Ingin masuk ke akun ini?', es: '¿Quieres iniciar sesión en esta cuenta?',
+        pt: 'Deseja entrar nesta conta?', ru: 'Войти в этот аккаунт?', tr: 'Bu hesaba giriş yapmak istiyor musunuz?',
+        th: 'ต้องการเข้าสู่ระบบบัญชีนี้หรือไม่?', vi: 'Bạn có muốn đăng nhập vào tài khoản này không?' } };
     const get = () => { try { const l = localStorage.getItem('moi_lang'); if (l && LANGS.some(x => x.code === l)) return l; } catch(e){} return 'bn'; };
     const I18N = {
         LANGS, KEYS,
@@ -76,6 +82,7 @@
         isRtl(){ const x = LANGS.find(l => l.code === get()); return !!(x && x.rtl); },
         nameOf(code){ const x = LANGS.find(l => l.code === (code || get())); return x ? x.name : 'English'; },
         t(key){
+            if (EXTRA[key]) return EXTRA[key][get()] || EXTRA[key].en;
             const i = KEYS.indexOf(key); if (i < 0) return key;
             const L = D[get()] || D.en;
             return L[i] || D.en[i] || key;

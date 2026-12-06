@@ -118,6 +118,7 @@ console.log('[MOI] auth.js loaded');
         startPresence(u.uid);
         S.watch('moi_notifs_' + u.uid);
         resolveFirst(u);
+        try { if (window.MOIAuth && MOIAuth.snapAccount) setTimeout(() => MOIAuth.snapAccount().catch(() => {}), 2500); } catch(e){}
         return p;
     }
 
@@ -214,6 +215,74 @@ console.log('[MOI] auth.js loaded');
             if (!silent) location.href = LOGIN_URL;
         }
     };
+
+    /* ═══ একাধিক অ্যাকাউন্ট (সর্বোচ্চ ৫টা) — Google-এ আবার লগইন ছাড়া বদলানো ═══
+       Firebase নিজের লগইন-রেকর্ড ফোনের IndexedDB-তে রাখে (তাতে refresh token থাকে)। প্রতিটা অ্যাকাউন্টের সেই রেকর্ড এখানে
+       আলাদা করে রাখা হয়; বদলানোর সময় ওই রেকর্ড ফিরিয়ে অ্যাপ রিলোড হয় — Firebase নিজে ঠিক ইউজারে ঢুকে যায়। */
+    const accList = () => { try { return JSON.parse(localStorage.getItem(ACC_KEY) || '[]') || []; } catch(e){ return []; } };
+    const accSave = a => { try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch(e){} };
+    const idbRec = () => new Promise(res => {
+        try {
+            const rq = indexedDB.open('firebaseLocalStorageDb');
+            rq.onupgradeneeded = e => { try { e.target.transaction.abort(); } catch(x){} };   /* ডেটাবেস না থাকলে বানিয়ো না (Firebase-এর কাঠামো নষ্ট হবে) */
+            rq.onerror = () => res(null);
+            rq.onsuccess = () => {
+                const d = rq.result;
+                if (!d.objectStoreNames.contains('firebaseLocalStorage')){ d.close(); return res(null); }
+                res(d);
+            };
+        } catch(e){ res(null); }
+    });
+    async function readAuthRec(uid){
+        const d = await idbRec();
+        if (d){
+            const r = await new Promise(res => {
+                try {
+                    const q = d.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').getAll();
+                    q.onsuccess = () => res((q.result || []).find(x => x && /^firebase:authUser:/.test(x.fbase_key || '') && x.value && x.value.uid === uid) || null);
+                    q.onerror = () => res(null);
+                } catch(e){ res(null); }
+            });
+            d.close(); if (r) return r;
+        }
+        try {   /* পুরোনো ফোনে localStorage-এ থাকলে */
+            for (let i = 0; i < localStorage.length; i++){
+                const k = localStorage.key(i);
+                if (/^firebase:authUser:/.test(k)){ const v = JSON.parse(localStorage.getItem(k)); if (v && v.uid === uid) return { fbase_key: k, value: v, ls: 1 }; }
+            }
+        } catch(e){}
+        return null;
+    }
+    async function writeAuthRec(r){
+        if (r.ls){ localStorage.setItem(r.fbase_key, JSON.stringify(r.value)); return true; }
+        const d = await idbRec(); if (!d) return false;
+        const ok = await new Promise(res => {
+            try {
+                const tx = d.transaction('firebaseLocalStorage', 'readwrite');
+                tx.objectStore('firebaseLocalStorage').put({ fbase_key: r.fbase_key, value: r.value });
+                tx.oncomplete = () => res(true); tx.onerror = () => res(false); tx.onabort = () => res(false);
+            } catch(e){ res(false); }
+        });
+        d.close(); return ok;
+    }
+    /* এখনকার অ্যাকাউন্টের Firebase লগইন-রেকর্ড তালিকার এন্ট্রিতে জমানো (এন্ট্রি আগে writeSession বানায়) */
+    async function snapAccount(){
+        const u = FB && FB.auth.currentUser; if (!u || u.isAnonymous) return false;
+        const rec = await readAuthRec(u.uid); if (!rec) return false;
+        const list = accList(), i = list.findIndex(a => a.uid === u.uid); if (i < 0) return false;
+        list[i] = Object.assign({}, list[i], { fb: rec }); accSave(list); return true;
+    }
+    /* অন্য অ্যাকাউন্টে যাওয়া: তার রেকর্ড বসিয়ে অ্যাপ রিলোড। সফল না হলে false (তখন Google-এ লগইন লাগবে) */
+    async function switchAccount(uid){
+        const a = accList().find(x => x.uid === uid); if (!a || !a.fb) return false;
+        try { const cu = FB.auth.currentUser; if (cu) await Promise.race([FB.rtdb.ref(LIVE + '/presence/' + cu.uid).update({ online: false, lastSeen: FB.RTS() }), new Promise(r => setTimeout(r, 1200))]); } catch(e){}
+        await snapAccount().catch(() => {});                 /* বর্তমানটার সতেজ রেকর্ড রাখা */
+        if (!(await writeAuthRec(a.fb))) return false;
+        try { localStorage.removeItem('moi_user'); } catch(e){}
+        setTimeout(() => { try { (window.top || window).location.reload(); } catch(e){ location.reload(); } }, 120);
+        return true;
+    }
+    MOIAuth.snapAccount = snapAccount; MOIAuth.switchAccount = switchAccount;
     window.MOIAuth = MOIAuth;
     window.MOIReady = first;
 

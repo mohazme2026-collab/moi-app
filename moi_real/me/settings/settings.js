@@ -163,12 +163,26 @@
         if (a === 'about') return pageAbout();
         if (a === 'privacy') return pagePrivacy();
         if (a === 'switch') return pageSwitch();
-        if (a === 'signout') return modal(APP_NAME, T('signOut'), () => { recordCurrent(); MOIAuth.signOut(); });
+        if (a === 'signout') return modal(APP_NAME, T('signOut'), () => { recordCurrent(); logoutToLogin(''); });
         if (a === 'theme'){ if (window.setTheme) setTheme(b.dataset.k); root.querySelectorAll('.st-th').forEach(x => x.classList.toggle('on', x === b)); }
     }
     async function doClearCache(){
         await clearCacheNow(); toast(T('cacheCleared'));
         const main = stack[0]; if (main){ main._cache = fmtBytes(await cacheBytes()); const v = main.querySelector('[data-act="clearcache"] .st-val'); if (v) v.textContent = main._cache; }
+    }
+
+    /* বের হয়ে লগইন পেজে যাওয়া (Sign Out ও "+ অ্যাকাউন্ট যোগ" দুটোই)।
+       আগে: signOut() আটকে গেলে (নেটিভ Google বা নেট ধীর) কিছুই হতো না। এখন বের হওয়া ১.৮ সেকেন্ডে না হলেও লগইন পেজে যায়,
+       আর লগইন পেজ নিজে বাকি লগআউট শেষ করে (login.js — moi_add_acc চিহ্ন)। */
+    function logoutToLogin(hint){
+        try { if (hint) localStorage.setItem('moi_switch_hint', hint); else localStorage.removeItem('moi_switch_hint'); } catch(e){}
+        try { localStorage.setItem('moi_add_acc', String(Date.now())); } catch(e){}
+        toast(T('signOut'));
+        const go = () => { const u = new URL('../login/index.html', location.href).href; try { (window.top || window).location.href = u; } catch(e){ location.href = u; } };
+        Promise.race([
+            Promise.resolve(window.MOIAuth && MOIAuth.snapAccount && MOIAuth.snapAccount()).catch(() => {}).then(() => MOIAuth.signOut(true)),
+            new Promise(r => setTimeout(r, 1800))
+        ]).catch(() => {}).then(go);
     }
 
     /* কেন্দ্রের ছোট ডায়ালগ (Sign Out / Clear / Delete এর নিশ্চিতকরণ) */
@@ -346,11 +360,7 @@
         };
         draw();
         /* লগইন পেজে যাওয়া: বর্তমানটা তালিকায় থাকে, Google-এ আবার অ্যাকাউন্ট বাছার তালিকা আসে */
-        const toLogin = hint => {
-            recordCurrent();
-            try { if (hint) localStorage.setItem('moi_switch_hint', hint); else localStorage.removeItem('moi_switch_hint'); } catch(e){}
-            Promise.resolve(MOIAuth.signOut(true)).finally(() => { location.href = '../login/index.html'; });
-        };
+        const toLogin = hint => logoutToLogin(hint);
         el.addEventListener('click', ev => {
             if (ev.target.closest('[data-act="back"]')) return;
             const rm = ev.target.closest('[data-rm]');
@@ -359,10 +369,16 @@
             if (ev.target.closest('[data-act="addacc"]')){ if (accounts().length >= MAX_ACC) return toast('সর্বোচ্চ ' + MAX_ACC + 'টা অ্যাকাউন্ট'); return toLogin(''); }
             const a = ev.target.closest('.st-acc[data-uid]'); if (!a) return;
             const acc = accounts().find(x => x.uid === a.dataset.uid); if (!acc || (p && acc.uid === p.uid)) return;
-            if (acc.auth){                                              /* ডেমো: ওই অ্যাকাউন্টের সেশন ফিরিয়ে হোমে যায় */
-                try { localStorage.setItem(AUTH_KEY, acc.auth); localStorage.removeItem('moi_user'); } catch(e){}
-                location.href = '../home/index.html';
-            } else toLogin(acc.email || '');                            /* আসল অ্যাকাউন্ট: ওই ইমেইলে আবার লগইন (Google বাছাই পাতা আসে) */
+            /* ট্যাপ → "এই আইডিতে ঢুকতে চান?" ডায়ালগ → রাজি হলে Google ছাড়াই ওই আইডিতে */
+            modal(acc.name || 'User', T('switchAsk'), async () => {
+                if (acc.auth){                                          /* পুরোনো ডেমো সেশন */
+                    try { localStorage.setItem(AUTH_KEY, acc.auth); localStorage.removeItem('moi_user'); } catch(e){}
+                    (window.top || window).location.href = new URL('../home/index.html', location.href).href; return;
+                }
+                let ok = false; try { ok = !!(window.MOIAuth && MOIAuth.switchAccount && await MOIAuth.switchAccount(acc.uid)); } catch(e){}
+                if (ok) toast(T('switching'));
+                else toLogin(acc.email || '');                          /* রেকর্ড নেই (এই অ্যাকাউন্টে আগে ঢোকা হয়নি) → একবার Google */
+            });
         });
     }
 

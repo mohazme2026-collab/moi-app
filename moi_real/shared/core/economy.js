@@ -12,7 +12,7 @@ console.log('[MOI] economy.js loaded (client mode)');
     /* ═══ দাম ও সংখ্যার ছক (functions/catalog.js এর সাথে এক) ═══ */
     const C = {
         GIFTS: {kiss: 50, rose: 100, choco: 250, bell: 250, teddy: 500, key: 500, bells: 500, teddyhat: 1000, teddyring: 1000, ringbox: 1000, trophy: 1000, chest: 1000},
-        CHAT_GIFTS: { 10: 10, 50: 50, 100: 100, 500: 500, 1000: 1000 },
+        CHAT_GIFTS: { 10: 10, 50: 50, 100: 100, 500: 500, 1000: 1000 }, CHAT_GIFT_TAX: 0.10,
         FRAMES: { basic: 0, aurora: 3000, flame: 5000, ocean: 8000, royal: 12000, galaxy: 20000 },
         /* Host: মাসের টার্গেট (need = এ মাসে পাওয়া 💎, reward = পূরণ হলে টাকা) ও এক্সচেঞ্জ রেট (১ টাকা = RATE 💎) */
         ROCKET: { TARGET: 1000, DURATION: 10000, RESULT_MS: 8000, KEEP_MS: 40000, WIN_CHANCE: 0.65, CAP_MIN: 5, CAP_MAX: 10, PRIZES: [ { v: 3, w: 50 }, { v: 5, w: 35 }, { v: 10, w: 15 } ] },
@@ -293,21 +293,22 @@ console.log('[MOI] economy.js loaded (client mode)');
         const to = String(data.toUid || ''), amount = Math.floor(Number(data.amount));
         if (!to || to === uid) fail('SELF');
         if (!C.CHAT_GIFTS[amount]) fail('INVALID');
+        const net = amount - Math.floor(amount * (C.CHAT_GIFT_TAX || 0));   /* ১০% ট্যাক্স: প্রেরক পুরো দেয়, গ্রহীতা net পায় */
         const r = await db().runTransaction(async t => {
             const sSnap = await t.get(userRef(uid)), tSnap = await t.get(userRef(to));
             if (!sSnap.exists || !tSnap.exists) fail('NOT_FOUND');
             const s = sSnap.data(); assertActive(s);
             if ((s.diamonds || 0) < amount) fail('INSUFFICIENT_DIAMONDS');
             const rr = applyDelta(t, uid, s, { dia: -amount, xp: Math.floor(amount / 5), extra: { giftsSent: FV.increment(amount) }, title: 'Chat gift to ' + (tSnap.data().name || ''), txType: 'gift' });
-            t.update(tSnap.ref, { giftsReceived: FV.increment(amount) });
+            t.update(tSnap.ref, { giftsReceived: FV.increment(net) });
             t.set(db().collection('gifts').doc(), { senderUid: uid, senderName: s.name, targetUid: to, targetName: tSnap.data().name || '', roomId: '', giftId: 'chat_' + amount, giftName: 'Chat gift', qty: 1, unitPrice: amount, totalAmount: amount, isCrown: false, crownId: null, type: 'gift', createdAt: FV.serverTimestamp(), expireAt: window.MOIExp ? MOIExp(30) : null });
             return { ok: true, balance: rr.diamonds, toName: tSnap.data().name || '' };
         });
-        await hostCredit(to, amount);
-        await notify(to, { icon: '🎁', title: 'আপনি একটি উপহার পেয়েছেন', text: amount + ' 💎 মূল্যের উপহার' });
+        await hostCredit(to, net);
+        await notify(to, { icon: '🎁', title: 'আপনি একটি উপহার পেয়েছেন', text: net + ' 💎 উপহার পেয়েছেন' });
         const chatId = [uid, to].sort().join('__'), id = 'g_' + Date.now() + '_' + rnd();
         await db().collection('chats').doc(chatId).set({ participants: chatId.split('__'), updatedAt: FV.serverTimestamp() }, { merge: true });
-        await db().collection('chats/' + chatId + '/messages').doc(id).set({ id, type: 'gift', content: '🎁 ' + amount + ' 💎', amount, senderUid: uid, senderName: '', time: '', ts: Date.now(), delivered: true, createdAt: FV.serverTimestamp() });
+        await db().collection('chats/' + chatId + '/messages').doc(id).set({ id, type: 'gift', content: '🎁 ' + amount + ' 💎', amount, net, senderUid: uid, senderName: '', time: '', ts: Date.now(), delivered: true, createdAt: FV.serverTimestamp() });
         return r;
     };
 

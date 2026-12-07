@@ -1,0 +1,49 @@
+/* chat/inside.css — চ্যাটের ভিতরের নতুন ডিজাইন (হালকা মেসেঞ্জার/imo ধাঁচ) */
+.chat-screen{background:var(--bg1,#0e1020);backdrop-filter:none;box-shadow:none}
+.chat-screen .chat-header{background:var(--bg1,#0e1020);border-bottom:1px solid rgba(var(--ink-rgb,255,255,255),.1);padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px 6px;gap:4px}
+.chat-screen .chat-header .av-wrap{display:none}
+.chat-screen .chat-header .back-btn{width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--tx,#fff);cursor:pointer}
+.chat-screen .chat-header .chat-info .cn{font-size:19px;font-weight:700;color:var(--tx,#fff)}
+.chat-screen .chat-header .chat-info .cs{font-size:12.5px;color:rgba(var(--ink-rgb,255,255,255),.6);margin-top:2px}
+.chat-screen .hdr-btns{gap:0}
+.chat-screen .hdr-btns .icon-btn{background:none;border:0;width:42px;height:42px;font-size:20px;color:var(--tx,#fff)}
+.chat-screen .hdr-btns #callBtn{color:#1a9bff}
+.chat-screen .hdr-btns #chatSearchBtn{display:none}
+.chat-screen .chat-body{padding:14px 14px 14px 54px;gap:14px;background:rgba(var(--ink-rgb,255,255,255),.04)}
+.chat-screen .msg-wrap{max-width:84%;animation:none}
+.chat-screen .msg-wrap .mav{position:absolute;bottom:0;width:34px;height:34px;border-radius:50%;object-fit:cover;background:#ccc}
+.chat-screen .msg-wrap.incoming .mav{left:-42px}
+.chat-screen .msg-wrap.outgoing .mav{right:-42px}
+.chat-screen .chat-body{padding-right:54px}
+.chat-screen .msg-bubble{box-shadow:none;border-radius:22px;padding:10px 15px;font-size:16px;line-height:1.5}
+.chat-screen .msg-bubble.incoming{background:#fff;color:#1a1d2b;border:0;border-bottom-left-radius:6px}
+.chat-screen .msg-bubble.outgoing{background:#bfe1ff;color:#10233a;border-bottom-right-radius:6px}
+html:not([data-theme="light"]) .chat-screen .msg-bubble.incoming{background:#262a3b;color:#eef0fa}
+html:not([data-theme="light"]) .chat-screen .msg-bubble.outgoing{background:#1f5fa6;color:#fff}
+.chat-screen .msg-time{font-size:11px;opacity:.6}
+.chat-screen .msg-bubble.incoming .msg-time{justify-content:flex-end}
+.chat-screen .msg-bubble .quote-box{background:rgba(0,0,0,.07);border-left-color:#1a9bff}
+.chat-screen .msg-bubble .quote-box .qn{color:#1a7fd6}
+.chat-screen .msg-bubble.outgoing .quote-box .qn{color:#0c5aa8}
+html:not([data-theme="light"]) .chat-screen .msg-bubble .quote-box .qn{color:#9fd0ff}
+.chat-screen .emoji-msg{background:none!important;box-shadow:none}
+/* নিচের অংশ */
+.chat-screen .cx-quick{background:var(--bg1,#0e1020);padding:8px 12px 4px;gap:10px}
+.chat-screen .cx-quick button{width:50px;height:46px;padding:0;border-radius:23px;border:0;background:rgba(var(--ink-rgb,255,255,255),.1);font-size:24px}
+.chat-screen .chat-footer{background:var(--bg1,#0e1020);border-top:0;padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 10px);gap:10px;backdrop-filter:none}
+.chat-screen .chat-footer .actions,.chat-screen .chat-footer .send-btn{display:none}
+.chat-screen .input-box{border-radius:28px;background:rgba(var(--ink-rgb,255,255,255),.08);border:0;padding:6px 12px;gap:12px;height:52px}
+.chat-screen .input-box input{font-size:17px;color:var(--tx,#fff);order:2}
+.chat-screen .input-box .emoji-trigger{order:1;font-size:26px;color:var(--tx,#fff);opacity:.9}
+.chat-screen .input-box .ib-img{order:3;font-size:24px;color:var(--tx,#fff);cursor:pointer;display:flex}
+.chat-screen .input-box .ib-plus{order:4;font-size:24px;color:var(--tx,#fff);background:none;border:0;cursor:pointer;padding:0;display:flex;width:28px;height:28px;align-items:center;justify-content:center;border:2px solid currentColor;border-radius:50%;font-size:15px}
+.chat-screen #micBtn{width:54px;height:54px;border-radius:50%;border:0;background:#0a9bff;color:#fff;font-size:22px;display:grid;place-items:center;flex:0 0 auto;cursor:pointer}
+.chat-screen #micBtn.recording{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.ib-menu{position:absolute;right:76px;bottom:calc(100% + 6px);background:var(--bg1,#1b1e2e);color:var(--tx,#fff);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.35);padding:6px;min-width:170px;z-index:20}
+.ib-menu label,.ib-menu button{display:flex;align-items:center;gap:12px;padding:12px 14px;font:500 15px system-ui,sans-serif;background:none;border:0;color:inherit;width:100%;cursor:pointer;border-radius:10px}
+.ib-menu i{width:20px;text-align:center}
+.lm-ov{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.18)}
+.lm-box{position:absolute;left:16px;width:min(280px,80vw);background:var(--bg1,#fff);color:var(--tx,#111);border-radius:18px;box-shadow:0 8px 34px rgba(0,0,0,.28);padding:8px 6px}
+.lm-i{display:flex;align-items:center;gap:16px;padding:16px 16px;font:500 18px system-ui,sans-serif;border-radius:12px}
+.lm-i:active{background:rgba(var(--ink-rgb,0,0,0),.08)}
+.lm-i i{width:24px;text-align:center;font-size:19px;opacity:.85}

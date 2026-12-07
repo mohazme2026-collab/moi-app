@@ -74,17 +74,18 @@ exports.sendChatGift = callable(async (data, uid) => {
     const to = String(data.toUid || ''); const amount = Math.floor(Number(data.amount));
     if (!to || to === uid) fail('invalid-argument', 'SELF');
     if (!C.CHAT_GIFTS[amount]) fail('invalid-argument', 'INVALID');
+    const net = amount - Math.floor(amount * (C.CHAT_GIFT_TAX || 0));
     return db.runTransaction(async t => {
         const sSnap = await t.get(userRef(uid)); const tSnap = await t.get(userRef(to));
         if (!sSnap.exists || !tSnap.exists) fail('not-found', 'NOT_FOUND');
         const s = sSnap.data(); assertActive(s);
         if ((s.diamonds || 0) < amount) fail('failed-precondition', 'INSUFFICIENT_DIAMONDS');
         const r = applyDelta(t, uid, s, { dia: -amount, xp: Math.floor(amount / 5), extra: { giftsSent: FV.increment(amount) }, title: 'Chat gift to ' + (tSnap.data().name || ''), txType: 'gift' });
-        t.update(tSnap.ref, { giftsReceived: FV.increment(amount) });
+        t.update(tSnap.ref, { giftsReceived: FV.increment(net) });
         t.set(db.collection('gifts').doc(), { senderUid: uid, senderName: s.name, targetUid: to, targetName: tSnap.data().name || '', roomId: '', giftId: 'chat_' + amount, giftName: 'Chat gift', qty: 1, unitPrice: amount, totalAmount: amount, isCrown: false, crownId: null, type: 'gift', createdAt: FV.serverTimestamp() });
         return { ok: true, balance: r.diamonds, toName: tSnap.data().name || '' };
     }).then(async r => {
-        await notify(to, { icon: '🎁', title: 'আপনি একটি উপহার পেয়েছেন', text: amount + ' 💎 মূল্যের উপহার' });
+        await notify(to, { icon: '🎁', title: 'আপনি একটি উপহার পেয়েছেন', text: net + ' 💎 উপহার পেয়েছেন' });
         /* চ্যাটে উপহারের মেসেজ — সার্ভার লেখে */
         const chatId = [uid, to].sort().join('__'); const id = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
         await db.collection('chats').doc(chatId).set({ participants: chatId.split('__'), updatedAt: FV.serverTimestamp() }, { merge: true });

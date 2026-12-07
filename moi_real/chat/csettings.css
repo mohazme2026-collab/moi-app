@@ -1,0 +1,55 @@
+/* chat/csettings.css — চ্যাট সেটিংস + ওয়ালপেপার */
+#csOv{position:fixed;inset:0;z-index:8700;background:var(--bg1,#0e1020);color:var(--tx,#fff);display:flex;flex-direction:column;font-family:inherit}
+#csOv .pl-hd{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+.cs-body{flex:1;overflow:auto;padding:0 14px 24px;background:rgba(var(--ink-rgb,255,255,255),.04)}
+.cs-card{background:var(--bg1,#0e1020);border-radius:20px;margin:12px 0;overflow:hidden;box-shadow:0 0 0 1px rgba(var(--ink-rgb,255,255,255),.07)}
+.cs-r{display:flex;align-items:center;gap:16px;padding:16px 18px;font-size:16.5px;cursor:pointer;position:relative}
+.cs-r+.cs-r::before{content:'';position:absolute;left:58px;right:0;top:0;border-top:1px solid rgba(var(--ink-rgb,255,255,255),.09)}
+.cs-r>i:first-child{width:26px;text-align:center;font-size:21px}
+.cs-r .t{flex:1;min-width:0}.cs-r small{display:block;opacity:.6;font-size:12.5px;margin-top:2px}
+.cs-r .ch{opacity:.4}
+.cs-r.red{color:#ff4d5e}
+.cs-tg{width:50px;height:30px;border-radius:15px;border:2px solid rgba(var(--ink-rgb,255,255,255),.4);position:relative;flex:0 0 auto}
+.cs-tg::after{content:'';position:absolute;top:3px;left:4px;width:20px;height:20px;border-radius:50%;background:rgba(var(--ink-rgb,255,255,255),.5);transition:.2s}
+.cs-tg.on{background:#0a9bff;border-color:#0a9bff}.cs-tg.on::after{left:24px;background:#fff}
+.cs-med{display:flex;justify-content:space-around;padding:6px 0 14px}
+.cs-med div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;flex:1}
+.cs-med i{font-size:22px}
+.cs-prof{display:flex;align-items:center;gap:14px;padding:18px}
+.cs-prof img{width:62px;height:62px;border-radius:50%;object-fit:cover}.cs-prof b{font-size:18px}
+.cs-mg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.cs-mg img,.cs-mg video{width:100%;aspect-ratio:1;object-fit:cover;background:#222}
+.cs-empty{padding:50px 20px;text-align:center;opacity:.6}
+.cs-tabs{display:flex;border-bottom:1px solid rgba(var(--ink-rgb,255,255,255),.1)}
+.cs-tabs div{flex:1;text-align:center;padding:13px 0;font-size:14.5px;opacity:.6;cursor:pointer}
+.cs-tabs div.on{opacity:1;color:#2f9bff;border-bottom:2px solid #2f9bff;font-weight:600}
+.cs-dlg{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:10;padding:24px}
+.cs-dlg>div{background:var(--bg1,#1b1e2e);border-radius:28px;padding:26px 24px 18px;width:100%;max-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.cs-dlg p{margin:0 0 26px;font-size:16.5px;line-height:1.5}
+.cs-dlg .b{display:flex;justify-content:flex-end;gap:28px;font-size:16px;font-weight:600}
+.cs-dlg .b span{cursor:pointer;padding:6px 2px}
+/* ওয়ালপেপার */
+#cwOv{position:fixed;inset:0;z-index:8800;background:#000;color:#fff;display:flex;flex-direction:column}
+.cw-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 22px 14px;min-height:0}
+.cw-prev{width:100%;max-width:330px;height:100%;max-height:560px;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background-color:#e9eaee;background-size:cover;background-position:center;color:#1a1d2b}
+.cw-ph{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,.85);font-size:15px;font-weight:700}
+.cw-ph .c{margin-left:auto;color:#1a9bff}
+.cw-pb{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px}
+.cw-pb div{padding:9px 14px;border-radius:16px;font-size:14px;max-width:78%;line-height:1.45}
+.cw-pb .o{align-self:flex-end;background:#bfe1ff}.cw-pb .i{align-self:flex-start;background:#fff}
+.cw-pf{display:flex;gap:8px;padding:10px;background:rgba(255,255,255,.85);align-items:center}
+.cw-pf i{flex:1;height:34px;border-radius:17px;background:#fff}.cw-pf b{width:36px;height:36px;border-radius:50%;background:#0a9bff}
+.cw-strip{display:flex;gap:12px;padding:12px 14px;background:#111;overflow-x:auto}
+.cw-sw{flex:0 0 62px;height:96px;border-radius:8px;cursor:pointer;border:2px solid transparent;background-size:cover;background-position:center}
+.cw-sw.on{border-color:#2f9bff}
+.cw-add{border:2px dashed rgba(255,255,255,.45)!important;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:28px}
+.cw-bar{display:flex;border-top:1px solid #333;background:#111;padding-bottom:env(safe-area-inset-bottom,0px)}
+.cw-bar button{flex:1;height:58px;border:0;background:none;font-size:26px;color:#aaa;cursor:pointer}
+.cw-bar button+button{border-left:1px solid #333;color:#2f9bff}
+/* ওয়ালপেপারের উপরে মেসেজ স্পষ্ট দেখাতে বাবল ঘন (opaque) */
+.chat-screen.has-wp .msg-bubble.incoming{background:#fff!important;color:#1a1d2b!important;box-shadow:0 1px 4px rgba(0,0,0,.25)!important}
+.chat-screen.has-wp .msg-bubble.outgoing{background:#bfe1ff!important;color:#10233a!important;box-shadow:0 1px 4px rgba(0,0,0,.25)!important}
+html:not([data-theme="light"]) .chat-screen.has-wp .msg-bubble.incoming{background:#262a3b!important;color:#eef0fa!important}
+html:not([data-theme="light"]) .chat-screen.has-wp .msg-bubble.outgoing{background:#1f5fa6!important;color:#fff!important}
+.chat-screen.has-wp .msg-time{opacity:.75}
+.cs-dlg.fx{position:fixed;z-index:9500}

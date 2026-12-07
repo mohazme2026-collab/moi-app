@@ -43,7 +43,7 @@ console.log('[MOI] db-storage.js loaded');
         },
         profile: (uid, d) => MOIStorage.uploadDataUrl('users/' + uid + '/profile_' + Date.now() + '.jpg', d, 480, 70000),
         roomLogo: (id, d) => MOIStorage.uploadDataUrl('rooms/' + id + '/logo_' + Date.now() + '.jpg', d, 480, 70000),
-        chatMedia: (chatId, d) => MOIStorage.uploadDataUrl('chat/' + chatId + '/' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), d, 1024, 180000),
+        chatMedia: (chatId, d, md, mb) => MOIStorage.uploadDataUrl('chat/' + chatId + '/' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), d, md || 1024, mb || 180000),
         roomWallpaper: (id, d) => MOIStorage.uploadDataUrl('rooms/' + id + '/wallpaper_' + Date.now() + '.jpg', d, 1080, 260000)
     };
     window.MOIStorage = MOIStorage;

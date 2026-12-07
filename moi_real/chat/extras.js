@@ -38,8 +38,8 @@ window.cxMenu = () => {
         ${row('fa-flag','danger','Report','অনুপযুক্ত আচরণ জানান','cxReport()')}
     </div>`);
 };
-window.cxPin = () => { const m = meta(uidNow()); m.pinned = !m.pinned; saveFriendsData(); MOI.close(); MOI.toast(m.pinned ? 'Chat pinned' : 'Chat unpinned', '📌'); renderList(); };
-window.cxMute = () => { const m = meta(uidNow()); m.muted = !m.muted; saveFriendsData(); MOI.close(); MOI.toast(m.muted ? 'Notifications muted' : 'Notifications on', m.muted ? '🔕' : '🔔'); renderList(); };
+window.cxPin = () => { const m = meta(uidNow()); m.pinned = !m.pinned; m.pinnedAt = m.pinned ? Date.now() : 0; saveFriendsData(); MOI.close(); MOI.toast(m.pinned ? 'Chat pinned' : 'Chat unpinned', '📌'); renderList(); };
+window.cxMute = () => { const m = meta(uidNow()); m.muted = !m.muted; saveFriendsData(); try { updateFriendStatus(); } catch(e){} MOI.close(); MOI.toast(m.muted ? 'Notifications muted' : 'Notifications on', m.muted ? '🔕' : '🔔'); renderList(); };
 window.cxClear = () => {
     if (!confirm('এই চ্যাটের সব মেসেজ আপনার দিক থেকে মুছে যাবে। ঠিক আছে?')) return;
     const hk = 'moi_chat_hidden_' + window.me.uid;
@@ -59,8 +59,11 @@ window.cxBlock = () => {
     const uid = uidNow();
     if (myBlocked[uid]){ delete myBlocked[uid]; MOI.toast('Unblocked', '✅'); }
     else {
-        if (!confirm('ব্লক করলে মেসেজ করা যাবে না। ব্লক করবেন?')) return;
-        myBlocked[uid] = true; MOI.toast('ব্লক করা হয়েছে', '🚫');
+        moiConfirm((userOf(uid).name || '') + ' কে ব্লক করবেন? ব্লক করলে মেসেজ আদান-প্রদান হবে না।', 'ব্লক করুন', () => {
+            myBlocked[uid] = true; MOI.toast('ব্লক করা হয়েছে', '🚫');
+            saveFriendsData(); MOI.close(); updateFriendStatus(); renderList(); syncQuick();
+        });
+        return;
     }
     saveFriendsData(); MOI.close(); updateFriendStatus(); renderList(); syncQuick();
 };
@@ -71,6 +74,7 @@ window.cxReport = () => {
 window.cxReportSend = (r) => {
     try { MOIFB.db.collection('reports').add({ reporterUid: window.me.uid, type: 'id', targetUid: uidNow(), reason: r, createdAt: MOIFB.TS(), expireAt: window.MOIExp ? MOIExp(90) : null }); } catch(e){}
     MOI.close(); MOI.toast('রিপোর্ট জমা হয়েছে, ধন্যবাদ', '🛡️');
+    if (!myBlocked[uidNow()]) setTimeout(() => MOI.sheet('ব্লকও করবেন?', `<div style="text-align:center;padding:6px 4px 14px;font-size:14px;opacity:.8">ব্লক করলে ${E(userOf(uidNow()).name || '')} আপনাকে আর মেসেজ করতে পারবে না।</div><div class="cx-list">${row('fa-ban','danger','হ্যাঁ, ব্লক করুন','','cxBlock()')}${row('fa-xmark','','না, থাক','','MOI.close()')}</div>`), 450);
 };
 window.cxProfile = () => {
     const uid = uidNow(), u = userOf(uid);
@@ -98,7 +102,7 @@ window.cxFollow = () => {
 window.cxGiftSheet = () => {
     const bal = (MOI.me() || {}).diamonds || 0;
     MOI.sheet('Send diamonds', `<div class="cx-bal">Balance <b>${MOI.fmt(bal)}</b> 💎</div>
-        <div class="cx-amts">${[10,50,100,500,1000].map(n => `<button onclick="cxSendGift(${n})"><b>${n}</b><span>💎</span></button>`).join('')}</div>`);
+        <div class="cx-amts">${[10,50,100,500,1000].map(n => `<button onclick="cxSendGift(${n})"><b>${n}</b><span>💎</span><small style="display:block;font-size:10.5px;opacity:.7">বন্ধু পাবে ${n - Math.floor(n * 0.1)}</small></button>`).join('')}</div><div style="text-align:center;font-size:12px;opacity:.65;padding:10px">উপহারে ১০% ট্যাক্স কাটা হয়</div>`);
 };
 window.cxSendGift = async (n) => {
     const uid = uidNow(); if (!uid) return;
@@ -167,7 +171,7 @@ document.addEventListener('touchend', e => {
 }, { passive: true });
 
 /* ───────────── কুইক রিপ্লাই ───────────── */
-const QUICK = ['👋 হাই!', 'কেমন আছেন?', '😂😂', 'ধন্যবাদ 🙏', 'রুমে আসুন 🎙️', 'পরে কথা বলি'];
+const QUICK = ['🎲', '❤️', '💋', '🌹', '😭', '😂', '👍', '🙏'];
 function injectQuick(){
     if ($('cxQuick')) return;
     const f = $('chatFooter');
@@ -175,7 +179,7 @@ function injectQuick(){
     const acts = f.querySelector('.actions');
     if (acts && !$('cxGiftBtn')) acts.insertAdjacentHTML('beforeend', '<button class="act-btn" id="cxGiftBtn" title="Send diamonds" onclick="cxGiftSheet()"><i class="fa-solid fa-gift"></i></button>');
 }
-window.cxQuick = (b) => { pushMsg({ type: 'text', content: b.textContent.trim() }); };
+window.cxQuick = (b) => { const e = b.textContent.trim(); pushMsg({ type: 'emoji', emoji: e }); };
 function syncQuick(){ const q = $('cxQuick'), f = $('chatFooter'); if (q && f) q.style.display = (f.style.display === 'none') ? 'none' : ''; }
 
 /* updateFriendStatus এর পরে quick row সিঙ্ক */
@@ -219,21 +223,35 @@ window.renderList = function(){
 /* ───────────── লিস্টে লং-প্রেস মেনু (Pin / Mute) ───────────── */
 function rowUid(el){ const m = (el.getAttribute('onclick') || '').match(/openChatWith\('([^']+)'\)/); return m ? m[1] : null; }
 let lp = null;
+let lpY = 0;
 function listMenu(uid){
-    const m = meta(uid), u = userOf(uid);
-    MOI.sheet(E(u.name || 'Chat'), `<div class="cx-list">
-        ${row('fa-thumbtack','',m.pinned?'Unpin chat':'Pin chat','','cxListPin(\''+uid+'\')')}
-        ${row(m.muted?'fa-bell':'fa-bell-slash','',m.muted?'Unmute':'Mute','','cxListMute(\''+uid+'\')')}
-        ${row('fa-eraser','danger','Clear chat','','cxListClear(\''+uid+'\')')}</div>`);
+    closeLM();
+    const m = meta(uid);
+    const o = document.createElement('div'); o.id = 'lmOv'; o.className = 'lm-ov';
+    const r = (ic, t, fn, cl) => `<div class="lm-i ${cl||''}" onclick="${fn}"><i class="fa-solid ${ic}"></i>${t}</div>`;
+    o.innerHTML = `<div class="lm-box" style="top:${Math.min(Math.max(lpY - 10, 70), innerHeight - 270)}px">
+        ${r('fa-thumbtack', m.pinned ? 'পিন সরান' : 'উপরে পিন করুন', "cxListPin('"+uid+"')")}
+        ${r(m.muted ? 'fa-bell' : 'fa-bell-slash', m.muted ? 'আনমিউট' : 'মূক', "cxListMute('"+uid+"')")}
+        ${r('fa-eye-slash', 'লুকান', "cxListHide('"+uid+"')")}
+        ${r('fa-trash-can', 'চ্যাট মুছুন', "cxListClear('"+uid+"')")}</div>`;
+    o.onclick = e => { if (e.target === o) closeLM(); };
+    document.body.appendChild(o);
 }
-window.cxListPin = uid => { const m = meta(uid); m.pinned = !m.pinned; saveFriendsData(); MOI.close(); renderList(); };
-window.cxListMute = uid => { const m = meta(uid); m.muted = !m.muted; saveFriendsData(); MOI.close(); renderList(); };
+function closeLM(){ const o = document.getElementById('lmOv'); if (o) o.remove(); }
+window.cxListPin = uid => { const m = meta(uid); m.pinned = !m.pinned; m.pinnedAt = m.pinned ? Date.now() : 0; saveFriendsData(); closeLM(); renderList(); };
+window.cxListMute = uid => { const m = meta(uid); m.muted = !m.muted; saveFriendsData(); closeLM(); renderList(); MOI.toast(m.muted ? 'মূক করা হয়েছে' : 'মূক খোলা হয়েছে'); };
+window.cxListHide = uid => { const m = meta(uid); m.hiddenAt = Date.now(); saveFriendsData(); closeLM(); renderList(); MOI.toast('লুকানো হয়েছে — নতুন মেসেজ এলে আবার আসবে'); };
 window.cxListClear = uid => {
-    if (!confirm('এই চ্যাট মুছবেন?')) return;
-    ls_remove('moi_chat_' + roomId(window.me.uid, uid)); const m = meta(uid); m.lastMessage = ''; m.lastTime = 0; saveFriendsData(); MOI.close(); renderList();
+    closeLM();
+    const nm = (userOf(uid).name) || '';
+    moiConfirm(nm + ' দিয়ে চ্যাট হিস্ট্রি মুছে ফেলবেন?', 'মুছে ফেলুন', () => {
+        const key = 'moi_chat_' + roomId(window.me.uid, uid), hk = 'moi_chat_hidden_' + window.me.uid;
+        try { const h = JSON.parse(localStorage.getItem(hk) || '{}'); (ls_get(key, []) || []).forEach(x => { h[x.id] = 1; }); localStorage.setItem(hk, JSON.stringify(h)); } catch(e){}
+        const m = meta(uid); m.lastMessage = ''; m.lastTime = 0; saveFriendsData(); renderList(); MOI.toast('চ্যাট মুছে গেছে', '🧹');
+    });
 };
-document.addEventListener('contextmenu', e => { const r = e.target.closest && e.target.closest('#listArea .user-item'); const uid = r && rowUid(r); if (uid && myFriends[uid]){ e.preventDefault(); listMenu(uid); } });
-document.addEventListener('touchstart', e => { const r = e.target.closest && e.target.closest('#listArea .user-item'); const uid = r && rowUid(r); if (uid && myFriends[uid]) lp = setTimeout(() => { listMenu(uid); lp = null; }, 600); }, { passive: true });
+document.addEventListener('contextmenu', e => { const r = e.target.closest && e.target.closest('#listArea .cv-item'); const uid = r && rowUid(r); if (uid && myFriends[uid]){ e.preventDefault(); lpY = e.clientY; listMenu(uid); } });
+document.addEventListener('touchstart', e => { const r = e.target.closest && e.target.closest('#listArea .cv-item'); const uid = r && rowUid(r); if (uid && myFriends[uid]){ lpY = e.touches[0].clientY; } if (uid && myFriends[uid]) lp = setTimeout(() => { listMenu(uid); lp = null; }, 600); }, { passive: true });
 ['touchend','touchmove','touchcancel'].forEach(ev => document.addEventListener(ev, () => { if (lp){ clearTimeout(lp); lp = null; } }, { passive: true }));
 
 /* ───────────── শুরু ───────────── */

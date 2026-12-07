@@ -18,6 +18,13 @@
 <link rel="stylesheet" href="../shared/features/features.css">
 <link rel="stylesheet" href="extras.css">
 <link rel="stylesheet" href="inbox.css">
+<link rel="stylesheet" href="story.css">
+<link rel="stylesheet" href="plus.css">
+<link rel="stylesheet" href="group.css">
+<link rel="stylesheet" href="inside.css">
+<link rel="stylesheet" href="csettings.css">
+<link rel="stylesheet" href="voice.css">
+<link rel="stylesheet" href="attach.css">
 <link rel="stylesheet" href="../shared/theme/theme-light.css">
 </head>
 <body>
@@ -34,17 +41,22 @@
 </div>
 
 <div class="screen" id="mainScreen">
-    <div class="mh"><h1>মেসেজ</h1></div>
     <div class="mbtns">
-        <div class="mb" onclick="openSub('feed')"><img src="img/b1.png" alt=""><span>ফিড<br>মেসেজ</span><i class="mbd" id="bd_feed"></i></div>
-        <div class="mb" onclick="openSub('friends')"><img src="img/b2.png" alt=""><span>ফ্রেন্ড<br>রিকোয়েস্ট</span><i class="mbd" id="bd_friends"></i></div>
-        <div class="mb" onclick="openSub('assistant')"><img src="img/b3.png" alt=""><span>সিস্টেম<br>অ্যাসিস্ট্যান্ট</span><i class="mbd" id="bd_assistant"></i></div>
-        <div class="mb" onclick="openSub('notices')"><img src="img/b4.png" alt=""><span>সিস্টেম<br>নোটিফিকেশন</span><i class="mbd" id="bd_notices"></i></div>
+        <div class="mb" onclick="openSub('feed')"><img src="img/b1.png" alt=""><span>Feed</span><i class="mbd" id="bd_feed"></i></div>
+        <div class="mb" onclick="openSub('friends')"><img src="img/b2.png" alt=""><span>Requests</span><i class="mbd" id="bd_friends"></i></div>
+        <div class="mb" onclick="openSub('assistant')"><img src="img/b3.png" alt=""><span>Assistant</span><i class="mbd" id="bd_assistant"></i></div>
+        <div class="mb" onclick="openSub('notices')"><img src="img/b4.png" alt=""><span>Notice</span><i class="mbd" id="bd_notices"></i></div>
     </div>
-    <div class="mban" id="mBan">🔔 গুরুত্বপূর্ণ খবর মিস করবেন না!<b onclick="document.getElementById('mBan').remove();toast('নোটিফিকেশন চালু হয়েছে')">চালু করুন</b></div>
+
+    <div class="story-row" id="storyRow"></div>
 
     <div class="list-area" id="listArea">
         <div class="empty"><div class="big">💬</div>লোড হচ্ছে...</div>
+    </div>
+    <div class="inbar" id="inBar">
+        <button class="ib" onclick="Plus.menu()" aria-label="Add"><i class="fa-solid fa-plus"></i></button>
+        <input id="searchInput" class="ib-search" type="search" placeholder="Search" autocomplete="off">
+        <button class="ib" onclick="toggleInSearch()" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
     </div>
 </div>
 
@@ -143,6 +155,14 @@
 <script src="../me/profile/countries.js"></script>
 <script src="../shared/level/level-badge.js"></script>
 <script src="inbox.js"></script>
+<script src="story.js"></script>
+<script src="../shared/ui/qr.js"></script>
+<script src="plus.js"></script>
+<script src="group.js"></script>
+<script src="inside.js"></script>
+<script src="csettings.js"></script>
+<script src="voice.js"></script>
+<script src="attach.js"></script>
 <script src="emoji.js"></script>
 <script src="chat.js"></script>
 <script src="../shared/features/features.js"></script>

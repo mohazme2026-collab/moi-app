@@ -45,6 +45,7 @@ function saveFriendsData(){
     ls_set('moi_sent_requests_' + uid, mySentRequests);
     ls_set('moi_blocked_' + uid, myBlocked);
     ls_set('moi_chat_meta_' + uid, chatMetas);
+    try { const mm = {}; Object.keys(chatMetas).forEach(k => { if (chatMetas[k] && chatMetas[k].muted) mm[k] = 1; }); localStorage.setItem('moi_muted_' + uid, JSON.stringify(mm)); } catch(e){}   /* শেল-কল/পুশ দেখে */
 }
 
 /* ═══ Tab পরিবর্তন ═══ */
@@ -104,17 +105,20 @@ function renderList(){
             lastTime: meta.lastTime || 0,
             unread: meta.unread || 0,
             pinned: !!meta.pinned,
-            muted: !!meta.muted
+            pinnedAt: meta.pinnedAt || 0,
+            muted: !!meta.muted,
+            hiddenAt: meta.hiddenAt || 0
         };
-    }).filter(f => !search || f.name.toLowerCase().includes(search));
+    }).filter(f => search || !(f.hiddenAt && f.lastTime <= f.hiddenAt)).filter(f => !search || f.name.toLowerCase().includes(search));
 
     friends.sort((a, b) => {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-        if (a.unread !== b.unread) return b.unread - a.unread;
-        if (a.online !== b.online) return a.online ? -1 : 1;
+        if (a.pinned && b.pinned && a.pinnedAt !== b.pinnedAt) return b.pinnedAt - a.pinnedAt;   /* পিন করা চ্যাট নিজের জায়গায় থাকে, নতুন মেসেজে সরে না */
         if (b.lastTime !== a.lastTime) return b.lastTime - a.lastTime;
+        if (a.online !== b.online) return a.online ? -1 : 1;
         return a.name.localeCompare(b.name);
     });
+    window.__inboxFriends = friends;
 
     if (!friends.length){
         if (search) area.innerHTML = '<div class="empty"><div class="big">🔍</div>কোনো বন্ধু পাওয়া যায়নি</div>';
@@ -122,52 +126,77 @@ function renderList(){
         return;
     }
 
-    const onlineL = friends.filter(f => f.online);
-    const offlineL = friends.filter(f => !f.online);
-
-    let html = '';
-    if (onlineL.length){
-        html += '<div class="section-title">🟢 অনলাইন (' + onlineL.length + ')</div>';
-        onlineL.forEach(f => html += friendRowHTML(f));
-    }
-    if (offlineL.length){
-        html += '<div class="section-title" style="margin-top:6px">⚪ অফলাইন (' + offlineL.length + ')</div>';
-        offlineL.forEach(f => html += friendRowHTML(f));
-    }
+    /* ওপরে স্টোরি-সারি (খোঁজা চললে লুকানো), নিচে মেসেঞ্জার-ধাঁচের তালিকা */
+    renderStoryRow(friends, !!search);
+    let html = roomRowHTML() + (!search && window.Group ? Group.rowsHTML() : '');
+    friends.forEach(f => html += friendRowHTML(f));
     area.innerHTML = html;
 }
 
+/* সময়: আজ → 2:42 PM, ৬ দিনের মধ্যে → বার (বুধ), আগে → 5/12 */
+function inbTime(ts){
+    if (!ts) return '';
+    const d = new Date(ts), n = new Date();
+    const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(n) - day(d)) / 86400000);
+    if (diff <= 0){ const h = d.getHours(), m = d.getMinutes(); return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + ' ' + (h >= 12 ? 'PM' : 'AM'); }
+    if (diff === 1) return 'গতকাল';
+    if (diff < 7) return ['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'][d.getDay()];
+    return d.getDate() + '/' + (d.getMonth() + 1);
+}
+/* স্টোরি-সারি: প্রথমে "স্টোরি" ক্যামেরা-টাইল, তারপর বন্ধুরা (মেসেজ না-পড়া আগে, তারপর অনলাইন) — ব্যাজে না-পড়া সংখ্যা */
+function renderStoryRow(friends, hide){
+    const el = document.getElementById('storyRow'); if (!el) return;
+    if (hide){ el.style.display = 'none'; return; }
+    el.style.display = '';
+    window.__inboxFriends = friends;
+    const S = window.Story, inf = id => (S && S.info) ? S.info(id) : null;
+    const top = friends.slice().sort((a, b) => (!!inf(b.uid) - !!inf(a.uid)) || (b.unread - a.unread) || ((b.online ? 1 : 0) - (a.online ? 1 : 0)) || (b.lastTime - a.lastTime)).slice(0, 12);
+    const my = window.me ? inf(window.me.uid) : null;
+    el.innerHTML = '<div class="st-i" onclick="Story.tapMine()"><div class="st-av add' + (my ? ' has' + (my.seen ? ' seen' : '') : '') + '">' + (my ? '<img src="' + esc(window.me.photo) + '" onerror="this.src=\'' + GUEST_AVATAR + '\'">' : '<i class="fa-solid fa-camera"></i>') + '<b class="st-plus" onclick="event.stopPropagation();Story.add()"><i class="fa-solid fa-plus"></i></b></div><span>স্টোরি</span></div>' +
+        top.map(f => { const s = inf(f.uid); return '<div class="st-i" onclick="' + (s ? 'Story.view(\'' + esc(f.uid) + '\')' : 'openChatWith(\'' + esc(f.uid) + '\')') + '"><div class="st-av' + (s ? ' has' + (s.seen ? ' seen' : '') : '') + '"><img src="' + esc(f.photo) + '" onerror="this.src=\'' + GUEST_AVATAR + '\'">' +
+            (f.unread > 0 ? '<b class="st-bd">' + (f.unread > 99 ? '99+' : f.unread) + '</b>' : (f.online ? '<b class="st-on"></b>' : '')) + '</div><span>' + esc(f.name) + '</span></div>'; }).join('');
+    if (S && S.load && !renderStoryRow._l){ renderStoryRow._l = 1; S.load(); window.addEventListener('moi-story', () => { try { renderStoryRow(window.__inboxFriends || [], false); } catch(e){} }); }
+}
+/* নিজের রুম থাকলে একটা বিশেষ সারি (রুমের ছবি রিং-সহ, নীল নাম, ঢেউ-ব্যাজ) — চাপলে রুম খোলে */
+function roomRowHTML(){
+    try {
+        const u = (allUsers && window.me && allUsers[window.me.uid]) || {};
+        const rid = u.myRoomUid; if (!rid) return '';
+        const nm = u.roomName || 'My Room', ph = u.roomPhoto || (window.me && window.me.photo) || GUEST_AVATAR;
+        return `<div class="cv-item cv-room" onclick="goEvent('${esc(rid)}')">
+            <div class="cv-av ring"><img src="${esc(ph)}" onerror="this.src='${GUEST_AVATAR}'"><i class="cv-wave"><i class="fa-solid fa-wave-square"></i></i></div>
+            <div class="cv-main"><div class="cv-nm">${esc(nm)} <i class="fa-solid fa-microphone-lines cv-mic"></i></div><div class="cv-lt">যে রুম আপনি তৈরি করেছেন</div></div>
+            <div class="cv-side"><span class="cv-tm"></span><i class="cv-dot"></i></div>
+            <i class="fa-solid fa-chevron-right cv-chev"></i></div>`;
+    } catch(e){ return ''; }
+}
+
 function friendRowHTML(f){
-    let preview;
-    if (f.lastType === 'image') preview = '📷 ছবি';
-    else if (f.lastType === 'video') preview = '🎬 ভিডিও';
-    else if (f.lastType === 'audio') preview = '🎤 ভয়েস';
-    else preview = f.lastMsg || '';
-
-    const senderTag = f.lastSender === window.me.uid ? '<span class="lbl-sender">আপনি: </span>' : '';
-    const statusLine = f.online
-        ? '<span class="lbl-online">● Online</span>'
-        : '<span class="lbl-offline">' + (f.lastTime ? timeAgo(f.lastTime) : 'অফলাইন') + '</span>';
-
-    const previewHtml = preview ? `${statusLine} · ${senderTag}${esc(preview)}` : statusLine;
-    const timeStr = f.lastTime ? timeAgo(f.lastTime) : '';
-    const unreadHtml = f.unread > 0 ? `<div class="u-unread${f.muted ? ' muted' : ''}">${f.unread > 99 ? '99+' : f.unread}</div>` : '';
-
-    return `<div class="user-item" onclick="openChatWith('${esc(f.uid)}')">
-        <div class="u-avatar">
-            <img src="${esc(f.photo)}" onerror="this.src='${GUEST_AVATAR}'">
-            <div class="status-dot ${f.online ? 'online' : ''}"></div>
-        </div>
-        <div class="u-info">
-            <div class="u-name">${esc(f.name)}${f.pinned ? ' <i class="fa-solid fa-thumbtack cx-pin"></i>' : ''}${f.muted ? ' <i class="fa-solid fa-bell-slash cx-pin"></i>' : ''}</div>
-            <div class="u-last">${previewHtml}</div>
-        </div>
-        <div class="u-meta">
-            <div class="u-time">${esc(timeStr)}</div>
-            ${unreadHtml}
-        </div>
+    let pv;
+    if (f.lastType === 'image') pv = '<i class="fa-regular fa-image cv-ic"></i> ছবি';
+    else if (f.lastType === 'video') pv = '<i class="fa-solid fa-video cv-ic"></i> ভিডিও';
+    else if (f.lastType === 'audio') pv = '<i class="fa-solid fa-microphone cv-ic"></i> অডিও';
+    else if (f.lastType === 'location') pv = '📍 অবস্থান';
+    else if (f.lastType === 'contact') pv = '👤 পরিচিতি';
+    else if (f.lastType === 'file') pv = '📎 ফাইল';
+    else if (f.lastType === 'call') pv = '📞 কল';
+    else pv = esc(f.lastMsg || '') || '<span class="cv-new">নতুন বন্ধু — হাই বলুন</span>';
+    const mine = f.lastSender === window.me.uid && f.lastMsg ? '<span class="cv-you">আপনি: </span>' : '';
+    const id = esc(f.uid);
+    return `<div class="cv-item${f.pinned ? ' pin' : ''}${f.unread > 0 ? ' unr' : ''}" onclick="openChatWith('${id}')">
+        <div class="cv-av${(window.Story && Story.info(f.uid)) ? ' sr' : ''}" ${(window.Story && Story.info(f.uid)) ? `onclick="event.stopPropagation();Story.view('${esc(f.uid)}')"` : ''}><img src="${esc(f.photo)}" onerror="this.src='${GUEST_AVATAR}'">${f.online ? '<i class="cv-ok"><i class="fa-solid fa-check"></i></i>' : ''}</div>
+        <div class="cv-main"><div class="cv-nm">${esc(f.name)}${f.muted ? ' <i class="fa-solid fa-bell-slash cv-mute"></i>' : ''}</div><div class="cv-lt">${mine}${pv}</div></div>
+        <div class="cv-side">${f.pinned ? '<i class="fa-solid fa-thumbtack cv-pin"></i>' : ''}<span class="cv-tm">${esc(inbTime(f.lastTime))}</span>${f.unread > 0 ? '<b class="cv-un' + (f.muted ? ' mt' : '') + '">' + (f.unread > 99 ? '99+' : f.unread) + '</b>' : ''}</div>
+        <button class="cv-call" onclick="event.stopPropagation();inbCall('${id}')" aria-label="Audio call"><i class="fa-solid fa-phone"></i></button>
     </div>`;
 }
+window.inbCall = (uid) => { openChatWith(uid); setTimeout(() => { try { startCall(); } catch(e){} }, 450); };   /* অডিও কল: চ্যাট খুলে কল শুরু */
+window.toggleInSearch = () => {
+    const b = document.getElementById('inBar'), i = document.getElementById('searchInput'); if (!b || !i) return;
+    const on = b.classList.toggle('srch');
+    if (on) setTimeout(() => i.focus(), 50); else { i.value = ''; renderList(); }
+};
 
 /* ═══ বন্ধু রিকুয়েস্ট পাঠানো ═══ */
 window.sendFriendRequest = () => {

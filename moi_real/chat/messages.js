@@ -24,7 +24,7 @@ function loadMessages(){
     if (!window.me || !window.currentChatUid) return [];
     const key = 'moi_chat_' + roomId(window.me.uid, window.currentChatUid);
     const hidden = JSON.parse(localStorage.getItem('moi_chat_hidden_' + window.me.uid) || '{}');
-    return (ls_get(key, []) || []).filter(m => !hidden[m.id]);
+    return (ls_get(key, []) || []).filter(m => !hidden[m.id] && !(m.senderUid && m.senderUid !== window.me.uid && typeof myBlocked !== 'undefined' && myBlocked[m.senderUid]));   /* ব্লক করা ব্যক্তির মেসেজ দেখা যায় না */
 }
 
 function saveMessages(list){
@@ -58,7 +58,8 @@ function appendMessage(data){
     }
 
     let quote = '';
-    if (data.replyTo){
+    if (data.story && window.Story){ quote = Story.refHTML(data.story, isMe); }
+    else if (data.replyTo){
         const r = data.replyTo;
         quote = `<div class="quote-box">
             <div class="qn">${esc(r.senderName || '')}</div>
@@ -78,13 +79,27 @@ function appendMessage(data){
         inner = `<div class="msg-bubble ${isMe?'outgoing':'incoming'}">${quote}
             <div class="voice-player">
                 <button class="vp-play"><i class="fa-solid fa-play"></i></button>
-                <div class="vp-bar"><div class="vp-bar-inner"></div></div>
-                <span class="vp-time">${fmtTime(dur)}</span>
+                <div class="vp-bar">${Array.from({length: 26}, (_, i) => '<i style="height:' + (6 + ((i * 7 + (data.duration||3) * 5) % 17)) + 'px"></i>').join('')}<div class="vp-bar-inner"></div></div>
+                ${data.once ? '<span class="vp-once">1</span>' : ''}<span class="vp-time">${fmtTime(dur)}</span>
                 <audio preload="metadata" src="${esc(data.content)}"></audio>
             </div>
             <div class="msg-time">${esc(data.time||'')}${tick}</div></div>`;
     } else if (data.type === 'emoji'){
         inner = `<div class="msg-bubble emoji-msg ${isMe?'outgoing':'incoming'}">${quote}<span class="e">${data.emoji || '😊'}</span><div class="msg-time" style="justify-content:center;opacity:.5;">${esc(data.time||'')}${tick}</div></div>`;
+    } else if (data.type === 'location'){
+        const url = 'https://www.google.com/maps?q=' + data.lat + ',' + data.lng;
+        inner = `<div class="msg-bubble ${isMe?'outgoing':'incoming'}">${quote}<div class="mc" onclick="window.open('${url}','_blank')"><div class="ic"><i class="fa-solid fa-location-dot" style="color:#1fc35a"></i></div><div><div class="t1">আমার অবস্থান</div><div class="t2">${data.lat}, ${data.lng}</div></div></div><div class="msg-time">${esc(data.time||'')}${tick}</div></div>`;
+    } else if (data.type === 'contact'){
+        inner = `<div class="msg-bubble ${isMe?'outgoing':'incoming'}">${quote}<div class="mc" onclick="openChatWith('${esc(data.uid)}')"><div class="ic">${data.photo ? '<img src="'+esc(data.photo)+'">' : '<i class="fa-solid fa-user"></i>'}</div><div><div class="t1">${esc(data.name)}</div><div class="t2">ID: ${esc(data.moiId||'')}</div></div></div><div class="msg-time">${esc(data.time||'')}${tick}</div></div>`;
+    } else if (data.type === 'file'){
+        const kb = data.size > 1048576 ? (data.size/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((data.size||0)/1024)) + ' KB';
+        inner = `<div class="msg-bubble ${isMe?'outgoing':'incoming'}">${quote}<a class="mc" style="color:inherit;text-decoration:none" href="${esc(data.content)}" download="${esc(data.name||'file')}"><div class="ic"><i class="fa-solid fa-file" style="color:#f5a800"></i></div><div><div class="t1">${esc(data.name||'ফাইল')}</div><div class="t2">${kb}</div></div></a><div class="msg-time">${esc(data.time||'')}${tick}</div></div>`;
+    } else if (data.type === 'call'){
+        const miss = data.result === 'missed', d = data.dur || 0;
+        const dt = d >= 60 ? Math.floor(d/60) + ' মিনিট ' + (d%60) + ' সেকেন্ড' : d + ' সেকেন্ড';
+        const t1 = miss && !isMe ? 'ভয়েস কল মিস করেছেন' : 'ভয়েস কল';
+        const t2 = miss ? (isMe ? 'উত্তর দেননি' : 'কল করতে ট্যাপ করুন') : dt;
+        inner = `<div class="msg-bubble callcard ${isMe?'outgoing':'incoming'}"><div class="mc" onclick="startCall()"><div class="ic ${miss && !isMe ? 'red' : ''}"><i class="fa-solid ${miss ? 'fa-phone-slash' : (isMe ? 'fa-phone-volume' : 'fa-phone')}"></i></div><div><div class="t1">${t1}</div><div class="t2">${t2}</div></div></div><div class="msg-time">${esc(data.time||'')}${tick}</div></div>`;
     }
     wrap.innerHTML = inner;
 
@@ -143,6 +158,10 @@ function setReply(data){
     else if (data.type === 'audio') preview = '🎤 ভয়েস';
     else if (data.type === 'gift') preview = data.content || '🎁';
     else if (data.type === 'emoji') preview = data.emoji || '😊';
+    else if (data.type === 'location') preview = '📍 অবস্থান';
+    else if (data.type === 'contact') preview = '👤 পরিচিতি';
+    else if (data.type === 'file') preview = '📎 ফাইল';
+    else if (data.type === 'call') preview = '📞 কল';
 
     replyTarget = {
         key: data.id,
@@ -275,7 +294,8 @@ async function pushMsg(payload){
     if (!window.currentChatUid) return;
     if (payload.content && String(payload.content).indexOf('data:') === 0 && payload.type !== 'text'){
         toast('⏳ আপলোড হচ্ছে...');
-        payload.content = await MOIStorage.chatMedia(roomId(window.me.uid, window.currentChatUid), payload.content);
+        const _hd = payload.hd; delete payload.hd;
+        payload.content = await MOIStorage.chatMedia(roomId(window.me.uid, window.currentChatUid), payload.content, _hd ? 1600 : undefined, _hd ? 380000 : undefined);
     }
     payload.id = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     payload.senderUid = window.me.uid;
@@ -296,6 +316,10 @@ async function pushMsg(payload){
     else if (payload.type === 'video') lastMessage = '🎬 ভিডিও';
     else if (payload.type === 'audio') lastMessage = '🎤 ভয়েস';
     else if (payload.type === 'emoji') lastMessage = '😊 ইমোজি';
+    else if (payload.type === 'location') lastMessage = '📍 অবস্থান';
+    else if (payload.type === 'contact') lastMessage = '👤 পরিচিতি';
+    else if (payload.type === 'file') lastMessage = '📎 ফাইল';
+    else if (payload.type === 'call') lastMessage = '📞 কল';
 
     const time = Date.now();
     if (typeof chatMetas !== 'undefined'){
@@ -359,8 +383,7 @@ async function startRecording(){
             if (blob.size < 800 || dur < 1){ resetRec(); return; }
             const rd = new FileReader();
             rd.onload = () => {
-                pushMsg({ type:'audio', content: rd.result, duration: dur, mime });
-                toast('🎤 ভয়েস পাঠানো (' + dur + 's)');
+                pushMsg({ type:'audio', content: rd.result, duration: dur, mime, once: !!window.__voiceOnce }); window.__voiceOnce = false;
             };
             rd.readAsDataURL(blob);
             resetRec();

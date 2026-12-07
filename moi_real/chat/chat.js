@@ -113,6 +113,8 @@ window.backToList = () => {
 function updateFriendStatus(){
     if (!window.currentChatUid) return;
     const uid = window.currentChatUid;
+    const cnEl = document.getElementById('chatName');
+    if (cnEl && window.currentChatUser) cnEl.innerHTML = esc(window.currentChatUser.name || '') + ((chatMetas[uid] && chatMetas[uid].muted) ? ' <i class="fa-solid fa-bell-slash" style="font-size:13px;opacity:.55;margin-left:4px"></i>' : '');
     const isFriend = !!myFriends[uid];
     const isBlocked = !!myBlocked[uid];
     const isSent = !!mySentRequests[uid];
@@ -133,6 +135,12 @@ function updateFriendStatus(){
     footer.style.display = 'none';
     cta.style.display = '';
     callBtn.style.display = 'none';
+    const afMsg = cta.querySelector('.af-msg');
+    if (afMsg) afMsg.textContent = isBlocked ? '🚫 আপনি এই ব্যক্তিকে ব্লক করেছেন। আনব্লক না করলে মেসেজ আদান-প্রদান হবে না।' : '💬 কথা বলতে এই ইউজারকে আগে বন্ধু হতে হবে।';
+    if (isBlocked){
+        afContainer.innerHTML = `<button class="af-add" onclick="cxBlock()"><i class="fa-solid fa-unlock"></i> আনব্লক করুন</button>`;
+        return;
+    }
 
     if (isReqIncoming){
         afContainer.innerHTML = `

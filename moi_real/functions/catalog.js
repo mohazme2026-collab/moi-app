@@ -33,6 +33,7 @@ exports.SPIN = { segs: [10, 50, 5, 100, 20, 500, 15, 25], weights: { 5: 30, 10: 
 exports.INVITE_BONUS = 200;
 exports.BAG_DAILY = 25;
 exports.LUCKY_TAX = 0.05;
+exports.CHAT_GIFT_TAX = 0.10;
 
 /* মিশন — ধাপ পূরণ হয়েছে কিনা সার্ভার নিজে যাচাই করে (rewards.js) */
 exports.MISSIONS = {

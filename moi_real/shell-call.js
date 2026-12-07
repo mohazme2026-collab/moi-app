@@ -151,6 +151,7 @@
         ref('incomingCall/' + myUid).on('value', function(s){
             var v = s.val(); if (!v || !v.id) return;
             if (Date.now() - (v.ts || 0) > RING_MS + 5000){ ref('incomingCall/' + myUid).remove(); return; }
+            try { var mm = JSON.parse(localStorage.getItem('moi_muted_' + myUid) || '{}'); if (mm[v.from]) return; } catch(e){}   /* মূক করা ব্যক্তির কলে রিং বা স্ক্রিন আসে না */
             if (cur){ if (cur.id !== v.id){ ref('calls/' + v.id + '/status').set('busy'); ref('incomingCall/' + myUid).remove(); } return; }
             cur = { id: v.id, role: 'callee', peer: { uid: v.from, name: v.fromName || 'User', photo: v.fromPhoto || '' }, status: 'ringing' };
             try { if (window.MOIShell) MOIShell.showCallOver(); } catch(e){}

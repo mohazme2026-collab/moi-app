@@ -221,6 +221,13 @@ async function handlePush(req, env){
             const c = r.ok ? await r.json() : null;
             if (!c || c.from !== user.sub || c.to !== toUid || c.status !== 'ringing') return json({ error: 'NOT_YOUR_CALL' }, 403);
         }
+        /* মূক: প্রাপক এই প্রেরককে মূক করে রাখলে ফোনে নোটিফিকেশন/কল-রিং পাঠানো হয় না (মেসেজ ভিতরে থাকে) */
+        if (kind === 'chat' || kind === 'call'){
+            try {
+                const mu = await fetch('https://firestore.googleapis.com/v1/projects/' + env.FIREBASE_PROJECT_ID + '/databases/(default)/documents/chatMeta/' + encodeURIComponent(toUid) + '/with/' + encodeURIComponent(user.sub) + '?mask.fieldPaths=muted', { headers: { authorization: 'Bearer ' + tok } });
+                if (mu.ok){ const j = await mu.json(); if (j.fields && j.fields.muted && j.fields.muted.booleanValue === true) return json({ ok: true, sent: 0, why: 'MUTED' }); }
+            } catch (e) {}
+        }
         const mr = await fetch(base + 'pushTokens/' + toUid + '.json?' + A);
         if (!mr.ok) return json({ ok: false, sent: 0, why: 'DB_READ_' + mr.status });
         const mine = await mr.json() || {};

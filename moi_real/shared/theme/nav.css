@@ -27,3 +27,20 @@
 .nav .pill .nb em:not(.show){display:none}
 .nav .pill .nb .cbadge{display:block}
 .nav .pill .nb .cbadge[hidden]{display:none}
+/* ৫ বাটনের নেভ */
+.nav .pill{gap:4px}
+.nav .pill .nb{width:54px;min-width:44px;padding:0;flex:none}
+.nav .pill .nb.on{width:98px}
+/* ═══ নতুন নেভ: ছবির আইকন + সবসময় লেখা ═══ */
+html .nav .pill{gap:2px;padding:7px 6px 7px;border-radius:26px}
+html .nav .pill .nb,html .nav .nb{width:62px;min-width:0;height:60px;padding:0;border-radius:18px;flex-direction:column;justify-content:flex-end;gap:3px;background:none!important;box-shadow:none!important;text-shadow:none;position:relative;flex:none}
+html .nav .pill .nb.on,html .nav .nb.on{width:62px;background:none!important;box-shadow:none!important;color:#f2730e;text-shadow:none}
+html .nav .pill .nb span,html .nav .nb span{display:block!important;font:700 11.5px/1 'Hind Siliguri',system-ui,sans-serif}
+html .nav .pill .nb.on span{color:#f2730e}
+.nb .ni{width:36px;height:36px;object-fit:contain;transition:transform .22s cubic-bezier(.3,1.5,.5,1),filter .2s}
+.nb .n1{display:none}
+.nb.on .n0{display:none}
+.nb.on .n1{display:block;transform:translateY(-6px) scale(1.12);filter:drop-shadow(0 6px 8px rgba(242,115,14,.5))}
+.nb:active .ni{transform:scale(.9)}
+html .nav .pill .nb:not(.on) span{color:#e4e7f6}
+html .nav .pill .nb.on span{color:#ffb061}

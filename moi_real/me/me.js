@@ -51,6 +51,8 @@
     function nav(){
         const U = window.URLS || { home: '../home/index.html' };
         $('navRoom') && $('navRoom').addEventListener('click', () => { location.href = U.home; });
+        $('navGame') && $('navGame').addEventListener('click', () => { location.href = U.home + (U.home.indexOf('?') < 0 ? '?tab=game' : '&tab=game'); });
+        $('navVideo') && $('navVideo').addEventListener('click', () => { location.href = U.home + (U.home.indexOf('?') < 0 ? '?tab=video' : '&tab=video'); });
         $('navChat') && $('navChat').addEventListener('click', () => { location.href = U.home + (U.home.indexOf('?') < 0 ? '?chat=1' : '&chat=1'); });
         $('navMe') && $('navMe').addEventListener('click', () => $('navMe').classList.add('on'));
     }

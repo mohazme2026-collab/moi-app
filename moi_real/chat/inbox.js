@@ -35,7 +35,7 @@
         if (r.st === 'pending') btn = '<div class="fr-btns"><button class="fr-b no" onclick="frDecline(\'' + id + '\')">বাতিল</button><button class="fr-b ok" onclick="acceptRequest(\'' + id + '\');renderSub()">রাজি</button></div>';
         else if (r.st === 'agreed') btn = '<div class="fr-btns"><button class="fr-b done" disabled>রাজি হয়েছেন</button></div>';
         else btn = '<div class="fr-btns"><button class="fr-b gone" disabled>বাতিল করা হয়েছে</button></div>';
-        return '<div class="fr-item"><img class="fr-av" src="' + esc(photo) + '" alt=""><div class="fr-card"><div class="fr-top"><span class="fr-nm">' + esc(name) + '</span>' + chips + '</div><div class="fr-msg">আমরা কি বন্ধু হতে পারি?</div>' + btn + '</div></div>';
+        return '<div class="fr-item"><img class="fr-av" src="' + esc(photo) + '" alt=""><div class="fr-card"><div class="fr-top"><span class="fr-nm">' + esc(name) + '</span>' + chips + '</div>' + (r.msgs && r.msgs.length ? '<div class="fr-qs">' + r.msgs.map(function(x){ return '<div>“' + esc(x) + '”</div>'; }).join('') + '</div>' : '') + '<div class="fr-msg">আমরা কি বন্ধু হতে পারি?</div>' + btn + '</div></div>';
     }
     /* আজকের মেসেজে সময় (11:21 PM), গতকাল, নাহলে তারিখ */
     function sysDay(ts){
@@ -64,7 +64,7 @@
             var P = Object.values(myRequests || {}), HM = ls_get('moi_fr_hist_' + window.me.uid, {}) || {}, H = Object.values(HM);
             act.textContent = (P.length || H.length) ? 'ক্লিয়ার' : '';
             var seen = {}, rows = [];
-            P.forEach(function(r){ seen[r.fromUid] = 1; rows.push({ uid: r.fromUid, name: r.fromName, photo: r.fromPhoto, st: 'pending', ts: r.ts || 0 }); });
+            P.forEach(function(r){ seen[r.fromUid] = 1; rows.push({ uid: r.fromUid, name: r.fromName, photo: r.fromPhoto, st: 'pending', ts: r.ts || 0, msgs: r.msgs || [] }); });
             H.forEach(function(r){ if (seen[r.fromUid]) return; rows.push({ uid: r.fromUid, name: r.fromName, photo: r.fromPhoto, st: r.status === 'declined' ? 'declined' : 'agreed', ts: r.ts || 0 }); });
             rows.sort(function(p, q){ return q.ts - p.ts; });
             h = rows.length ? rows.map(frCard).join('') : empty('কোনো ফ্রেন্ড রিকোয়েস্ট নেই');

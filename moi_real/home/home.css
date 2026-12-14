@@ -530,3 +530,26 @@ body.chat-conv #chatOverlay{padding-bottom:env(safe-area-inset-bottom,0px)}
 .rc-ban{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(10,0,0,.68);color:#ff8a94;font-size:22px;z-index:3}.rc-ban b{font:800 10.5px var(--h-font-num,sans-serif);color:#fff}
 
 :root[data-theme="light"] .sec .link,:root[data-theme="light"] .rc-name.hint{color:#7a4f00}
+
+/* ৫ বাটনের নেভ */
+.nav .pill{gap:4px}
+.nav .pill .nb{width:54px;min-width:44px;padding:0}
+.nav .pill .nb.on{width:98px}
+#soon{position:fixed;inset:0;z-index:20;background:var(--h-bg,var(--bg1,#0b0620));display:flex;align-items:center;justify-content:center;text-align:center;color:var(--h-text,var(--tx,#fff))}
+#soon[hidden]{display:none}
+.soon-i{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:34px;opacity:.85}
+.soon-b h2{margin:0 0 6px;font-size:24px}.soon-b p{margin:0;opacity:.6}
+/* ═══ নতুন নেভ: ছবির আইকন + সবসময় লেখা; চাপা বাটন কমলা হয়ে উপরে ওঠে ═══ */
+html .nav .pill{gap:2px;padding:7px 6px 7px;border-radius:26px}
+html .nav .pill .nb,html .nav .nb{width:62px;min-width:0;height:60px;padding:0;border-radius:18px;flex-direction:column;justify-content:flex-end;gap:3px;background:none!important;box-shadow:none!important;text-shadow:none;position:relative;flex:none;color:var(--h-muted,#9aa0c0)}
+html .nav .pill .nb.on,html .nav .nb.on{width:62px;background:none!important;box-shadow:none!important;color:#f2730e;text-shadow:none}
+html .nav .pill .nb span,html .nav .nb span{display:block!important;font:700 11.5px/1 'Hind Siliguri',system-ui,sans-serif}
+html .nav .pill .nb.on span{color:#f2730e}
+.nb .ni{width:36px;height:36px;object-fit:contain;transition:transform .22s cubic-bezier(.3,1.5,.5,1),filter .2s}
+.nb .n1{display:none}
+.nb.on .n0{display:none}
+.nb.on .n1{display:block;transform:translateY(-6px) scale(1.12);filter:drop-shadow(0 6px 8px rgba(242,115,14,.5))}
+.nb:active .ni{transform:scale(.9)}
+html .nav .pill .nb:not(.on) span{color:#e4e7f6}
+html .nav .pill .nb.on span{color:#ffb061}
+html .nav .pill .nb em{top:0;right:8px}

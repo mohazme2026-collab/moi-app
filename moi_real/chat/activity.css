@@ -1,0 +1,46 @@
+/* chat/activity.css — "কার্যকলাপ ও নতুন অনুসরণকারী" কার্ড ও পেজ */
+.ac-card{display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer;border-bottom:1px solid rgba(var(--ink-rgb,0,0,0),.06)}
+.ac-ic{position:relative;width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,#ff7a45,#e63e8c 60%,#8b3dff);display:grid;place-items:center;color:#fff;font-size:24px;flex:0 0 auto}
+.ac-ic b{position:absolute;right:-5px;top:-5px;min-width:22px;height:22px;border-radius:11px;padding:0 5px;background:#ff2d55;color:#fff;font:700 12px/22px system-ui;text-align:center;border:2px solid var(--bg1,#fff);box-sizing:border-box}
+.ac-t{min-width:0;flex:1}
+.ac-t h4{margin:0;font:700 16px/1.25 'Hind Siliguri',system-ui,sans-serif;color:var(--tx,#111)}
+.ac-t p{margin:2px 0 0;font-size:13.5px;opacity:.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx,#111)}
+#acOv{position:fixed;inset:0;z-index:9100;background:var(--bg1,#fff);color:var(--tx,#111);display:flex;flex-direction:column;font-family:'Hind Siliguri',system-ui,sans-serif}
+.ac-h{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 0}
+.ac-h>i{font-size:22px;padding:8px}
+.ac-tabs{display:flex;gap:22px;flex:1;overflow-x:auto;scrollbar-width:none}
+.ac-tabs button{background:none;border:0;color:inherit;opacity:.45;font:700 21px/1.2 inherit;font-family:inherit;padding:6px 0 8px;position:relative;white-space:nowrap}
+.ac-tabs button.on{opacity:1}
+.ac-tabs button.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--tx,#111);width:40px}
+.ac-b{flex:1;overflow-y:auto;padding-bottom:30px}
+.ac-sec{padding:14px 18px 6px;font-size:15px;opacity:.55}
+.ac-r{display:flex;align-items:center;gap:14px;padding:10px 16px}
+.ac-av{position:relative;width:60px;height:60px;border-radius:50%;flex:0 0 auto;background:#ccc}
+.ac-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.ac-av.ring{padding:3px;background:linear-gradient(135deg,#7be495,#1fc35a 55%,#0e9f6e)}
+.ac-av.ring img{border:2.5px solid var(--bg1,#fff);box-sizing:border-box}
+.ac-x{flex:1;min-width:0;font-size:16px;line-height:1.35}
+.ac-x b{font-weight:700}.ac-x small{opacity:.5;font-size:14px;margin-left:4px}
+.ac-th{width:56px;height:56px;border-radius:14px;background:rgba(var(--ink-rgb,0,0,0),.1) center/cover;flex:0 0 auto}
+.ac-btn{min-width:104px;height:42px;border-radius:21px;border:0;font:600 15px inherit;font-family:inherit;background:rgba(128,128,140,.28);color:inherit;padding:0 14px}
+.ac-btn.red{background:#ff3b5c;color:#fff;font-size:13px}
+.ac-empty{text-align:center;padding:70px 30px;opacity:.6;line-height:1.6}
+.ac-empty i{font-size:42px;display:block;margin-bottom:12px;opacity:.7}
+.ac-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);transform:translateX(-50%);background:rgba(20,20,30,.92);color:#fff;padding:11px 18px;border-radius:20px;font-size:14px;z-index:9300;max-width:86vw;text-align:center}
+
+.ac-tabs button em{font-style:normal;display:inline-block;min-width:19px;height:19px;border-radius:10px;background:#ff2d55;color:#fff;font:700 11px/19px system-ui;padding:0 5px;margin-left:5px;vertical-align:3px;text-align:center}
+.ac-pull{padding-bottom:20px}
+.ac-pull .sp-date{text-align:center;opacity:.5;font-size:13px;padding:10px}
+.mbtns{display:none!important}
+#storyRow{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+
+.ac-two{display:flex;gap:10px;margin-top:10px}.ac-two .ac-btn{flex:1;min-width:0;height:40px}
+.ac-btn.ok{background:#1fc35a;color:#fff}
+.ac-qs{margin-top:6px;padding:8px 10px;border-radius:12px;background:rgba(128,128,140,.18);font-size:14px;line-height:1.45}
+.ac-shop{align-items:flex-start}
+.ac-si{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,rgba(255,176,32,.25),rgba(255,90,54,.18));display:grid;place-items:center;flex:0 0 auto}
+.ac-si img{width:36px;height:36px;object-fit:contain}
+.ac-sl{font-size:14.5px;opacity:.8;margin:2px 0}
+.ac-amt{font:700 15px system-ui;color:#f2a100;white-space:nowrap;display:flex;align-items:center;gap:3px}
+.ac-gem{width:18px;height:18px;vertical-align:-3px}
+.ac-rq{align-items:flex-start}

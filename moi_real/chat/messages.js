@@ -292,6 +292,8 @@ window.doDeleteForAll = () => {
 /* ═══ মেসেজ পাঠানো ═══ */
 async function pushMsg(payload){
     if (!window.currentChatUid) return;
+    if (window.CxReq && !CxReq.before(payload)) return;
+    const _rq = window.CxReq && CxReq.mode(window.currentChatUid) === 'req';
     if (payload.content && String(payload.content).indexOf('data:') === 0 && payload.type !== 'text'){
         toast('⏳ আপলোড হচ্ছে...');
         const _hd = payload.hd; delete payload.hd;
@@ -331,10 +333,11 @@ async function pushMsg(payload){
         if (typeof saveFriendsData === 'function') saveFriendsData();
     }
     /* প্রাপকের মেটা: unread বাড়ে (সার্ভার-সাইড রুলে শুধু আমার নামের ডক লেখা যায়) */
-    try { MOISync.setPartnerMeta(window.currentChatUid, { lastMessage, lastTime: time, lastSender: window.me.uid, lastType: payload.type, unreadInc: true }); } catch(e){}
-    try { var _P = (window.top && window.top.MOIPush) || window.MOIPush; if (_P) _P.send(window.currentChatUid, { kind: 'chat', title: window.me.name || 'নতুন মেসেজ', body: String(lastMessage || '').slice(0, 100), data: { chatUid: window.me.uid, chatName: window.me.name || '' } }); } catch(e){}
+    if (!_rq) try { MOISync.setPartnerMeta(window.currentChatUid, { lastMessage, lastTime: time, lastSender: window.me.uid, lastType: payload.type, unreadInc: true }); } catch(e){}
+    if (!_rq) try { var _P = (window.top && window.top.MOIPush) || window.MOIPush; if (_P) _P.send(window.currentChatUid, { kind: 'chat', title: window.me.name || 'নতুন মেসেজ', body: String(lastMessage || '').slice(0, 100), data: { chatUid: window.me.uid, chatName: window.me.name || '' } }); } catch(e){}
 
     appendMessage(payload);
+    if (_rq) CxReq.after(payload);
     cancelReply();
 }
 

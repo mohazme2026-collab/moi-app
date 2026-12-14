@@ -22,6 +22,10 @@
 <link rel="stylesheet" href="../shared/theme/theme-light.css">
 <link rel="stylesheet" href="../shared/chat-badge/chat-badge.css">
 <link rel="stylesheet" href="../shared/broadcast/broadcast.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="upload.css">
+<link rel="stylesheet" href="vprofile.css">
+<link rel="stylesheet" href="game.css">
 </head>
 <body>
 
@@ -59,8 +63,12 @@
 
   <button class="disc" id="player" aria-label="চলমান রুমে ফিরুন" hidden></button>
 
+  <div id="soon" hidden><div class="soon-b"><div class="soon-i"><i class="fa-solid fa-hourglass-half"></i></div><h2 id="soonT"></h2><p>শীঘ্রই আসছে</p></div></div>
+
   <nav class="nav"><div class="pill">
     <button class="nb on" id="navRoom"></button>
+    <button class="nb" id="navGame"></button>
+    <button class="nb" id="navVideo"></button>
     <button class="nb" id="navChat"></button>
     <button class="nb" id="navMe"></button>
   </div></nav>
@@ -150,6 +158,10 @@
 <script src="banner/promo.js"></script>
 <script src="rank/rank.js"></script>
 <script src="modal.js"></script>
+<script src="upload.js"></script>
+<script src="vprofile.js"></script>
+<script src="game.js"></script>
+<script src="video.js"></script>
 <script src="home.js"></script>
 <script src="active.js"></script>
 <script src="../shared/ui/minroom.js"></script>

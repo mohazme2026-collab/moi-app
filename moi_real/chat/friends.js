@@ -151,11 +151,11 @@ function renderStoryRow(friends, hide){
     el.style.display = '';
     window.__inboxFriends = friends;
     const S = window.Story, inf = id => (S && S.info) ? S.info(id) : null;
-    const top = friends.slice().sort((a, b) => (!!inf(b.uid) - !!inf(a.uid)) || (b.unread - a.unread) || ((b.online ? 1 : 0) - (a.online ? 1 : 0)) || (b.lastTime - a.lastTime)).slice(0, 12);
-    const my = window.me ? inf(window.me.uid) : null;
-    el.innerHTML = '<div class="st-i" onclick="Story.tapMine()"><div class="st-av add' + (my ? ' has' + (my.seen ? ' seen' : '') : '') + '">' + (my ? '<img src="' + esc(window.me.photo) + '" onerror="this.src=\'' + GUEST_AVATAR + '\'">' : '<i class="fa-solid fa-camera"></i>') + '<b class="st-plus" onclick="event.stopPropagation();Story.add()"><i class="fa-solid fa-plus"></i></b></div><span>স্টোরি</span></div>' +
-        top.map(f => { const s = inf(f.uid); return '<div class="st-i" onclick="' + (s ? 'Story.view(\'' + esc(f.uid) + '\')' : 'openChatWith(\'' + esc(f.uid) + '\')') + '"><div class="st-av' + (s ? ' has' + (s.seen ? ' seen' : '') : '') + '"><img src="' + esc(f.photo) + '" onerror="this.src=\'' + GUEST_AVATAR + '\'">' +
-            (f.unread > 0 ? '<b class="st-bd">' + (f.unread > 99 ? '99+' : f.unread) + '</b>' : (f.online ? '<b class="st-on"></b>' : '')) + '</div><span>' + esc(f.name) + '</span></div>'; }).join('');
+    const rows = friends.map(f => ({ f, s: inf(f.uid) })).filter(x => x.s)
+        .sort((a, b) => (a.s.seen - b.s.seen) || ((b.s.ts || 0) - (a.s.ts || 0))).slice(0, 20);
+    const my = window.me ? inf(window.me.uid) : null, mp = (window.me && window.me.photo) || GUEST_AVATAR;
+    el.innerHTML = '<div class="sx"' + (my ? ' onclick="Story.view(\'' + esc(window.me.uid) + '\')"' : '') + '><div class="sx-a' + (my ? ' on' + (my.seen ? ' seen' : '') : '') + '"><img src="' + esc(mp) + '" onerror="this.src=\'' + GUEST_AVATAR + '\'"></div><span>আপনার স্টোরি</span></div>' +
+        rows.map(x => '<div class="sx" onclick="Story.view(\'' + esc(x.f.uid) + '\')"><div class="sx-a on' + (x.s.seen ? ' seen' : '') + '"><img src="' + esc(x.f.photo) + '" onerror="this.src=\'' + GUEST_AVATAR + '\'"></div><span>' + esc(x.f.name) + '</span></div>').join('');
     if (S && S.load && !renderStoryRow._l){ renderStoryRow._l = 1; S.load(); window.addEventListener('moi-story', () => { try { renderStoryRow(window.__inboxFriends || [], false); } catch(e){} }); }
 }
 /* নিজের রুম থাকলে একটা বিশেষ সারি (রুমের ছবি রিং-সহ, নীল নাম, ঢেউ-ব্যাজ) — চাপলে রুম খোলে */
@@ -185,7 +185,7 @@ function friendRowHTML(f){
     const mine = f.lastSender === window.me.uid && f.lastMsg ? '<span class="cv-you">আপনি: </span>' : '';
     const id = esc(f.uid);
     return `<div class="cv-item${f.pinned ? ' pin' : ''}${f.unread > 0 ? ' unr' : ''}" onclick="openChatWith('${id}')">
-        <div class="cv-av${(window.Story && Story.info(f.uid)) ? ' sr' : ''}" ${(window.Story && Story.info(f.uid)) ? `onclick="event.stopPropagation();Story.view('${esc(f.uid)}')"` : ''}><img src="${esc(f.photo)}" onerror="this.src='${GUEST_AVATAR}'">${f.online ? '<i class="cv-ok"><i class="fa-solid fa-check"></i></i>' : ''}</div>
+        <div class="cv-av${false ? ' sr' : ''}" ${false ? `onclick="event.stopPropagation();Story.view('${esc(f.uid)}')"` : ''}><img src="${esc(f.photo)}" onerror="this.src='${GUEST_AVATAR}'">${f.online ? '<i class="cv-ok"><i class="fa-solid fa-check"></i></i>' : ''}</div>
         <div class="cv-main"><div class="cv-nm">${esc(f.name)}${f.muted ? ' <i class="fa-solid fa-bell-slash cv-mute"></i>' : ''}</div><div class="cv-lt">${mine}${pv}</div></div>
         <div class="cv-side">${f.pinned ? '<i class="fa-solid fa-thumbtack cv-pin"></i>' : ''}<span class="cv-tm">${esc(inbTime(f.lastTime))}</span>${f.unread > 0 ? '<b class="cv-un' + (f.muted ? ' mt' : '') + '">' + (f.unread > 99 ? '99+' : f.unread) + '</b>' : ''}</div>
         <button class="cv-call" onclick="event.stopPropagation();inbCall('${id}')" aria-label="Audio call"><i class="fa-solid fa-phone"></i></button>

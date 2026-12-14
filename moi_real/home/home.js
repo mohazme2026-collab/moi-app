@@ -24,9 +24,11 @@ function setupIcons(){
     set('segRooms', HIC.live + 'লাইভ রুম');
     set('segExplore', HIC.compass + 'আবিষ্কার');
     set('btnShuffle', HIC.shuffle);
-    set('navRoom', HIC.room + '<span>রুম</span>');
-    set('navChat', HIC.chat + '<em id="chatBadge">0</em><span>মেসেজ</span>');
-    set('navMe', HIC.user + '<span>আমি</span>');
+    set('navRoom', '<img class="ni n0" src="../assets/nav/room.png" alt=""><img class="ni n1" src="../assets/nav/room_on.png" alt=""><span>রুম</span>');
+    set('navGame', '<img class="ni n0" src="../assets/nav/game.png" alt=""><img class="ni n1" src="../assets/nav/game_on.png" alt=""><span>গেম</span>');
+    set('navVideo', '<img class="ni n0" src="../assets/nav/video.png" alt=""><img class="ni n1" src="../assets/nav/video_on.png" alt=""><span>ভিডিও</span>');
+    set('navChat', '<img class="ni n0" src="../assets/nav/chat.png" alt=""><img class="ni n1" src="../assets/nav/chat_on.png" alt=""><span>চ্যাট</span>' + '<em id="chatBadge">0</em>');
+    set('navMe', '<img class="ni n0" src="../assets/nav/me.png" alt=""><img class="ni n1" src="../assets/nav/me_on.png" alt=""><span>আমি</span>');
 }
 setupIcons();
 
@@ -79,6 +81,7 @@ function setNavActive(which){
     const room = document.getElementById('navRoom');
     const chat = document.getElementById('navChat');
     const me   = document.getElementById('navMe');
+    ['Game','Video'].forEach(k => { const b = document.getElementById('nav' + k); if (b) b.classList.toggle('on', which === k.toLowerCase()); });
     if (room) room.classList.toggle('on', which === 'room');
     if (chat) chat.classList.toggle('on', which === 'chat');
     if (me)   me.classList.toggle('on', which === 'me');
@@ -138,9 +141,22 @@ window.closeChat = () => {
 };
 
 /* ═══ Bottom Nav ═══ */
+function showSoon(which){
+    if (chatOpen) closeChat();
+    setNavActive(which); setTimeout(() => { const o2 = document.getElementById('soon'); if (window.MOIGame && document.getElementById('gpg') && !document.getElementById('gpg').hidden) setNavActive('game'); }, 700);
+    const o = document.getElementById('soon'); o.hidden = false;
+    document.getElementById('soonT').textContent = which === 'game' ? 'গেম' : 'ভিডিও';
+    if (which === 'game' && window.MOIGame){ o.hidden = true; MOIGame.show(); } else if (window.MOIGame) MOIGame.hide();
+    if (which === 'video' && window.MOIVideo){ o.hidden = true; MOIVideo.show(); setTimeout(()=>setNavActive('video'),400); } else if (window.MOIVideo) MOIVideo.hide();
+}
+function hideSoon(){ if (window.MOIGame) MOIGame.hide(); if (window.MOIVideo) MOIVideo.hide(); const o = document.getElementById('soon'); if (o) o.hidden = true; }
 function initNav(){
     if (window.__navBound) return; window.__navBound = true;
+    document.getElementById('navGame').addEventListener('click', () => showSoon('game'));
+    document.getElementById('navVideo').addEventListener('click', () => showSoon('video'));
+    try { const t = new URLSearchParams(location.search).get('tab'); if (t === 'game' || t === 'video') showSoon(t); } catch(e){}
     document.getElementById('navRoom').addEventListener('click', () => {
+        hideSoon();
         if (chatOpen){ closeChat(); return; }
         setNavActive('room');
         showView('rooms');
@@ -148,6 +164,7 @@ function initNav(){
     });
 
     document.getElementById('navChat').addEventListener('click', () => {
+        hideSoon();
         if (chatOpen) closeChat();
         else window.openChat();
     });

@@ -232,3 +232,11 @@ function initPanelLink(){
 window.addEventListener('message', e => {
     if (e.data && typeof e.data.moiChatConv === 'boolean') document.body.classList.toggle('chat-conv', e.data.moiChatConv && chatOpen);
 });
+
+/* শেয়ার লিংক (moi://v/<id> বা https://…/v/<id>) থেকে অ্যাপ খুললে সরাসরি ভিডিওতে যাও */
+(function(){
+  function go(u){ try{ const m = String(u||'').match(/(?:moi:\/\/|\/)v\/([A-Za-z0-9_\-]+)/); if(!m) return; setTimeout(()=>{ showSoon('video'); setTimeout(()=>window.MOIVideo && MOIVideo.open(m[1]), 200); }, 1200); }catch(e){} }
+  try{ const A = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App;
+    if (A){ A.addListener('appUrlOpen', e => go(e.url)); A.getLaunchUrl && A.getLaunchUrl().then(r => r && go(r.url)).catch(()=>{}); } }catch(e){}
+  const q = new URLSearchParams(location.search).get('v'); if (q) go('/v/' + q);
+})();

@@ -205,6 +205,13 @@ window.hangupCall = () => { try { window.top.MOICall.hangup(); } catch(e){} };
     if (TARGET_UID && TARGET_UID !== window.me.uid){
         getUser(TARGET_UID);
         setTimeout(() => openChatWith(TARGET_UID), 400);
+        setTimeout(() => { try{
+            const ps = JSON.parse(localStorage.getItem('moi_pending_share') || 'null');
+            if (ps && ps.to === TARGET_UID && Date.now() - ps.ts < 60000){
+                localStorage.removeItem('moi_pending_share');
+                pushMsg({ type:'vshare', vid:ps.vid, cap:ps.cap, content:ps.url });
+            }
+        }catch(e){} }, 900);
     }
 
     console.log('%c💬 MOI Chat Ready — ' + window.me.name, 'color:#a855f7;font-size:14px;font-weight:bold');

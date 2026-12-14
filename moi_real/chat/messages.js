@@ -94,6 +94,8 @@ function appendMessage(data){
     } else if (data.type === 'file'){
         const kb = data.size > 1048576 ? (data.size/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((data.size||0)/1024)) + ' KB';
         inner = `<div class="msg-bubble ${isMe?'outgoing':'incoming'}">${quote}<a class="mc" style="color:inherit;text-decoration:none" href="${esc(data.content)}" download="${esc(data.name||'file')}"><div class="ic"><i class="fa-solid fa-file" style="color:#f5a800"></i></div><div><div class="t1">${esc(data.name||'ফাইল')}</div><div class="t2">${kb}</div></div></a><div class="msg-time">${esc(data.time||'')}${tick}</div></div>`;
+    } else if (data.type === 'vshare'){
+        inner = `<div class="msg-bubble ${isMe?'outgoing':'incoming'}">${quote}<div class="mc vsh" onclick="openSharedVideo('${esc(data.vid)}')"><div class="ic"><i class="fa-solid fa-circle-play" style="color:#2fd3c1"></i></div><div><div class="t1">🎬 ভিডিও শেয়ার</div><div class="t2">${esc((data.cap||'ভিডিও দেখুন').slice(0,60))}</div></div></div><div class="msg-time">${esc(data.time||'')}${tick}</div></div>`;
     } else if (data.type === 'call'){
         const miss = data.result === 'missed', d = data.dur || 0;
         const dt = d >= 60 ? Math.floor(d/60) + ' মিনিট ' + (d%60) + ' সেকেন্ড' : d + ' সেকেন্ড';
@@ -161,6 +163,7 @@ function setReply(data){
     else if (data.type === 'location') preview = '📍 অবস্থান';
     else if (data.type === 'contact') preview = '👤 পরিচিতি';
     else if (data.type === 'file') preview = '📎 ফাইল';
+    else if (data.type === 'vshare') preview = '🎬 ভিডিও';
     else if (data.type === 'call') preview = '📞 কল';
 
     replyTarget = {
@@ -321,6 +324,7 @@ async function pushMsg(payload){
     else if (payload.type === 'location') lastMessage = '📍 অবস্থান';
     else if (payload.type === 'contact') lastMessage = '👤 পরিচিতি';
     else if (payload.type === 'file') lastMessage = '📎 ফাইল';
+    else if (payload.type === 'vshare') lastMessage = '🎬 ভিডিও';
     else if (payload.type === 'call') lastMessage = '📞 কল';
 
     const time = Date.now();
@@ -440,3 +444,6 @@ window.saveMessages = saveMessages;
 window.renderAllMessages = renderAllMessages;
 window.appendMessage = appendMessage;
 window.pushMsg = pushMsg;
+window.openSharedVideo = function(id){
+    try{ const P = window.parent; if (P && P !== window){ P.closeChat && P.closeChat(); P.showSoon && P.showSoon('video'); setTimeout(()=>P.MOIVideo && P.MOIVideo.open(id), 150); } }catch(e){}
+};

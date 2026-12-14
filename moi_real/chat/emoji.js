@@ -50,7 +50,7 @@ window.pickEmoji = (emoji) => {
 /* ═══ বাইরে চাপলে picker বন্ধ ═══ */
 document.addEventListener('click', e => {
     const p = document.getElementById('emojiPicker');
-    if (p.classList.contains('show') && !p.contains(e.target) && !e.target.closest('.emoji-trigger')){
+    if (p && p.classList.contains('show') && !p.contains(e.target) && !e.target.closest('.emoji-trigger')){
         p.classList.remove('show');
     }
 });

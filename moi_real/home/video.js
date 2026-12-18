@@ -18,7 +18,7 @@
   const BN='০১২৩৪৫৬৭৮৯';const bn=n=>String(n).replace(/\d/g,d=>BN[d]);
   const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return'এখনই';if(s<3600)return bn(Math.floor(s/60))+' মি';if(s<86400)return bn(Math.floor(s/3600))+' ঘ';if(s<2592000)return bn(Math.floor(s/86400))+' দিন';return bn(Math.floor(s/2592000))+' মাস'};
   let root,cur=0,tab='fy',ITEMS=[],OBJ=[];
-  const liked=J('moi_vlikes',{});
+  const liked=J('moi_vlikes',{});const saved=J('moi_vsaved',{});
   function toast(t){const d=document.createElement('div');d.className='vp-toast';d.textContent=t;root.appendChild(d);setTimeout(()=>d.remove(),1700)}
   const V=id=>ITEMS.find(x=>x.id===id);
 
@@ -28,9 +28,9 @@
   async function load(){
     OBJ.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});OBJ=[];
     let L=[];
-    if(FB()){try{const s=await FB().collection('videos').orderBy('ts','desc').limit(40).get();s.forEach(d=>{const x=d.data();if(x&&x.url)L.push(Object.assign({},x,{id:d.id,fs:1,likers:x.likers||[],lc:x.lc||0,cc:x.cc||0,sc:x.sc||0}))})}catch(e){}}
+    if(FB()){try{const s=await FB().collection('videos').orderBy('ts','desc').limit(40).get();s.forEach(d=>{const x=d.data();if(x&&x.url)L.push(Object.assign({},x,{id:d.id,fs:1,likers:x.likers||[],lc:x.lc||0,cc:x.cc||0,sc:x.sc||0,svc:x.svc||0}))})}catch(e){}}
     let loc=[];try{loc=await MOIUpload.all()}catch(e){}
-    loc.filter(r=>!r.pub).forEach(r=>{const u=URL.createObjectURL(r.blob);OBJ.push(u);L.push({id:r.id,uid:r.uid,cap:r.cap||'',url:u,photo:r.type==='photo',filter:r.filter,ov:r.ov,vis:r.vis,cm:r.cm,ts:r.ts,likers:[],lc:0,cc:0,sc:0,local:1})});
+    loc.filter(r=>!r.pub).forEach(r=>{const u=URL.createObjectURL(r.blob);OBJ.push(u);L.push({id:r.id,uid:r.uid,cap:r.cap||'',url:u,photo:r.type==='photo',filter:r.filter,ov:r.ov,vis:r.vis,cm:r.cm,ts:r.ts,likers:[],lc:0,cc:0,sc:0,svc:0,local:1})});
     L.sort((a,b)=>(b.ts||0)-(a.ts||0));
     ITEMS=L.filter(canSee);
   }
@@ -76,6 +76,7 @@
       <div class="vp-av" data-a="prof">${ph?`<img src="${esc(ph)}" alt="">`:`<div class="ph">${esc(ini(nm))}</div>`}<span class="vp-fl ${f?'done':''}" data-a="fl" ${v.uid===me()?'hidden':''}><i class="fa-solid fa-${f?'check':'plus'}"></i></span></div>
       <button class="vp-b ${lk?'on':''}" data-a="lk"><span class="ic"><i class="fa-solid fa-heart"></i></span><b>${fmt(v.lc)}</b></button>
       ${v.cm===false?'':`<button class="vp-b" data-a="cm"><span class="ic"><i class="fa-solid fa-comment-dots"></i></span><b>${fmt(v.cc)}</b></button>`}
+      <button class="vp-b ${saved[v.id]?'on sv':''}" data-a="bk"><span class="ic"><i class="fa-solid fa-bookmark"></i></span><b>${fmt(v.svc)}</b></button>
       <button class="vp-b" data-a="sh"><span class="ic"><i class="fa-solid fa-share"></i></span><b>${fmt(v.sc)}</b></button>
       <button class="vp-disc" data-a="snd"><i>${esc(ini(nm))}</i></button>
     </div>
@@ -89,13 +90,14 @@
     em.querySelector('b').textContent=tab==='fo'?'কাউকে ফলো করা হয়নি':'এখনো কোনো ভিডিও নেই';
     em.querySelector('p').textContent=tab==='fo'?'যাদের ফলো করবেন তাদের ভিডিও এখানে দেখা যাবে':'প্রথম ভিডিওটা আপনিই ছাড়ুন! উপরের + বাটনে চাপুন';
     em.querySelector('[data-a=goFy]').hidden=tab!=='fo';
+    if(window.IntersectionObserver){if(render.io)render.io.disconnect();render.io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;if(e.isIntersecting&&e.intersectionRatio>.6){v.play().catch(()=>{})}else{v.pause()}}),{root:f,threshold:[0,.6,1]});f.querySelectorAll('.vp-it').forEach(it=>render.io.observe(it))}
     root.querySelectorAll('.vp-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));root.querySelector('.vp-tabs').dataset.t=tab;
   }
   function setTab(t){if(t===tab)return;tab=t;render()}
   function build(){
     if(root)return;
     root=document.createElement('div');root.id='vpg';root.hidden=true;
-    root.innerHTML=`<button class="vp-up" data-a="up"><i class="fa-solid fa-circle-plus"></i></button><div class="vp-top"><div class="vp-tabs"><button data-a="tab" data-t="fo">ফলোইং</button><button data-a="tab" data-t="fy" class="on">ফর ইউ</button><i></i></div></div><div class="vp-feed"></div><div class="vp-empty" hidden><div class="e1"><i class="fa-solid fa-film"></i></div><b></b><p></p><button data-a="goFy">ফর ইউ দেখুন</button></div>
+    root.innerHTML=`<button class="vp-me" data-a="meprof"><i class="fa-solid fa-user"></i></button><button class="vp-up" data-a="up"><i class="fa-solid fa-circle-plus"></i></button><div class="vp-top"><div class="vp-tabs"><button data-a="tab" data-t="fo">ফলোইং</button><button data-a="tab" data-t="fy" class="on">ফর ইউ</button><i></i></div></div><div class="vp-feed"></div><div class="vp-empty" hidden><div class="e1"><i class="fa-solid fa-film"></i></div><b></b><p></p><button data-a="goFy">ফর ইউ দেখুন</button></div>
     <div class="vp-ov" id="vpCm" hidden><div class="vp-sheet"><div class="vp-sh-h"><span id="vpCmT"></span><button data-a="x"><i class="fa-solid fa-xmark"></i></button></div><div class="vp-cl" id="vpCl"></div>
       <div class="vp-rb" id="vpRb" hidden><span id="vpRbT"></span><button data-a="rbx">✕</button></div><div class="vp-mn" id="vpMn" hidden></div>
       <div class="vp-pv" id="vpPv" hidden><img alt=""><button data-a="pvx">✕</button></div>
@@ -200,9 +202,11 @@
     if(a==='tab')return setTab(el.dataset.t);
     if(a==='goFy')return setTab('fy');
     if(a==='up')return MOIUpload.open();
+    if(a==='meprof'){if(window.MOIVProfile)MOIVProfile.open({uid:me(),items:ITEMS});return}
     if(a==='x'){closeSheets();return}
     if(!v&&!['x'].includes(a))return;
-    if(a==='lk'){const on=likeVideo(v);el.classList.toggle('on',on);el.querySelector('b').textContent=fmt(v.lc)}
+    if(a==='bk'){const was=!!saved[v.id];if(was)delete saved[v.id];else saved[v.id]=1;try{localStorage.setItem('moi_vsaved',JSON.stringify(saved))}catch(x){}v.svc=Math.max(0,(v.svc||0)+(was?-1:1));el.classList.toggle('on',!was);el.classList.toggle('sv',!was);el.querySelector('b').textContent=fmt(v.svc);if(v.fs&&FB()){try{FB().collection('videos').doc(v.id).update({svc:firebase.firestore.FieldValue.increment(was?-1:1)})}catch(x){}}toast(was?'সেভ থেকে সরানো হয়েছে':'ভিডিও সেভ হয়েছে')}
+    else if(a==='lk'){const on=likeVideo(v);el.classList.toggle('on',on);el.querySelector('b').textContent=fmt(v.lc)}
     else if(a==='fl'){const on=toggleF(v.uid);el.classList.toggle('done',on);el.innerHTML='<i class="fa-solid fa-'+(on?'check':'plus')+'"></i>';toast(on?nameOf(v.uid)+' কে ফলো করা হয়েছে':'ফলো বাতিল')}
     else if(a==='cap')el.classList.toggle('open');
     else if(a==='prof'){if(window.MOIVProfile)MOIVProfile.open({uid:v.uid,items:ITEMS})}
@@ -229,5 +233,5 @@
     else if(a==='rpick')doReport(CV,el.dataset.r);
   }
   async function refresh(go){await load();build();if(go){root.hidden=false;tab='fy'}render()}
-  window.MOIVideo={reload:refresh,show(){build();root.hidden=false;load().then(render)},hide(){if(root)root.hidden=true;document.body.classList.remove('vp-sheet')},open(id){build();root.hidden=false;load().then(()=>{tab='fy';render();const i=ITEMS.findIndex(x=>x.id===id);if(i>0)root.querySelector('.vp-feed').scrollTo(0,i*root.querySelector('.vp-feed').clientHeight)})},items:()=>ITEMS};
+  window.MOIVideo={reload:refresh,show(){build();root.hidden=false;load().then(render)},hide(){if(root)root.hidden=true;document.body.classList.remove('vp-sheet')},open(id){build();root.hidden=false;load().then(()=>{tab='fy';render();const i=ITEMS.findIndex(x=>x.id===id);if(i>0)root.querySelector('.vp-feed').scrollTo(0,i*root.querySelector('.vp-feed').clientHeight)})},items:()=>ITEMS,saved:()=>saved};
 })();

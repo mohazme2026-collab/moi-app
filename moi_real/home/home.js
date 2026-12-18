@@ -142,6 +142,7 @@ window.closeChat = () => {
 
 /* ═══ Bottom Nav ═══ */
 function showSoon(which){
+    try{ window.MOIVProfile && MOIVProfile.close(); }catch(e){}
     if (chatOpen) closeChat();
     setNavActive(which); setTimeout(() => { const o2 = document.getElementById('soon'); if (window.MOIGame && document.getElementById('gpg') && !document.getElementById('gpg').hidden) setNavActive('game'); }, 700);
     const o = document.getElementById('soon'); o.hidden = false;
@@ -149,7 +150,7 @@ function showSoon(which){
     if (which === 'game' && window.MOIGame){ o.hidden = true; MOIGame.show(); } else if (window.MOIGame) MOIGame.hide();
     if (which === 'video' && window.MOIVideo){ o.hidden = true; MOIVideo.show(); setTimeout(()=>setNavActive('video'),400); } else if (window.MOIVideo) MOIVideo.hide();
 }
-function hideSoon(){ if (window.MOIGame) MOIGame.hide(); if (window.MOIVideo) MOIVideo.hide(); const o = document.getElementById('soon'); if (o) o.hidden = true; }
+function hideSoon(){ try{ window.MOIVProfile && MOIVProfile.close(); }catch(e){} if (window.MOIGame) MOIGame.hide(); if (window.MOIVideo) MOIVideo.hide(); const o = document.getElementById('soon'); if (o) o.hidden = true; }
 function initNav(){
     if (window.__navBound) return; window.__navBound = true;
     document.getElementById('navGame').addEventListener('click', () => showSoon('game'));

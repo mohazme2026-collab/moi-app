@@ -115,3 +115,4 @@ body.vp-sheet .nav{display:none}
 .sh-ap .sh-p .ic{background:#444}.sh-ap .sh-p .ic i{font-size:24px;color:#fff}
 .sh-rp{display:flex!important;flex-direction:column;gap:8px;overflow:visible}.sh-rp button{height:46px;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:15px;text-align:left;padding:0 16px;font-family:inherit}
 .vp-disc i{overflow:hidden}
+.vp-me{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:6;width:44px;height:44px;border-radius:15px;border:0;color:#fff;font-size:18px;background:rgba(20,12,50,.55);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset}

@@ -209,7 +209,7 @@ window.hangupCall = () => { try { window.top.MOICall.hangup(); } catch(e){} };
             const ps = JSON.parse(localStorage.getItem('moi_pending_share') || 'null');
             if (ps && ps.to === TARGET_UID && Date.now() - ps.ts < 60000){
                 localStorage.removeItem('moi_pending_share');
-                pushMsg({ type:'vshare', vid:ps.vid, cap:ps.cap, content:ps.url });
+                if (ps.kind === 'img') pushMsg({ type:'image', content:ps.data }); else pushMsg({ type:'vshare', vid:ps.vid, cap:ps.cap, content:ps.url });
             }
         }catch(e){} }, 900);
     }

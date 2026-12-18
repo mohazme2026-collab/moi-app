@@ -208,6 +208,7 @@ function show(i){
     const V = S && S.view; if (!V) return; clearTimeout(vwTimer);
     if (i < 0) i = 0; if (i >= V.items.length){ const m = seenMap(); m[V.owner] = V.items[V.items.length - 1].t; try { localStorage.setItem(seenKey(), JSON.stringify(m)); } catch(e){} close(); window.dispatchEvent(new Event('moi-story')); return; }
     V.i = i; const it = V.items[i];
+    try { const m = mine().uid; if (m && V.owner !== m && db()) db().collection('storyviews').doc(V.owner + '_' + it.id + '_' + m).set({ owner: V.owner, sid: it.id, viewer: m, ts: Date.now() }); } catch(e){}
     $('#vwBody').innerHTML = (it.type === 'photo' ? `<div class="ed-bg" style="background-image:url(${it.img});background-color:#000;background-size:cover"></div>` : `<div class="ed-bg" style="background:${BG[it.bg] || BG[0]}"></div>${it.pat ? `<div class="ed-pat">${[...it.pat.match(/\p{Extended_Pictographic}️?/gu)].reduce((s, e, k, a) => s + e.repeat(1), '').repeat(30)}</div>` : ''}<div class="vw-cap">${E(it.text)}</div>`) + (it.music ? `<div class="vw-mus"><span class="mus-chip"><i class="fa-solid fa-music"></i>${E(it.music)}</span></div>` : '');
     $('#vwT').textContent = agoS(it.t);
     document.querySelectorAll('.vw-bars i').forEach((b, k) => { b.className = k < i ? 'done' : ''; const x = b.firstChild; x.style.transition = 'none'; x.style.width = k < i ? '100%' : '0'; });

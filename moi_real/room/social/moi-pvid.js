@@ -19,5 +19,5 @@
       p.querySelector('video').src=URL.createObjectURL(L[+el.dataset.i].blob); p.classList.add('on'); });
   }
   const o=window.openUserProfile;
-  if(typeof o==='function'){ window.openUserProfile=function(uid){ const r=o.apply(this,arguments); try{ render(uid); }catch(e){} return r; }; }
+  if(typeof o==='function'){ window.openUserProfile=function(uid){ const r=o.apply(this,arguments); try{ render(uid); }catch(e){} try{ const m=(window.me||window.user||window.currentUser||{}), f=window.MOIFB&&MOIFB.db; if(f&&m.uid&&uid&&uid!==m.uid) f.collection('pvisits').doc(uid+'_'+m.uid).set({target:uid,visitor:m.uid,ts:Date.now()}); }catch(e){} return r; }; }
 })();
